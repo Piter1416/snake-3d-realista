@@ -18,7 +18,7 @@
 
 <div id="hud" class="hidden">
   <div class="hud-left">
-    <div>🍎 <span id="score">0</span></div>
+    <div>🐍 <span id="score">0</span></div>
     <div>⭐ <span id="highscore">0</span></div>
   </div>
   <div class="hud-right">
@@ -44,6 +44,7 @@
         <button class="diff-btn" data-diff="Difícil">Difícil</button>
       </div>
       <button class="btn" data-go="snakes"><span>Serpiente</span><small id="lbl-snake"></small></button>
+      <button class="btn" data-go="food"><span>Presa</span><small id="lbl-food"></small></button>
       <button class="btn" data-go="maps"><span>Mapas</span><small id="lbl-map"></small></button>
       <button class="btn" data-go="options"><span>Opciones</span></button>
       <button class="btn" data-go="multi"><span>Multijugador</span><small>Lobby (beta)</small></button>
@@ -56,6 +57,13 @@
       <canvas id="snake-preview" class="preview"></canvas>
       <div id="snake-list" class="cards"></div>
       <ul id="snake-stats" class="stats"></ul>
+    </section>
+
+    <section class="screen hidden" data-screen="food">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Elige la presa</h2>
+      <canvas id="food-preview" class="preview"></canvas>
+      <div id="food-list" class="cards"></div>
     </section>
 
     <section class="screen hidden" data-screen="maps">
@@ -119,7 +127,7 @@
 <div id="gameover-overlay" class="overlay hidden">
   <h2 id="gameover-title">💫 FIN DE PARTIDA</h2>
   <div class="final-scores">
-    <p>Manzanas: <b id="final-score">0</b></p>
+    <p>Presas: <b id="final-score">0</b></p>
     <p>Récord: <b id="final-highscore">0</b></p>
     <p id="new-record" class="new-record hidden">🌟 ¡NUEVO RÉCORD!</p>
   </div>

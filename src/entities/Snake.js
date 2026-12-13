@@ -45,7 +45,7 @@ export function startMenuSnake() {
 
 export function createSnake() {
   state.segments = [{ x: 7, y: 7 }];
-  state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 };
+  state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 }; state.inputQueue = [];
   state.score = 0; state.tickCount = 0;
   state.gameOverState = false; state.paused = false; state.inMenu = false;
 
@@ -92,6 +92,7 @@ function retarget(now) {
 export function step(now) {
   const { segments, food } = state;
   const head = segments[0];
+  if (state.inputQueue.length) state.nextDir = state.inputQueue.shift();
   const newHead = { x: head.x + state.nextDir.x, y: head.y + state.nextDir.y };
   state.dir = { ...state.nextDir };
 

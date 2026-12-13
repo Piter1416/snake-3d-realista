@@ -72,6 +72,14 @@ export function createSnakeTube(cfg) {
         else if (f >= 0.9) { m = 1; c2 = cYellow; }
         break;
       }
+      case 'fineBands': if (Math.sin(s * 5.5) > 0.7) m = 0.55; break;
+      case 'ovalSpots': {
+        if (Math.sin(s * 2.4) > 0.45 && cosA > 0.25) m = 0.85;
+        else if (Math.sin(s * 2.4 + 1.6) > 0.7 && Math.abs(cosA) < 0.25) m = 0.6;
+        break;
+      }
+      case 'lattice': { const th = Math.acos(Math.max(-1, Math.min(1, cosA))); if (Math.abs(Math.sin(s * 2.0 + th * 2.2)) < 0.2 && cosA > -0.3) m = 0.85; break; }
+      case 'stripes': { if (cosA > 0.86) m = 0.95; else if (Math.abs(cosA) < 0.14) m = 0.9; break; }
       case 'glow': { const w = 0.5 + 0.5 * Math.sin(s * 2 - u * 4); r = mix(r, 1, w * 0.2); gr = mix(gr, 1, w * 0.2); b = mix(b, 1, w * 0.2); break; }
     }
     // vientre más claro

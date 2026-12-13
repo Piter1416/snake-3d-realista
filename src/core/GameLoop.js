@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { state } from './State.js';
 import { ctx } from '../world/Scene.js';
 import { updateAmbient } from '../world/Decor.js';
+import { updateFauna } from '../world/Fauna.js';
 import { updateDayNight } from '../world/DayNightCycle.js';
 import { step, updateSnakeVisual } from '../entities/Snake.js';
 import { updateFood } from '../entities/Food.js';
@@ -11,7 +12,8 @@ import { updateDebug } from './Debug.js';
 
 const _desired = new THREE.Vector3();
 
-const _orbit = new THREE.Vector3();
+const _orbit = new THREE.Vector3(), _lookTarget = new THREE.Vector3();
+export const cam = { init: false, yaw: 0, look: new THREE.Vector3() };
 const _look = new THREE.Vector3(-1.5, 0.4, -0.6);
 let lastAmb = 0, lastDN = 0;
 
@@ -33,19 +35,28 @@ function updateCamera(now) {
     camera.position.lerp(_orbit, 0.04);
     camera.lookAt(_look);
     camera.fov += (55 - camera.fov) * 0.1; camera.updateProjectionMatrix();
-    state.lastFrame = now;
+    state.lastFrame = now; cam.init = false;
     return;
   }
 
   if (state.vis.pos.length === 0) return;
-  const { dir } = state;
   const headPos = state.vis.pos[0];
   const dt = Math.min((now - state.lastFrame) / 1000, 0.1);
   state.lastFrame = now;
-  const k = 1 - Math.pow(0.001, dt);
-  _desired.set(headPos.x - dir.x * 7, 9, headPos.z - dir.y * 7);
-  camera.position.lerp(_desired, k);
-  camera.lookAt(headPos.x + dir.x * 2, 0.5, headPos.z + dir.y * 2);
+
+  // Rumbo de la cámara suavizado: al girar, la cámara describe un arco en ~0.7 s en vez de saltar.
+  const targetYaw = Math.atan2(state.dir.x, state.dir.y);
+  if (!cam.init) { cam.init = true; cam.yaw = targetYaw; cam.look.set(headPos.x, 0.5, headPos.z); }
+  let dyaw = targetYaw - cam.yaw;
+  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+  cam.yaw += dyaw * (1 - Math.exp(-dt * 3));
+  const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+
+  _desired.set(headPos.x - fx * 7, 9, headPos.z - fz * 7);
+  camera.position.lerp(_desired, 1 - Math.exp(-dt * 5));
+  _lookTarget.set(headPos.x + fx * 2, 0.5, headPos.z + fz * 2);
+  cam.look.lerp(_lookTarget, 1 - Math.exp(-dt * 7));
+  camera.lookAt(cam.look);
   const targetFov = now - state.lastEatTime > 100 ? 62 : 55;
   camera.fov += (targetFov - camera.fov) * 0.1;
   camera.updateProjectionMatrix();
@@ -76,7 +87,9 @@ export function animate(now) {
   updateSnakeVisual(now);
   updateFood(now);
   updateCamera(now);
-  updateAmbient(now, Math.min(0.1, (now - lastAmb) / 1000)); lastAmb = now;
+  const dtA = Math.min(0.1, (now - lastAmb) / 1000); lastAmb = now;
+  updateAmbient(now, dtA);
+  updateFauna(now, dtA);
   updateParticles(now);
 
   ctx.renderer.info.reset();

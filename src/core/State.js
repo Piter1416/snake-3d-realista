@@ -6,9 +6,11 @@ export const state = {
   segments: [],
   // Posiciones visuales por segmento (interpolación entre ticks)
   vis: { pos: [], prev: [], target: [], tickStart: 0 },
+  foodType: localStorage.getItem('snake3d_food') || 'manzana',
   snakeType: localStorage.getItem('snake3d_snake') || 'cascabel',
   dir: { x: 1, y: 0 },
   nextDir: { x: 1, y: 0 },
+  inputQueue: [],          // giros pendientes (se consume uno por tick)
   food: { x: 0, y: 0 },
   foodMesh: null,
   score: 0,

@@ -5,7 +5,7 @@ import { initScene, onResize, ctx } from './world/Scene.js';
 import { applyTheme, THEMES } from './world/Maps.js';
 import { initSky } from './world/DayNightCycle.js';
 import { initParticles } from './entities/Particles.js';
-import { handleKey, setupTouch } from './core/Input.js';
+import { handleKey, setupTouch, setupFocusPause } from './core/Input.js';
 import { setupUI } from './ui/Menu.js';
 import { animate } from './core/GameLoop.js';
 import { debugSetSnake, buildSnakeRig, startMenuSnake } from './entities/Snake.js';
@@ -33,6 +33,7 @@ function init() {
     addEventListener('resize', onResize);
     addEventListener('keydown', handleKey);
     setupTouch();
+    setupFocusPause();
     setupUI();
 
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {

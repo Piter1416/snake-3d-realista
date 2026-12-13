@@ -1,6 +1,6 @@
 # Serpentia — Snake 3D
 
-Snake 3D en el navegador con Three.js y Vite: gráficos PBR, serpiente de una sola pieza (tubo continuo) con cola animada y cascabel procedural, 4 mapas con ciclo día/noche (sol, luna y cielo dinámico) y base de multijugador con servidor WebSocket autoritativo.
+Snake 3D en el navegador con Three.js y Vite: gráficos PBR, serpiente de una sola pieza (tubo continuo) con cola animada y cascabel procedural, 10 mapas con flora y fauna propias y ciclo día/noche (sol, luna y cielo dinámico) y base de multijugador con servidor WebSocket autoritativo.
 
 ## Ejecutar
 
@@ -27,9 +27,12 @@ El movimiento es tipo tanque: solo se gira a izquierda o derecha, sin retroceso 
 ## Características
 
 - **Serpiente continua:** un único `Mesh` generado desde una `CatmullRomCurve3` (buffers preasignados), con degradado de color, patrón por especie y normal map de escamas procedural.
-- **5 serpientes:** pitón verde, cascabel, coral, víbora y mágica (con estela de partículas), con vista previa 3D en el menú.
+- **10 serpientes:** pitón verde, cascabel, coral, víbora, mágica, cobra real (con capucha), anaconda, mamba negra, pitón reticulada y culebra listada, con vista previa 3D en el menú.
+- **10 presas:** manzana, ratón, conejo, rana, pollo, huevo en el nido, pez, lagartija, pajarito y grillo (más la opción «Surtido»), cada una con su modelo procedural y su animación (saltos, picoteo, coleteo...).
+- **Fauna y flora por mapa:** ciervos, cebras, jirafas, camellos, cabras, zorros, renos, garzas, cangrejos, ranas y lagartos que caminan o saltan por los bordes (y huyen si la serpiente se acerca); aves, mariposas, libélulas y murciélagos que vuelan con alas animadas (los nocturnos solo salen de noche).
+- **Entrada profesional:** cola de giros (dos pulsaciones rápidas se aplican en orden), sin repetición de tecla, pausa automática al perder el foco y cámara con giro suave.
 - **Cola y cascabel:** oscilación sinusoidal de la cola y sonido de cascabel sintetizado con Web Audio (ruido + filtro pasabanda + AM con LFO), sin archivos de audio.
-- **4 mapas:** Bosque ancestral, Desierto al atardecer, Templo de sakura y Tundra nocturna, con vegetación instanciada, partículas ambientales, aurora y linternas.
+- **10 mapas:** Bosque ancestral, Desierto al atardecer, Templo de sakura, Tundra nocturna, Sabana africana, Selva tropical, Playa tropical, Tierras volcánicas, Montañas alpinas y Pantano brumoso, con vegetación instanciada, partículas ambientales, aurora, mar y linternas.
 - **Ciclo día/noche:** `applyTimeOfDay(t)` mueve sol y luna (ambos con sombras), el cielo (shader con estrellas), la niebla, la exposición y la luz ambiental. Automático o manual desde Opciones.
 - **Render:** `MeshStandardMaterial`/`MeshPhysicalMaterial`, ACES, sombras `PCFSoft`, SMAA + bloom sutil + `OutputPass`. Calidad Alta/Media/Baja.
 
@@ -38,7 +41,7 @@ El movimiento es tipo tanque: solo se gira a izquierda o derecha, sin retroceso 
 ```
 src/
   core/      GameLoop, Input, Audio (incl. cascabel), State, Debug, NetworkManager
-  world/     Scene, Materials, Maps, Decor, DayNightCycle
+  world/     Scene, Materials, Maps, Decor, Fauna, Models (flora/fauna/presas), DayNightCycle
   entities/  Snake (lógica), SnakeTube, SnakeHead, SnakeRig, SnakeTypes, Food, Particles
   ui/        Menu, Overlays, SnakePreview, styles.css
 server/      Servidor WebSocket (Node + ws)

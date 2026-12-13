@@ -9,20 +9,24 @@ import { applyTimeOfDay, setTimeListener, formatClock } from '../world/DayNightC
 import { applyQuality } from '../world/Scene.js';
 import { showMenu } from './Overlays.js';
 import { createSnakePreview } from './SnakePreview.js';
+import { createPreyPreview } from './PreyPreview.js';
+import { PREYS, PREY_MIX } from '../entities/Food.js';
 import { network } from '../core/NetworkManager.js';
 
 const $ = id => document.getElementById(id);
 const hex = n => '#' + n.toString(16).padStart(6, '0');
-let preview = null;
+let preview = null, preyPreview = null;
 
 export function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.dataset.screen !== name));
   if (name === 'snakes') preview.start(state.snakeType); else preview.stop();
+  if (name === 'food') preyPreview.start(state.foodType); else preyPreview.stop();
 }
 
 function updateLabels() {
   $('lbl-snake').textContent = SNAKE_TYPES[state.snakeType].nombre;
   $('lbl-map').textContent = THEMES[state.currentTheme].nombre;
+  $('lbl-food').textContent = state.foodType === PREY_MIX ? 'Surtido' : (PREYS[state.foodType] || PREYS.manzana).nombre;
 }
 
 function renderStats() {
@@ -46,6 +50,19 @@ function buildCards() {
       if (state.inMenu) startMenuSnake();
     });
     sl.appendChild(b);
+  }
+  const fl = $('food-list'); fl.innerHTML = '';
+  const foods = [...Object.entries(PREYS), [PREY_MIX, { nombre: 'Surtido', desc: 'Una presa distinta cada vez', color: 0xc9a050 }]];
+  for (const [key, f] of foods) {
+    const b = document.createElement('button');
+    b.className = 'card' + (key === state.foodType ? ' sel' : ''); b.dataset.key = key;
+    b.innerHTML = `<div class="sw" style="background:${hex(f.color)}"></div><b>${f.nombre}</b><span>${f.desc}</span>`;
+    b.addEventListener('click', () => {
+      state.foodType = key; localStorage.setItem('snake3d_food', key);
+      fl.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
+      preyPreview.set(key); updateLabels();
+    });
+    fl.appendChild(b);
   }
   for (const [key, m] of Object.entries(THEMES)) {
     const b = document.createElement('button');
@@ -77,10 +94,11 @@ function setupMagnetic() {
 
 export function setupUI() {
   preview = createSnakePreview($('snake-preview'));
+  preyPreview = createPreyPreview($('food-preview'));
   buildCards(); renderStats(); updateLabels(); setupMagnetic();
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
-  $('btn-play').addEventListener('click', () => { initAudio(); preview.stop(); createSnake(); });
+  $('btn-play').addEventListener('click', () => { initAudio(); preview.stop(); preyPreview.stop(); createSnake(); });
 
   document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
     state.difficulty = btn.dataset.diff;

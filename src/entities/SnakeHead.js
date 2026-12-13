@@ -28,6 +28,16 @@ export function createSnakeHead(cfg) {
   skull.castShadow = true;
   group.add(skull);
 
+  // Capucha (cobra): disco aplanado tras la cabeza con marca clara
+  if (cfg.hood) {
+    const hoodGeo = new THREE.SphereGeometry(1, 20, 14); hoodGeo.scale(r * 1.55, r * 1.05, r * 0.3);
+    const hood = new THREE.Mesh(hoodGeo, skin); hood.position.set(0, 0, -hl * 0.72); hood.castShadow = true;
+    const markGeo = new THREE.SphereGeometry(1, 14, 10); markGeo.scale(r * 0.55, r * 0.5, r * 0.08);
+    const mark = new THREE.Mesh(markGeo, track(stdMat({ color: cfg.accent, roughness: 0.6 })));
+    mark.position.set(0, -r * 0.05, -hl * 0.72 - r * 0.26);
+    group.add(hood, mark);
+  }
+
   // Ojos
   const white = track(physMat({ color: 0xf4f1e6, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }));
   const pupilMat = track(physMat({ color: 0x0a0a0a, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02 }));

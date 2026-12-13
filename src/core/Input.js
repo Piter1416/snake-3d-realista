@@ -1,45 +1,63 @@
 // Entrada: teclado y controles táctiles. Giro tipo tanque (solo izquierda/derecha).
+// Los giros se guardan en una cola (máx. 2) que consume un giro por tick, de modo que
+// dos pulsaciones rápidas dentro del mismo tick se aplican en orden y ninguna se pierde.
 import { state } from './State.js';
 import { createSnake } from '../entities/Snake.js';
 import { showMenu } from '../ui/Overlays.js';
 import { toggleDebug } from './Debug.js';
 
+const MAX_QUEUE = 2;
+const TURN_KEYS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+
 export function rotateDirection(delta) {
   if (!state.running || state.paused || state.gameOverState) return;
-  const dir = state.dir;
-  const nd = delta === -1 ? { x: dir.y, y: -dir.x } : { x: -dir.y, y: dir.x };
-  if (nd.x === -dir.x && nd.y === -dir.y) return; // bloqueo de 180°
-  if (nd.x === dir.x && nd.y === dir.y) return;
-  state.nextDir = nd;
+  const q = state.inputQueue;
+  if (q.length >= MAX_QUEUE) return;
+  // El giro se calcula sobre el último rumbo pendiente, no sobre el actual
+  const base = q.length ? q[q.length - 1] : state.dir;
+  q.push(delta === -1 ? { x: base.y, y: -base.x } : { x: -base.y, y: base.x });
+}
+
+function setPaused(p) {
+  state.paused = p;
+  document.getElementById('pause-overlay').classList.toggle('hidden', !p);
 }
 
 export function handleKey(e) {
-  const k = e.key;
-  if (k === 'F3') { e.preventDefault(); toggleDebug(); return; }
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
+  // No interferir con los campos de texto del menú (lobby)
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const code = e.code;
+  if (code === 'F3') { e.preventDefault(); toggleDebug(); return; }
+  if (code in TURN_KEYS || code === 'Space' || code === 'ArrowUp' || code === 'ArrowDown') e.preventDefault();
+  if (e.repeat) return; // mantener pulsada una tecla no debe encadenar giros
+
   if (state.gameOverState) {
-    if (k === ' ') createSnake();
-    if (k === 'Escape') showMenu();
+    if (code === 'Space') createSnake();
+    if (code === 'Escape') showMenu();
     return;
   }
   if (!state.running) return;
-  if (k === ' ') {
-    state.paused = !state.paused;
-    document.getElementById('pause-overlay').classList.toggle('hidden', !state.paused);
-    return;
-  }
-  if (k === 'Escape') { showMenu(); return; }
+  if (code === 'Space') { setPaused(!state.paused); return; }
+  if (code === 'Escape') { showMenu(); return; }
   if (state.paused) return;
-  if (k === 'ArrowLeft' || k === 'a' || k === 'A') rotateDirection(-1);
-  if (k === 'ArrowRight' || k === 'd' || k === 'D') rotateDirection(1);
+  if (code in TURN_KEYS) rotateDirection(TURN_KEYS[code]);
+}
+
+// Pausa automática si se pierde el foco (evita morir al cambiar de pestaña)
+export function setupFocusPause() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.running && !state.paused && !state.gameOverState) setPaused(true);
+  });
 }
 
 export function setupTouch() {
   for (const [id, d] of [['btn-left', -1], ['btn-right', 1]]) {
     const el = document.getElementById(id);
     if (!el) continue;
-    const action = () => rotateDirection(d);
-    el.addEventListener('touchstart', e => { e.preventDefault(); action(); }, { passive: false });
-    el.addEventListener('click', e => { e.preventDefault(); action(); });
+    // pointerdown responde antes que click y sirve para ratón, táctil y lápiz
+    el.addEventListener('pointerdown', e => { e.preventDefault(); rotateDirection(d); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
   }
 }
