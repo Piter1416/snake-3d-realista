@@ -7,7 +7,7 @@ import { physMat, disposeMat, makeScaleTextures } from '../world/Materials.js';
 const RADIAL = 10;              // lados del tubo
 const PER_SEG = 6;              // muestras por segmento de cuadrícula
 const MAX_POINTS = GRID * GRID + 2;
-const MAX_RINGS = MAX_POINTS * PER_SEG + 2;
+const MAX_RINGS = MAX_POINTS * (PER_SEG + 1) + 2;
 const UP = new THREE.Vector3(0, 1, 0);
 
 const _c = new THREE.Color();
@@ -57,8 +57,9 @@ export function createSnakeTube(cfg) {
   const out = [0, 0, 0];
 
   // Color de un vértice: degradado cabeza→cola + patrón de la especie
+  // u = posición en el degradado cabeza→cola (0..1), s = distancia a la punta de la cola (celdas)
   function skinColor(u, s, cosA) {
-    const g = Math.pow(u, 0.8);
+    const g = u;
     let r = mix(cHead[0], cTail[0], g), gr = mix(cHead[1], cTail[1], g), b = mix(cHead[2], cTail[2], g);
     let m = 0, c2 = cAcc;
     switch (cfg.pattern) {
@@ -91,41 +92,70 @@ export function createSnakeTube(cfg) {
   }
 
   const tail = { pos: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, -1) };
-  let tmpSamples = [];
+  // Buffers de trabajo reutilizados (cero asignaciones por frame)
+  const ptX = new Float32Array(MAX_POINTS + 4), ptY = new Float32Array(MAX_POINTS + 4), ptZ = new Float32Array(MAX_POINTS + 4);
+  const sx = new Float32Array(MAX_RINGS), sy = new Float32Array(MAX_RINGS), sz = new Float32Array(MAX_RINGS), ss = new Float32Array(MAX_RINGS);
+  // Catmull-Rom uniforme (un eje)
+  const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 
   /**
    * points: posiciones cabeza→cola (≥2). time en segundos.
    * wiggleScale: multiplicador (p. ej. 0 si el juego está pausado).
+   *
+   * Todo se mide en distancia real (celdas) y se ancla a la PUNTA DE LA COLA, no al número de puntos:
+   * así, cuando la serpiente crece, la piel, el degradado, el afinado y la oscilación de la cola
+   * no saltan ni se deslizan (antes dependían de i/S y de la distancia a la cabeza).
    */
   function update(points, time, wiggleScale = 1) {
-    const n = points.length;
-    const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-    const S = Math.min((n - 1) * PER_SEG, MAX_RINGS - 2);
-    tmpSamples = curve.getPoints(S);            // S+1 puntos
+    // 1) Polilínea sin puntos repetidos (al crecer, el último punto coincide con el anterior un tick)
+    let m = 0;
+    for (let i = 0; i < points.length && m < MAX_POINTS; i++) {
+      const p = points[i];
+      if (m > 0 && Math.abs(p.x - ptX[m - 1]) + Math.abs(p.y - ptY[m - 1]) + Math.abs(p.z - ptZ[m - 1]) < 1e-4) continue;
+      ptX[m] = p.x; ptY[m] = p.y; ptZ[m] = p.z; m++;
+    }
+    if (m < 2) { geo.setDrawRange(0, 0); return { tail }; }
 
+    // 2) Muestreo con densidad constante (PER_SEG muestras por celda) mediante Catmull-Rom
+    let R = 0;
+    for (let i = 0; i < m - 1 && R < MAX_RINGS - 2; i++) {
+      const i0 = Math.max(0, i - 1), i2 = i + 1, i3 = Math.min(m - 1, i + 2);
+      const seg = Math.hypot(ptX[i2] - ptX[i], ptY[i2] - ptY[i], ptZ[i2] - ptZ[i]);
+      const k = Math.max(1, Math.ceil(seg * PER_SEG));
+      for (let j = 0; j < k && R < MAX_RINGS - 2; j++, R++) {
+        const t = j / k;
+        sx[R] = cr(ptX[i0], ptX[i], ptX[i2], ptX[i3], t);
+        sy[R] = cr(ptY[i0], ptY[i], ptY[i2], ptY[i3], t);
+        sz[R] = cr(ptZ[i0], ptZ[i], ptZ[i2], ptZ[i3], t);
+      }
+    }
+    sx[R] = ptX[m - 1]; sy[R] = ptY[m - 1]; sz[R] = ptZ[m - 1]; R++;
+    ss[0] = 0;
+    for (let i = 1; i < R; i++) ss[i] = ss[i - 1] + Math.hypot(sx[i] - sx[i - 1], sy[i] - sy[i - 1], sz[i] - sz[i - 1]);
+    const L = ss[R - 1], taper = Math.min(1.8, L * 0.6);
+
+    // 3) Anillos del tubo
     const amp = 0.17 * cfg.wiggle * wiggleScale;
-    let s = 0;
     const prevT = _pt.set(0, 0, 1);
-    for (let i = 0; i <= S; i++) {
-      const p = tmpSamples[i];
-      const a = tmpSamples[Math.max(0, i - 1)], b = tmpSamples[Math.min(S, i + 1)];
-      _t.subVectors(b, a);
+    for (let i = 0; i < R; i++) {
+      const a = Math.max(0, i - 1), b = Math.min(R - 1, i + 1);
+      _t.set(sx[b] - sx[a], sy[b] - sy[a], sz[b] - sz[a]);
       if (_t.lengthSq() < 1e-10) _t.copy(prevT); else _t.normalize();
       prevT.copy(_t);
       _b.crossVectors(_t, UP).normalize();      // lateral
       _n.crossVectors(_b, _t).normalize();      // "arriba"
-      if (i > 0) s += p.distanceTo(tmpSamples[i - 1]);
 
-      const u = i / S;
-      // Wiggle sinusoidal: crece hacia la cola y se desfasa a lo largo del cuerpo
-      const w = Math.pow(Math.max(0, (u - 0.4) / 0.6), 2);
-      const off = Math.sin(time * cfg.wiggleSpeed - i * 0.35) * amp * w;
-      const cx = p.x + _b.x * off, cy = p.y, cz = p.z + _b.z * off;
+      const s = ss[i], dT = L - s;              // distancia desde la cabeza / hasta la punta de la cola
+      const grad = Math.pow(Math.min(1, s / 14), 0.8);
+      // Oscilación sinusoidal: crece hacia la cola; su fase va anclada a la cola
+      const w = Math.pow(Math.max(0, Math.min(1, 1 - dT / 7)), 2) * Math.min(1, s / 2.5);
+      const off = Math.sin(time * cfg.wiggleSpeed + dT * 2.1) * amp * w;
+      const cx = sx[i] + _b.x * off, cy = sy[i], cz = sz[i] + _b.z * off;
 
-      // Radio: constante, -40% en el último 20% y punta cerrada al final
+      // Radio: constante, afinado en los últimos ~1.8 celdas (-40%) y punta cerrada
       let f = 1;
-      if (u > 0.8) f = 1 - 0.4 * ((u - 0.8) / 0.2);
-      if (u > 0.95) f *= 1 - 0.9 * ((u - 0.95) / 0.05);
+      if (dT < taper) f = 1 - 0.4 * (1 - dT / taper);
+      if (dT < 0.25) f *= 1 - 0.9 * (1 - dT / 0.25);
       const r = cfg.radius * f;
 
       for (let j = 0; j <= RADIAL; j++) {
@@ -134,19 +164,19 @@ export function createSnakeTube(cfg) {
         const v = i * (RADIAL + 1) + j, v3 = v * 3;
         pos[v3] = cx + nx * r; pos[v3 + 1] = cy + ny * r; pos[v3 + 2] = cz + nz * r;
         nor[v3] = nx; nor[v3 + 1] = ny; nor[v3 + 2] = nz;
-        const c = skinColor(u, s, ca);
+        const c = skinColor(grad, dT, ca);
         col[v3] = c[0]; col[v3 + 1] = c[1]; col[v3 + 2] = c[2];
         uv[v * 2] = (j / RADIAL) * cfg.scaleRepeat;
-        uv[v * 2 + 1] = s * 0.53 * cfg.scaleRepeat * (cfg.radius / 0.3);
+        uv[v * 2 + 1] = dT * 0.53 * cfg.scaleRepeat * (cfg.radius / 0.3);
       }
-      if (i === S) { tail.pos.set(cx, cy, cz); tail.dir.copy(_t); }
+      if (i === R - 1) { tail.pos.set(cx, cy, cz); tail.dir.copy(_t); }
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.normal.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
     geo.attributes.uv.needsUpdate = true;
-    geo.setDrawRange(0, S * RADIAL * 6);
-    return { samples: tmpSamples, tail };
+    geo.setDrawRange(0, (R - 1) * RADIAL * 6);
+    return { tail };
   }
 
   function dispose() { geo.dispose(); disposeMat(material); scales.normalMap.dispose(); }

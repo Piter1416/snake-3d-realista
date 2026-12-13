@@ -39,6 +39,14 @@ function preyGeo(key) {
   return (geoCache[key] = g);
 }
 
+/** Construye todas las presas y compila su shader antes de jugar (evita tirones al aparecer la primera). */
+export function warmPreys() {
+  const g = new THREE.Group(); g.position.set(0, 2, 0);
+  for (const k of PREY_KEYS) { const m = createPreyMesh(k); m.scale.setScalar(0.01); g.add(m); }
+  ctx.scene.add(g);
+  setTimeout(() => ctx.scene.remove(g), 600); // la geometría queda en caché y el programa ya está compilado
+}
+
 export function currentPreyKey() {
   return state.foodType === PREY_MIX ? PREY_KEYS[Math.floor(Math.random() * PREY_KEYS.length)] : (PREYS[state.foodType] ? state.foodType : 'manzana');
 }

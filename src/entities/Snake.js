@@ -77,15 +77,17 @@ function resetCamera() {
   camera.lookAt(h.x + dir.x * 2, 0.5, h.z + dir.y * 2);
 }
 
-// Fija prev/target de cada punto tras un tick (la cola no salta al crecer)
+// Fija prev/target de cada punto tras un tick. Cada punto parte de donde terminó el tick anterior
+// (su target previo) y el reloj conserva el sobrante del acumulador: el movimiento es continuo
+// aunque el tick se procese algo tarde, y al crecer la cola nueva nace en la cola vieja sin saltar.
 function retarget(now) {
-  const drawn = state.vis.pos, n = state.segments.length;
+  const old = state.vis, n = state.segments.length;
   const pos = [], prev = [], target = [];
   for (let i = 0; i < n; i++) {
-    const d = drawn[Math.min(i, drawn.length - 1)];
-    pos.push(d.clone()); prev.push(d.clone()); target.push(snakePoint(state.segments[i]));
+    const from = old.target[Math.min(i, old.target.length - 1)];
+    pos.push(from.clone()); prev.push(from.clone()); target.push(snakePoint(state.segments[i]));
   }
-  state.vis = { pos, prev, target, tickStart: now };
+  state.vis = { pos, prev, target, tickStart: now - Math.min(Math.max(state.accumulated, 0), state.tickMs) };
 }
 
 // Un tick lógico: mover, colisionar, comer (lógica original sin cambios)

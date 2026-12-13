@@ -78,6 +78,20 @@ Es un proceso Node sin estado en disco; necesita WebSocket (`wss://` detrás de 
 
 Para que el cliente use tu servidor, compila con `VITE_WS_URL=wss://tu-servidor npm run build` (o escribe la URL en el lobby).
 
+## Publicar el juego online (GitHub Pages)
+
+El modo un jugador es 100 % estático (`npm run build` → `dist/`), así que GitHub Pages lo sirve gratis y cualquiera con el enlace puede jugar. El repositorio incluye `.github/workflows/deploy.yml`, que compila y despliega en cada push a `main`.
+
+1. Sube el código a GitHub (`git push`).
+2. En el repositorio: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Espera a que termine la acción *Desplegar en GitHub Pages* (pestaña Actions). El enlace será `https://TU_USUARIO.github.io/snake-3d-realista/`.
+
+El multijugador necesita el servidor Node aparte (Railway/Fly.io, ver arriba): GitHub Pages no ejecuta servidores.
+
+## Rendimiento
+
+La calidad gráfica se baja sola (Alta → Media → Baja) si los FPS medios son bajos; elegir una calidad a mano en Opciones desactiva ese ajuste. En equipos modestos o móviles se arranca en Media.
+
 ## Créditos y assets
 
 - No se usan imágenes, HDRI ni audio externos: las texturas (suelo, muros, escamas) y los sonidos son procedurales. El entorno de reflexión es `RoomEnvironment` de Three.js. Las carpetas `public/hdri` y `public/textures` están preparadas para assets CC0 (p. ej. Poly Haven, ambientCG); su origen debe anotarse en sus README.

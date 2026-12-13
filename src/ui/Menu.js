@@ -114,11 +114,13 @@ export function setupUI() {
     if (!audio.soundOn) stopBackgroundMusic(); else if (state.running) startBackgroundMusic();
   });
   $('opt-volume').addEventListener('input', e => { initAudio(); setMasterVolume(parseFloat(e.target.value)); });
-  const q0 = localStorage.getItem('snake3d_quality') || 'alta';
+  const weak = navigator.maxTouchPoints > 0 || (navigator.hardwareConcurrency || 8) <= 4;
+  const q0 = localStorage.getItem('snake3d_quality') || (weak ? 'media' : 'alta');
   document.querySelectorAll('.q-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.q === q0);
     b.addEventListener('click', () => {
       applyQuality(b.dataset.q);
+      state.autoQuality = false; localStorage.setItem('snake3d_quality_manual', '1'); // elección manual: no tocar más
       document.querySelectorAll('.q-btn').forEach(x => x.classList.toggle('active', x === b));
     });
   });

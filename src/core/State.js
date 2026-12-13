@@ -6,6 +6,7 @@ export const state = {
   segments: [],
   // Posiciones visuales por segmento (interpolación entre ticks)
   vis: { pos: [], prev: [], target: [], tickStart: 0 },
+  autoQuality: !localStorage.getItem('snake3d_quality_manual'), // baja la calidad sola si hay pocos FPS
   foodType: localStorage.getItem('snake3d_food') || 'manzana',
   snakeType: localStorage.getItem('snake3d_snake') || 'cascabel',
   dir: { x: 1, y: 0 },

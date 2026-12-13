@@ -5,6 +5,7 @@ import { initScene, onResize, ctx } from './world/Scene.js';
 import { applyTheme, THEMES } from './world/Maps.js';
 import { initSky } from './world/DayNightCycle.js';
 import { initParticles } from './entities/Particles.js';
+import { warmPreys } from './entities/Food.js';
 import { handleKey, setupTouch, setupFocusPause } from './core/Input.js';
 import { setupUI } from './ui/Menu.js';
 import { animate } from './core/GameLoop.js';
@@ -29,6 +30,7 @@ function init() {
     applyTheme();
     initParticles();
     startMenuSnake();
+    warmPreys();
 
     addEventListener('resize', onResize);
     addEventListener('keydown', handleKey);

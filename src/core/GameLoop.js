@@ -9,6 +9,7 @@ import { step, updateSnakeVisual } from '../entities/Snake.js';
 import { updateFood } from '../entities/Food.js';
 import { updateParticles } from '../entities/Particles.js';
 import { updateDebug } from './Debug.js';
+import { applyQuality } from '../world/Scene.js';
 
 const _desired = new THREE.Vector3();
 
@@ -16,6 +17,26 @@ const _orbit = new THREE.Vector3(), _lookTarget = new THREE.Vector3();
 export const cam = { init: false, yaw: 0, look: new THREE.Vector3() };
 const _look = new THREE.Vector3(-1.5, 0.4, -0.6);
 let lastAmb = 0, lastDN = 0;
+let fpsT = 0, fpsN = 0, fpsStart = 0, badWindows = 0;
+
+// Calidad adaptativa: si la media de FPS jugando es baja durante 2 ventanas seguidas, baja un nivel
+function adaptQuality(now) {
+  if (!state.autoQuality || !state.running || state.paused || state.gameOverState || document.hidden) { fpsT = fpsN = 0; fpsStart = 0; return; }
+  if (!fpsStart) { fpsStart = now; return; }
+  if (now - fpsStart < 2000) return;              // ignora los primeros 2 s (compilación de shaders)
+  fpsN++;
+  if (now - fpsStart < 5000 + 3000 * badWindows) return;
+  const fps = fpsN / ((now - fpsStart - 2000) / 1000);
+  fpsStart = now - 2000; fpsN = 0;
+  if (fps < 40 && ctx.quality !== 'baja') {
+    if (++badWindows >= 2) {
+      badWindows = 0; fpsStart = 0;
+      const next = ctx.quality === 'alta' ? 'media' : 'baja';
+      applyQuality(next);
+      document.querySelectorAll('.q-btn').forEach(x => x.classList.toggle('active', x.dataset.q === next));
+    }
+  } else badWindows = 0;
+}
 
 function updateCamera(now) {
   if (state.freeCam) return; // freeCam: solo depuración
@@ -95,4 +116,5 @@ export function animate(now) {
   ctx.renderer.info.reset();
   ctx.composer.render();
   updateDebug(now);
+  adaptQuality(now);
 }
