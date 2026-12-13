@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Snake 3D — Estilo Ghibli</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#87ceeb; color:#2d3a3a;
+    font-family:'Quicksand', 'Nunito', sans-serif; user-select:none; }
+  #game-container { position:fixed; inset:0; }
+  canvas { display:block; }
+
+  /* HUD estilo Ghibli */
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; font-family:'Nunito', sans-serif; }
+  #hud.hidden { display:none; }
+  .hud-left { position:absolute; top:16px; left:20px; font-size:15px; line-height:1.6; }
+  .hud-left div { display:flex; align-items:center; gap:8px; margin-bottom:6px;
+    background:rgba(255,255,255,0.85); padding:8px 14px; border-radius:20px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.1); backdrop-filter:blur(8px);
+    width:fit-content; border:2px solid #a8e6cf; }
+  .hud-left span { color:#2e8b57; font-weight:800; font-size:17px; }
+  .hud-left div:last-child span { color:#ff8c42; }
+
+  .hud-right { position:absolute; top:16px; right:20px; text-align:right; font-size:13px; }
+  .hud-right div { display:flex; align-items:flex-end; gap:8px; margin-bottom:6px;
+    background:rgba(255,255,255,0.85); padding:8px 14px; border-radius:20px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.1); backdrop-filter:blur(8px);
+    width:fit-content; border:2px solid #ffd3a5; }
+  .hud-right span { color:#5a9bd8; font-weight:800; font-size:15px; }
+
+  .hud-bottom { position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    font-size:12px; opacity:0.6; color:#4a5a5a; letter-spacing:0.5px; }
+
+  @keyframes bump { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .bump { animation: bump 250ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* Overlays estilo Ghibli */
+  .overlay { position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; z-index:100; padding:24px;
+    background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); }
+  .overlay.hidden { display:none; }
+  .overlay h1 { font-size:clamp(32px, 7vw, 64px); letter-spacing:4px; margin-bottom:4px;
+    color:#2e8b57; text-shadow:0 2px 8px rgba(46,139,87,0.2); font-weight:800; }
+  .overlay h2 { font-size:clamp(22px, 4vw, 38px); letter-spacing:2px; margin-bottom:12px; color:#4a5a5a; }
+  .subtitle { opacity:0.7; margin-bottom:28px; letter-spacing:1px; color:#6a7a7a; }
+  .menu-buttons { display:flex; flex-direction:column; gap:12px; min-width:260px; }
+  button { background:#fff; color:#2e8b57; border:3px solid #a8e6cf;
+    padding:16px 32px; font-size:15px; letter-spacing:1px; cursor:pointer;
+    border-radius:24px; font-family:inherit; font-weight:800;
+    transition:all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:0 6px 20px rgba(168,230,207,0.4); }
+  button:hover, button:active { background:#a8e6cf; color:#fff;
+    box-shadow:0 8px 28px rgba(168,230,207,0.6); transform:translateY(-2px); }
+  button:active { transform:translateY(0); }
+  .difficulty-selector { display:flex; gap:8px; justify-content:center; align-items:center;
+    flex-wrap:wrap; margin:8px 0; font-size:12px; opacity:0.9; color:#4a5a5a; }
+  .diff-btn { padding:8px 16px; font-size:12px; letter-spacing:0.5px; flex:1; min-width:80px;
+    border-radius:16px; border:2px solid #ffd3a5; background:#fff; color:#ff8c42; font-weight:700; }
+  .diff-btn.active { background:#ffd3a5; color:#fff; border-color:#ffb366; }
+
+  #help-panel { margin-top:24px; padding:24px; border:2px solid #a8e6cf;
+    border-radius:20px; max-width:480px; text-align:center; background:rgba(255,255,255,0.9); }
+  #help-panel.hidden { display:none; }
+  #help-panel p { margin:10px 0; font-size:13px; opacity:0.85; color:#4a5a5a; }
+  #help-panel h2 { font-size:18px; margin-bottom:10px; letter-spacing:1px; color:#2e8b57; }
+  #help-panel button { margin-top:16px; padding:10px 20px; font-size:12px; }
+
+  #gameover-overlay h2 { margin-bottom:20px; }
+  #gameover-overlay p { font-size:18px; margin:6px 0; color:#4a5a5a; }
+  #gameover-overlay .final-scores { margin:20px 0; text-align:center; }
+  #gameover-overlay .new-record { color:#ff8c42; font-weight:800; letter-spacing:2px;
+    margin:14px 0; animation:pulse 0.8s infinite alternate; }
+  #gameover-overlay .new-record.hidden { display:none; }
+  @keyframes pulse { from { opacity:0.7; transform:scale(1); }
+    to { opacity:1; transform:scale(1.06); } }
+  #gameover-overlay .buttons { display:flex; flex-direction:column; gap:10px; min-width:240px; }
+
+  /* Touch controls */
+  #touch-controls { position:fixed; bottom:24px; right:24px; z-index:50;
+    display:grid; grid-template-columns:repeat(3, 60px); grid-template-rows:repeat(3, 60px);
+    gap:8px; }
+  #touch-controls.hidden { display:none; }
+  #touch-controls button { padding:0; font-size:24px; border-radius:16px;
+    background:rgba(255,255,255,0.9); border:2px solid #a8e6cf; color:#2e8b57;
+    box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+  #touch-controls button:active { background:#a8e6cf; color:#fff; transform:scale(0.95); }
+  #btn-up    { grid-column:2; grid-row:1; display:none; }
+  #btn-left  { grid-column:1; grid-row:2; }
+  #btn-right { grid-column:3; grid-row:2; }
+  #btn-down  { grid-column:2; grid-row:3; display:none; }
+
+  /* Título del juego en menú */
+  .game-title { font-size:clamp(36px, 10vw, 80px); letter-spacing:6px; margin-bottom:4px;
+    color:#2e8b57; text-shadow:0 4px 16px rgba(46,139,87,0.2); font-weight:800; }
+  .game-subtitle { opacity:0.7; margin-bottom:28px; letter-spacing:3px; color:#4a5a5a; font-size:clamp(14px, 3vw, 20px); }
+
+  /* Fondo de carga */
+  #loading { position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; z-index:200;
+    background:linear-gradient(135deg, #87ceeb 0%, #e0f7fa 50%, #a8e6cf 100%); }
+  #loading.hidden { display:none; }
+  #loading .spinner { width:48px; height:48px; border:4px solid #a8e6cf;
+    border-top-color:#2e8b57; border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #loading p { margin-top:16px; color:#4a5a5a; font-size:14px; opacity:0.8; }
+</style>
+</head>
+<body>
+<!-- FIX 3: un solo id, era id="loading" id="loading-screen" (HTML inválido) -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Cargando mundo Ghibli...</p>
+</div>
+
+<div id="game-container"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div>🍎 <span id="score">0</span></div>
+    <div>⭐ <span id="highscore">0</span></div>
+  </div>
+  <div class="hud-right">
+    <div>🗺️ <span id="level">1</span></div>
+    <div><span id="difficulty-label">Normal</span></div>
+  </div>
+  <div class="hud-bottom">← → o A/D para girar · ESPACIO pausa · ESC menú</div>
+</div>
+
+<div id="menu" class="overlay">
+  <h1 class="game-title">SNAKE GHIBLI</h1>
+  <p class="game-subtitle">Una aventura serpenteante</p>
+  <div class="menu-buttons">
+    <button id="btn-play">🎮 JUGAR</button>
+    <div class="difficulty-selector">
+      <span>Dificultad:</span>
+      <button class="diff-btn" data-diff="Fácil">🌱 Fácil</button>
+      <button class="diff-btn active" data-diff="Normal">🍃 Normal</button>
+      <button class="diff-btn" data-diff="Difícil">🌪️ Difícil</button>
+    </div>
+    <button id="btn-sound">🔊 Sonido: ON</button>
+    <button id="btn-theme">🗺️ MAPA: Bosque</button>
+    <button id="btn-daynight">☀️ DÍA</button>
+    <button id="btn-help">❓ AYUDA</button>
+  </div>
+  <div id="help-panel" class="hidden">
+    <h2>CÓMO JUGAR</h2>
+    <p><b>← →</b> o <b>A/D</b> — Girar la serpiente</p>
+    <p><b>ESPACIO</b> — Pausar / Reanudar</p>
+    <p><b>ESC</b> — Volver al menú</p>
+    <p>En móvil: usa los botones ◀ ▶</p>
+    <p style="margin-top:16px; color:#2e8b57;">Come manzanas para crecer. ¡Evita chocar!</p>
+    <button id="btn-help-close">CERRAR</button>
+  </div>
+</div>
+
+<div id="pause-overlay" class="overlay hidden">
+  <h2>⏸️ PAUSA</h2>
+  <p style="opacity:0.7; margin-top:12px;">Pulsa ESPACIO para continuar</p>
+</div>
+
+<div id="gameover-overlay" class="overlay hidden">
+  <h2 id="gameover-title">💫 FIN DE PARTIDA</h2>
+  <div class="final-scores">
+    <p>Manzanas: <b id="final-score">0</b></p>
+    <p>Récord: <b id="final-highscore">0</b></p>
+    <p id="new-record" class="new-record hidden">🌟 ¡NUEVO RÉCORD!</p>
+  </div>
+  <div class="buttons">
+    <button id="btn-restart">🔄 REINTENTAR</button>
+    <button id="btn-menu">🏠 MENÚ</button>
+  </div>
+</div>
+
+<div id="touch-controls" class="hidden">
+  <button id="btn-left">◀</button>
+  <button id="btn-right">▶</button>
+</div>
+
+<script type="importmap">
+{ "imports": { 
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ═══════════════ CONSTANTES ═══════════════
+const GRID = 15;
+const TICK_EASY = 200, TICK_NORMAL = 140, TICK_HARD = 90;
+
+// ═══════════════ PALETAS GHIBLI POR BIOMA ═══════════════
+const THEMES = {
+  bosque:   { nombre:'Bosque',   bg:0x87ceeb, fog:0x7ec8a3, fogD:0.018, suelo:0x6bc47a, muro:0x3a6b4a, seto:0x4ec96a, cielo:0x87ceeb, terreno:0x5cb86c, hemis:0.70, sol:0xfff8d0, solI:1.3, estrellas:false, particulas:0x8fbc8f },
+  desierto: { nombre:'Desierto', bg:0xffe4b5, fog:0xf5deb3, fogD:0.015, suelo:0xf4d89e, muro:0xc9a86a, seto:0xd4a574, cielo:0xffebc8, terreno:0xe8c88a, hemis:0.85, sol:0xffebc8, solI:1.6, estrellas:false, particulas:0xf4d03f },
+  montana:  { nombre:'Montaña',  bg:0xb0d0e8, fog:0xc8d8e8, fogD:0.018, suelo:0xe8f0f8, muro:0x9ac0d8, seto:0x7ab8a8, cielo:0xb0d0e8, terreno:0xa8c8d8, hemis:0.70, sol:0xf0f8ff, solI:1.2, estrellas:true,  particulas:0xffffff },
+  noche:    { nombre:'Noche Mágica', bg:0x1a1a2e, fog:0x2a2a4e, fogD:0.025, suelo:0x1e2a3a, muro:0x2e3a4e, seto:0x3a5a4a, cielo:0x0f0f2a, terreno:0x1a1a2e, hemis:0.30, sol:0x88aaff, solI:0.4, estrellas:true,  particulas:0xfff8d0 },
+  oceano:   { nombre:'Océano',   bg:0x4aa8d8, fog:0x5ac8e8, fogD:0.015, suelo:0x4ec4d8, muro:0x3a8ab8, seto:0x4ac8b8, cielo:0x8ac8e8, terreno:0x3a7a8a, hemis:0.65, sol:0xcceeff, solI:1.3, estrellas:false, particulas:0x88ffff },
+  sakura:   { nombre:'Sakura',   bg:0xffd1dc, fog:0xffe0e8, fogD:0.015, suelo:0xffdfe8, muro:0xe8c8d0, seto:0xffb6c8, cielo:0xffcce0, terreno:0xffd8e8, hemis:0.75, sol:0xfff0f8, solI:1.2, estrellas:false, particulas:0xffb6c8 },
+  otoño:    { nombre:'Otoño',    bg:0xffcc80, fog:0xffe0b2, fogD:0.015, suelo:0xffcc80, muro:0xd8a85a, seto:0xe8a84a, cielo:0xffdd99, terreno:0xe8b85a, hemis:0.70, sol:0xffdd66, solI:1.2, estrellas:false, particulas:0xffcc44 },
+  tundra:   { nombre:'Tundra',   bg:0xe8f4f8, fog:0xf0f8fc, fogD:0.018, suelo:0xf8fcfc, muro:0xcce8e8, seto:0xb8e0e0, cielo:0xd0f0f8, terreno:0xd8e8e8, hemis:0.65, sol:0xf0faff, solI:1.1, estrellas:true,  particulas:0xe0f8f8 },
+  pradera:  { nombre:'Pradera',  bg:0xa8e0a0, fog:0xb8e8b0, fogD:0.012, suelo:0x88d880, muro:0x6ac860, seto:0x7ae870, cielo:0xc8e8c0, terreno:0x8ad880, hemis:0.80, sol:0xe8ffd8, solI:1.4, estrellas:false, particulas:0x88ff88 },
+  ciudad:   { nombre:'Ciudad Soñada', bg:0xc8c8e8, fog:0xd8d8f0, fogD:0.018, suelo:0xe8e8f0, muro:0xb8b8d8, seto:0xa8a8e8, cielo:0xb8b8d8, terreno:0xd8d8e8, hemis:0.55, sol:0xddeeff, solI:1.1, estrellas:true,  particulas:0xccccff },
+};
+
+const VEGETATION = {
+  bosque: 'pino', desierto: 'cactus', montana: 'pino', noche: 'pino',
+  oceano: 'coral', sakura: 'sakura', otoño: 'arbolOtono', tundra: 'pinoNieve',
+  pradera: 'arbol', ciudad: 'casita', pantano: 'arbolMuerto', volcan: 'roca'
+};
+
+// ═══════════════ ESTADO GLOBAL ═══════════════
+let scene, camera, renderer, composer;
+let segments = [], meshes = [], snakeHead = null;
+let dir = { x:1, y:0 }, nextDir = { x:1, y:0 };
+let food = { x:0, y:0 }, foodMesh = null;
+let score = 0, highScore = 0;
+let tickMs = TICK_NORMAL, difficulty = 'Normal';
+let running = false, paused = false, gameOverState = false;
+let tickCount = 0, lastTick = 0, accumulated = 0, lastFrame = 0, lastEatTime = 0;
+let currentTheme = localStorage.getItem('snake3d_theme') || 'bosque';
+let isNight = false;
+let floorMesh, floorMat, wallMat, bushMat, starsMesh;
+let hemiLight, sunLight, fillLight;
+let vegetationGroup = null, particleGeo, particleMat, particleMesh;
+let floatingPetalsMesh = null, floatingPetalsData = [];
+let initDone = false;
+const _dummy = new THREE.Object3D();
+let particles = [], lastParticleTime = 0;
+let audioCtx = null, soundOn = true, backgroundMusic = null;
+let timeOfDay = 0;
+let autoDayNight = true;
+
+// ═══════════════ INICIALIZACIÓN ═══════════════
+function init() {
+  try {
+    highScore = parseInt(localStorage.getItem('snake3d_highscore') || '0', 10);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x7ec8a3, 0.018);
+
+    camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
+    camera.position.set(-8, 10, 0);
+    camera.lookAt(0, 0.5, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.getElementById('game-container').appendChild(renderer.domElement);
+
+    // Bloom muy ligero
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.15, 0.2, 0.5);
+    bloom.threshold = 0.85; bloom.strength = 0.15; bloom.radius = 0.2;
+    composer.addPass(bloom);
+
+    // Luces
+    hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x8fbc8f, 0.6);
+    scene.add(hemiLight);
+
+    sunLight = new THREE.DirectionalLight(0xfff8d0, 1.3);
+    sunLight.position.set(15, 25, 10);
+    sunLight.castShadow = false;
+    scene.add(sunLight);
+
+    fillLight = new THREE.DirectionalLight(0xfff0d8, 0.35);
+    fillLight.position.set(-10, 18, -10);
+    scene.add(fillLight);
+
+    const headLight = new THREE.PointLight(0x8fbc8f, 0.4, 5, 2);
+    headLight.castShadow = false;
+    scene.add(headLight);
+    window.__snakeHeadLight = headLight;
+
+    // FIX 1: createBoardFast no existe, era createBoard
+    createBoard();
+    applyTheme();
+
+    // Partículas
+    particleGeo = new THREE.BufferGeometry();
+    particleMat = new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.85, sizeAttenuation: true });
+    particleMesh = new THREE.Points(particleGeo, particleMat);
+    scene.add(particleMesh);
+
+    // Eventos
+    addEventListener('resize', onResize);
+    addEventListener('keydown', handleKey);
+    setupTouch();
+    setupUI();
+
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      document.getElementById('touch-controls').classList.remove('hidden');
+    }
+
+    requestAnimationFrame(animate);
+    console.log('%c🐍 Snake Ghibli iniciado', 'color:#2e8b57; font-weight:bold; font-size:14px');
+  } catch (err) {
+    // Si algo falla, lo mostramos y ocultamos el loader para no quedarse colgado
+    console.error('[INIT ERROR]', err);
+    document.getElementById('loading').classList.add('hidden');
+    alert('Error al iniciar el juego. Abre F12 → Console para ver el detalle.');
+  }
+}
+
+function onResize() {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (composer) composer.setSize(innerWidth, innerHeight);
+}
+
+// ═══════════════ TABLERO ═══════════════
+function createBoard() {
+  floorMat = new THREE.MeshToonMaterial({ color: 0x6bc47a });
+  floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), floorMat);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.receiveShadow = true;
+  scene.add(floorMesh);
+
+  wallMat = new THREE.MeshToonMaterial({ color: 0x3a6b4a });
+  bushMat = new THREE.MeshToonMaterial({ color: 0x4ec96a });
+
+  const h = 0.6, t = 0.3, half = GRID/2;
+  const walls = [
+    { p:[0,h/2,-half-t/2], s:[GRID+t*2,h,t] },
+    { p:[0,h/2, half+t/2], s:[GRID+t*2,h,t] },
+    { p:[-half-t/2,h/2,0], s:[t,h,GRID+t*2] },
+    { p:[ half+t/2,h/2,0], s:[t,h,GRID+t*2] },
+  ];
+  for (const w of walls) {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(...w.s), wallMat);
+    base.position.set(...w.p); base.castShadow = true; base.receiveShadow = true; scene.add(base);
+    for (let i = 0; i < 4; i++) {
+      const pos = -half + (i/3)*GRID*2 + 1;
+      const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), bushMat);
+      if (w.p[2] !== 0) { bush.position.set(pos, h/2+0.3, -half-t/2); }
+      else { bush.position.set(-half-t/2, h/2+0.3, pos); }
+      bush.scale.setScalar(0.7 + Math.random()*0.3);
+      bush.castShadow = true; scene.add(bush);
+    }
+  }
+
+  // Estrellas con InstancedMesh
+  const starCount = 80;
+  const starGeo = new THREE.IcosahedronGeometry(0.07, 0);
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 });
+  starsMesh = new THREE.InstancedMesh(starGeo, starMat, starCount);
+  // FIX 2: era `dummy` (sin guion bajo), ahora `_dummy`
+  for (let i = 0; i < starCount; i++) {
+    _dummy.position.set((Math.random()-0.5)*120, Math.random()*40+6, (Math.random()-0.5)*120);
+    _dummy.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+    _dummy.scale.setScalar(0.4 + Math.random()*0.4);
+    _dummy.updateMatrix();
+    starsMesh.setMatrixAt(i, _dummy.matrix);
+  }
+  starsMesh.instanceMatrix.needsUpdate = true;
+  scene.add(starsMesh);
+}
+
+// ═══════════════ VEGETACIÓN DE BORDE ═══════════════
+const VEGETATION_TYPE = {
+  bosque: 'pino', desierto: 'cactus', montana: 'pino', noche: 'pino',
+  oceano: 'coral', sakura: 'sakura', otoño: 'arbolOtono', tundra: 'pinoNieve',
+  pradera: 'arbol', ciudad: 'casita', pantano: 'arbolMuerto', volcan: 'roca'
+};
+
+function createBorderVegetation() {
+  if (vegetationGroup) {
+    vegetationGroup.traverse((child) => { if (child.geometry) child.geometry.dispose(); if (child.material) child.material.dispose(); });
+    scene.remove(vegetationGroup);
+  }
+  vegetationGroup = new THREE.Group();
+  scene.add(vegetationGroup);
+
+  const type = VEGETATION_TYPE[currentTheme] || 'pino';
+  const half = GRID/2;
+  const count = 4;
+
+  for (let side = 0; side < 4; side++) {
+    for (let i = 0; i < count; i++) {
+      const offset = -half + (i/(count-1))*GRID + (Math.random()-0.5)*1.0;
+      const dist = half + 2.0 + Math.random()*2.5;
+      let x, z;
+      if (side === 0) { x = offset; z = -dist; }
+      else if (side === 1) { x = offset; z = dist; }
+      else if (side === 2) { x = -dist; z = offset; }
+      else { x = dist; z = offset; }
+      const tree = createTreeSimple(type);
+      tree.position.set(x, 0, z);
+      tree.rotation.y = Math.random()*Math.PI*2;
+      tree.scale.setScalar(0.7 + Math.random()*0.5);
+      vegetationGroup.add(tree);
+    }
+  }
+}
+
+function createTreeSimple(type) {
+  if (type === 'pino') {
+    const geo = new THREE.ConeGeometry(0.45, 1.5, 6);
+    const mat = new THREE.MeshToonMaterial({ color: 0x2e7d32 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.75; return m;
+  }
+  if (type === 'cactus') {
+    const geo = new THREE.CylinderGeometry(0.12, 0.16, 1.4, 6);
+    const mat = new THREE.MeshToonMaterial({ color: 0x4caf50 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.7; return m;
+  }
+  if (type === 'arbol' || type === 'arbolOtono' || type === 'pradera') {
+    const color = type === 'arbolOtono' ? 0xffa726 : 0x388e3c;
+    const geo = new THREE.IcosahedronGeometry(0.55, 1);
+    const mat = new THREE.MeshToonMaterial({ color });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 1.0; return m;
+  }
+  if (type === 'coral') {
+    const geo = new THREE.CylinderGeometry(0.1, 0.15, 1.2, 6);
+    const mat = new THREE.MeshToonMaterial({ color: 0xff6b9d });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.6; return m;
+  }
+  if (type === 'sakura') {
+    const geo = new THREE.IcosahedronGeometry(0.5, 1);
+    const mat = new THREE.MeshToonMaterial({ color: 0xffb6c8, transparent: true, opacity: 0.8 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 1.0; return m;
+  }
+  if (type === 'pinoNieve') {
+    const geo = new THREE.ConeGeometry(0.4, 1.4, 6);
+    const mat = new THREE.MeshToonMaterial({ color: 0xe8f5f5 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.7; return m;
+  }
+  if (type === 'casita') {
+    const h = 1.0 + Math.random()*0.8;
+    const geo = new THREE.BoxGeometry(0.45, h, 0.45);
+    const mat = new THREE.MeshToonMaterial({ color: 0xfff8e1 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = h/2; return m;
+  }
+  if (type === 'arbolMuerto') {
+    const geo = new THREE.CylinderGeometry(0.07, 0.12, 1.3, 4);
+    const mat = new THREE.MeshToonMaterial({ color: 0x6d4c41 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.65; return m;
+  }
+  if (type === 'roca') {
+    const geo = new THREE.IcosahedronGeometry(0.45, 1);
+    const mat = new THREE.MeshToonMaterial({ color: 0x78909c });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = 0.25; return m;
+  }
+  // Fallback
+  const geo = new THREE.ConeGeometry(0.4, 1.2, 6);
+  const mat = new THREE.MeshToonMaterial({ color: 0x2e7d32 });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.y = 0.6; return m;
+}
+
+// ═══════════════ PÉTALOS FLOTANTES ═══════════════
+function createFloatingPetals() {
+  if (floatingPetalsMesh) {
+    scene.remove(floatingPetalsMesh);
+    floatingPetalsMesh.geometry.dispose();
+    floatingPetalsMesh.material.dispose();
+  }
+  const petalCount = 15;
+  const th = THEMES[currentTheme];
+  const petalColors = [th.particulas, 0xfff8e1, 0xfff8e1, 0xffffff];
+  const colorArray = new Float32Array(petalCount * 3);
+  for (let i = 0; i < petalCount; i++) {
+    const c = new THREE.Color(petalColors[i % petalColors.length]);
+    colorArray[i*3] = c.r; colorArray[i*3+1] = c.g; colorArray[i*3+2] = c.b;
+  }
+  const petalGeo = new THREE.PlaneGeometry(0.1, 0.07);
+  petalGeo.setAttribute('color', new THREE.Float32BufferAttribute(colorArray, 3));
+
+  const petalMat = new THREE.MeshBasicMaterial({
+    transparent: true, opacity: 0.55, side: THREE.DoubleSide, vertexColors: true
+  });
+  floatingPetalsMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalCount);
+
+  floatingPetalsData = [];
+  // FIX 2: era `dummy` (sin guion bajo), ahora `_dummy`
+  for (let i = 0; i < petalCount; i++) {
+    const data = {
+      x: (Math.random()-0.5)*GRID*1.2,
+      y: Math.random()*7+3,
+      z: (Math.random()-0.5)*GRID*1.2,
+      speed: 0.008+Math.random()*0.015,
+      sway: Math.random()*0.015,
+      phase: Math.random()*Math.PI*2
+    };
+    floatingPetalsData.push(data);
+    _dummy.position.set(data.x, data.y, data.z);
+    _dummy.rotation.x = -Math.PI/2 + (Math.random()-0.5)*0.2;
+    _dummy.rotation.z = Math.random()*Math.PI*2;
+    _dummy.scale.setScalar(0.8 + Math.random()*0.4);
+    _dummy.updateMatrix();
+    floatingPetalsMesh.setMatrixAt(i, _dummy.matrix);
+  }
+  floatingPetalsMesh.instanceMatrix.needsUpdate = true;
+  scene.add(floatingPetalsMesh);
+}
+
+// ═══════════════ TEMA Y ILUMINACIÓN ═══════════════
+function applyTheme() {
+  if (!THEMES[currentTheme]) currentTheme = 'bosque';
+  const th = THEMES[currentTheme];
+
+  scene.background = new THREE.Color(th.bg);
+  if (scene.fog) { scene.fog.color.set(th.fog); scene.fog.density = th.fogD; }
+  if (floorMat) floorMat.color.set(th.suelo);
+  if (wallMat) wallMat.color.set(th.muro);
+  if (bushMat) bushMat.color.set(th.seto);
+
+  if (hemiLight) { hemiLight.color.set(th.cielo); hemiLight.groundColor.set(th.terreno); hemiLight.intensity = th.hemis; }
+  if (sunLight) { sunLight.color.set(th.sol); sunLight.intensity = th.solI; }
+  if (fillLight) fillLight.intensity = th.hemis * 0.5;
+
+  if (starsMesh) starsMesh.visible = th.estrellas;
+
+  createBorderVegetation();
+
+  if (floatingPetalsMesh) {
+    const petalColors = [th.particulas, 0xfff8e1, 0xfff8e1, 0xffffff];
+    const colorArray = new Float32Array(floatingPetalsData.length * 3);
+    for (let i = 0; i < floatingPetalsData.length; i++) {
+      const c = new THREE.Color(petalColors[i % petalColors.length]);
+      colorArray[i*3] = c.r; colorArray[i*3+1] = c.g; colorArray[i*3+2] = c.b;
+    }
+    floatingPetalsMesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colorArray, 3));
+    floatingPetalsMesh.geometry.attributes.color.needsUpdate = true;
+  }
+
+  const btn = document.getElementById('btn-theme');
+  if (btn) btn.textContent = '🗺️ MAPA: ' + th.nombre;
+}
+
+function applyDayNight() {
+  const th = THEMES[currentTheme] || THEMES.bosque;
+  if (isNight) {
+    if (sunLight) { sunLight.intensity = th.solI * 0.3; sunLight.color.set(0x9ab0ff); }
+    if (hemiLight) hemiLight.intensity = th.hemis * 0.35;
+    if (starsMesh) starsMesh.visible = true;
+    if (scene.fog) scene.fog.density = th.fogD * 1.3;
+  } else { applyTheme(); }
+  const btn = document.getElementById('btn-daynight');
+  if (btn) btn.textContent = isNight ? '🌙 NOCHE' : '☀️ DÍA';
+}
+
+function nextTheme() {
+  const keys = Object.keys(THEMES);
+  const idx = keys.indexOf(currentTheme);
+  currentTheme = keys[(idx+1)%keys.length];
+  localStorage.setItem('snake3d_theme', currentTheme);
+  applyTheme();
+  if (isNight) applyDayNight();
+}
+
+// ═══════════════ GRID A WORLD ═══════════════
+function gridToWorld(gx, gy) {
+  return new THREE.Vector3(gx - GRID/2 + 0.5, 0.5, gy - GRID/2 + 0.5);
+}
+
+// ═══════════════ SERPIENTE ═══════════════
+function createSegmentMesh(idx) {
+  const isHead = idx === 0;
+  if (isHead) {
+    const geo = new THREE.SphereGeometry(0.48, 24, 18);
+    geo.scale(1.0, 0.85, 1.3);
+    const mat = new THREE.MeshToonMaterial({ color: 0x4caf50 });
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  const t = Math.min(idx / 24, 1);
+  const color = new THREE.Color(0x4caf50).lerp(new THREE.Color(0x2e7d32), t);
+  const geo = new THREE.CapsuleGeometry(0.28, 0.45, 8, 14);
+  const mat = new THREE.MeshToonMaterial({ color });
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function addEyesAndFace(head) {
+  const eyeOffsets = [{ x:-0.18, z:0.28 }, { x:0.18, z:0.28 }];
+  eyeOffsets.forEach(off => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color:0xffffff }));
+    eye.position.set(off.x, 0.12, off.z);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color:0x1b1b1b }));
+    pupil.position.set(0, 0, 0.09);
+    eye.add(pupil);
+    head.add(eye);
+    head.userData.eye = eye;
+  });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.015, 4, 12, Math.PI), new THREE.MeshBasicMaterial({ color:0x1b1b1b }));
+  smile.position.set(0, 0.02, 0.35);
+  smile.rotation.x = Math.PI;
+  head.add(smile);
+}
+
+function createSnake() {
+  meshes.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+  meshes = [];
+  segments = [{ x:7, y:7 }];
+  dir = { x:1, y:0 }; nextDir = { x:1, y:0 };
+  score = 0; tickCount = 0;
+  gameOverState = false; paused = false;
+
+  const head = createSegmentMesh(0);
+  const startPos = gridToWorld(7, 7);
+  head.position.copy(startPos);
+  head.userData.prevPos = startPos.clone();
+  head.userData.targetPos = startPos.clone();
+  head.userData.tickStart = performance.now();
+  addEyesAndFace(head);
+  scene.add(head);
+  meshes.push(head);
+  snakeHead = head;
+
+  spawnFood();
+  updateHUD();
+  resetCamera();
+
+  running = true;
+  lastTick = performance.now(); lastFrame = performance.now(); lastEatTime = performance.now();
+  accumulated = 0;
+
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('gameover-overlay').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('difficulty-label').textContent = difficulty;
+
+  playMelody('start');
+  startBackgroundMusic();
+  console.log('%c[GAME STARTED]', 'color:#4caf50; font-weight:bold', { difficulty, tickMs });
+}
+
+function resetCamera() {
+  const h = gridToWorld(segments[0].x, segments[0].y);
+  camera.position.set(h.x - dir.x*7, 10, h.z - dir.y*7);
+  camera.lookAt(h.x + dir.x*2, 0.5, h.z + dir.y*2);
+}
+
+// ═══════════════ COMIDA ═══════════════
+function spawnFood() {
+  const occupied = new Set(segments.map(s => s.x+','+s.y));
+  const free = [];
+  for (let x=0; x<GRID; x++) for (let y=0; y<GRID; y++) if (!occupied.has(x+','+y)) free.push({x,y});
+  if (free.length===0) { victory(); return; }
+  food = free[Math.floor(Math.random()*free.length)];
+
+  if (foodMesh) { foodMesh.traverse(c=>{ if(c.geometry) c.geometry.dispose(); if(c.material) c.material.dispose(); }); scene.remove(foodMesh); foodMesh=null; }
+
+  const th = THEMES[currentTheme];
+  const appleGroup = new THREE.Group();
+
+  const bodyGeo = new THREE.SphereGeometry(0.34, 24, 24);
+  bodyGeo.scale(1.0, 0.9, 1.0);
+  const bodyMat = new THREE.MeshToonMaterial({ color: th.sol === 0xfff8d0 ? 0xe53935 : 0xff5252 });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.castShadow = true; body.receiveShadow = true;
+  appleGroup.add(body);
+
+  const shineGeo = new THREE.SphereGeometry(0.12, 12, 10);
+  const shineMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.3 });
+  const shine = new THREE.Mesh(shineGeo, shineMat);
+  shine.position.set(-0.15, 0.18, 0.15); shine.scale.set(1, 0.6, 1);
+  appleGroup.add(shine);
+
+  const stemGeo = new THREE.CylinderGeometry(0.025, 0.03, 0.18, 6);
+  const stemMat = new THREE.MeshToonMaterial({ color: 0x5d4037 });
+  const stem = new THREE.Mesh(stemGeo, stemMat);
+  stem.position.set(0, 0.34, 0); stem.rotation.x = 0.25; stem.castShadow = true;
+  appleGroup.add(stem);
+
+  const leafGeo = new THREE.PlaneGeometry(0.16, 0.09);
+  const leafMat = new THREE.MeshToonMaterial({ color: 0x4caf50, side: THREE.DoubleSide });
+  const leaf = new THREE.Mesh(leafGeo, leafMat);
+  leaf.position.set(0.12, 0.42, 0); leaf.rotation.y = 0.5; leaf.rotation.z = -0.4; leaf.castShadow = true;
+  appleGroup.add(leaf);
+
+  foodMesh = appleGroup;
+  foodMesh.position.copy(gridToWorld(food.x, food.y));
+  foodMesh.userData = { baseY: foodMesh.position.y, phase: Math.random()*Math.PI*2 };
+  scene.add(foodMesh);
+}
+
+// ═══════════════ PARTÍCULAS ═══════════════
+function spawnParticles(worldPos, color, count) {
+  for (let i=0; i<count; i++) particles.push({
+    pos: new THREE.Vector3(worldPos.x, worldPos.y, worldPos.z),
+    vel: new THREE.Vector3((Math.random()-0.5)*0.07, 0.05+Math.random()*0.07, (Math.random()-0.5)*0.07),
+    life: 0, maxLife: 300+Math.random()*300, color: new THREE.Color(color)
+  });
+}
+
+function spawnEatEffect(worldPos) {
+  const th = THEMES[currentTheme];
+  spawnParticles(worldPos, th.particulas, 8);
+  spawnParticles(worldPos, 0xfff8e1, 5);
+  spawnParticles(worldPos, 0xffeb3b, 4);
+  spawnParticles(worldPos, 0xffffff, 3);
+}
+
+function spawnDeathEffect() {
+  meshes.forEach(m => { const pos = m.position.clone(); spawnParticles(pos, 0x8fbc8f, 3); });
+}
+
+// ═══════════════ TICK LÓGICO ═══════════════
+function step(now) {
+  const head = segments[0];
+  const newHead = { x: head.x + nextDir.x, y: head.y + nextDir.y };
+  dir = { ...nextDir };
+
+  if (newHead.x < 0 || newHead.x >= GRID || newHead.y < 0 || newHead.y >= GRID) return gameOver('pared');
+  const willEat = (newHead.x === food.x && newHead.y === food.y);
+  const toCheck = willEat ? segments : segments.slice(0, -1);
+  if (toCheck.some(s => s.x === newHead.x && s.y === newHead.y)) return gameOver('cuerpo');
+
+  segments.unshift(newHead);
+  if (willEat) {
+    score++; lastEatTime = performance.now();
+    playBeep(660, 0.08, 'sine', 0.18); setTimeout(()=>playBeep(990, 0.14, 'sine', 0.18), 60);
+    spawnEatEffect(gridToWorld(food.x, food.y));
+    spawnFood();
+    updateHUD();
+  } else { segments.pop(); }
+
+  while (meshes.length < segments.length) {
+    const idx = meshes.length;
+    const m = createSegmentMesh(idx);
+    const last = segments[segments.length-1];
+    const pos = gridToWorld(last.x, last.y);
+    m.position.copy(pos); m.userData.prevPos = pos.clone();
+    m.userData.targetPos = pos.clone(); m.userData.tickStart = now;
+    scene.add(m); meshes.push(m);
+  }
+  while (meshes.length > segments.length) { const m = meshes.pop(); scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+
+  const tickStart = now;
+  for (let i=0; i<segments.length; i++) {
+    const m = meshes[i];
+    m.userData.prevPos.copy(m.position);
+    m.userData.tickStart = tickStart;
+    m.userData.targetPos.copy(gridToWorld(segments[i].x, segments[i].y));
+  }
+  nextDir = { ...dir };
+
+  console.log('[TICK]', tickCount++, 'head=',newHead.x+','+newHead.y, 'dir=',dir.x+','+dir.y, 'len=',segments.length, 'score=',score);
+  if (segments.length === GRID*GRID) victory();
+}
+
+// ═══════════════ BUCLE PRINCIPAL ═══════════════
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (typeof now !== 'number') now = performance.now();
+
+  // FIX 3 + blindaje: setLoading se oculta SIEMPRE, aunque petals falle
+  if (!initDone) {
+    initDone = true;
+    setTimeout(() => {
+      try { createFloatingPetals(); }
+      catch (e) { console.error('[Petals ERROR]', e); }
+      finally { document.getElementById('loading').classList.add('hidden'); }
+    }, 50);
+  }
+
+  if (autoDayNight && !isNight) {
+    timeOfDay = (timeOfDay + 0.000008) % 1;
+    if (timeOfDay > 0.95 && !isNight) { isNight = true; applyDayNight(); }
+    else if (timeOfDay < 0.05 && isNight) { isNight = false; applyDayNight(); }
+  }
+
+  if (running && !paused && !gameOverState) {
+    if (lastTick===0) lastTick = now;
+    accumulated += now - lastTick;
+    lastTick = now;
+    if (accumulated >= tickMs) { accumulated -= tickMs; step(now); }
+    if (accumulated > tickMs*1.5) accumulated = 0;
+  } else { lastTick = now; }
+
+  for (const m of meshes) {
+    const ud = m.userData;
+    if (ud.prevPos && ud.targetPos && ud.tickStart) {
+      const t = Math.min(1, (now - ud.tickStart) / tickMs);
+      m.position.lerpVectors(ud.prevPos, ud.targetPos, t);
+    }
+  }
+
+  if (meshes[0] && meshes[0].userData.eye) {
+    if (Math.random() < 0.002) {
+      meshes[0].userData.eye.scale.y = 0.1;
+      setTimeout(() => { if (meshes[0]?.userData?.eye) meshes[0].userData.eye.scale.y = 1; }, 120);
+    }
+  }
+
+  const headLight = window.__snakeHeadLight;
+  if (headLight && meshes.length>0) { headLight.position.copy(meshes[0].position); headLight.position.y += 0.5; }
+
+  if (foodMesh) {
+    const ud = foodMesh.userData;
+    foodMesh.position.y = ud.baseY + Math.sin(now*0.003 + ud.phase)*0.07;
+    foodMesh.rotation.y = now*0.0015;
+  }
+
+  if (meshes.length>0) {
+    const headPos = meshes[0].position;
+    const dt = Math.min((now-lastFrame)/1000, 0.1); lastFrame = now;
+    const k = 1 - Math.pow(0.001, dt);
+    const desired = new THREE.Vector3(headPos.x - dir.x*7, 9, headPos.z - dir.y*7);
+    camera.position.lerp(desired, k);
+    camera.lookAt(headPos.x + dir.x*2, 0.5, headPos.z + dir.y*2);
+    const timeSinceEat = now - lastEatTime;
+    const targetFov = timeSinceEat > 100 ? 62 : 55;
+    camera.fov += (targetFov - camera.fov)*0.1; camera.updateProjectionMatrix();
+  }
+
+  if (floatingPetalsMesh && floatingPetalsData.length > 0) {
+    for (let i = 0; i < floatingPetalsData.length; i++) {
+      const data = floatingPetalsData[i];
+      data.y -= data.speed;
+      data.x += Math.sin(now*0.001 + data.phase) * data.sway;
+      if (data.y < -0.5) {
+        data.y = 10 + Math.random()*3;
+        data.x = (Math.random()-0.5)*GRID*1.2;
+        data.z = (Math.random()-0.5)*GRID*1.2;
+      }
+      _dummy.position.set(data.x, data.y, data.z);
+      _dummy.rotation.x = -Math.PI/2 + (Math.random()-0.5)*0.2;
+      _dummy.rotation.z = data.phase || Math.random()*Math.PI*2;
+      _dummy.scale.setScalar(0.8 + Math.random()*0.4);
+      _dummy.updateMatrix();
+      floatingPetalsMesh.setMatrixAt(i, _dummy.matrix);
+    }
+    floatingPetalsMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  const pDt = now - lastParticleTime; lastParticleTime = now;
+  const positions = [], colors = [];
+  for (let i=particles.length-1; i>=0; i--) {
+    const p = particles[i]; p.life += pDt;
+    if (p.life >= p.maxLife) { particles.splice(i,1); continue; }
+    p.pos.x += p.vel.x; p.pos.y += p.vel.y; p.pos.z += p.vel.z;
+    p.vel.y -= 0.00012;
+    const opacity = 1 - p.life/p.maxLife;
+    positions.push(p.pos.x, p.pos.y, p.pos.z);
+    colors.push(p.color.r*opacity, p.color.g*opacity, p.color.b*opacity);
+  }
+  if (positions.length > 0) {
+    if (!particleGeo.attributes.position || particleGeo.attributes.position.count < positions.length/3) {
+      particleGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+      particleGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+    } else {
+      particleGeo.attributes.position.array.set(positions);
+      particleGeo.attributes.color.array.set(colors);
+      particleGeo.attributes.position.needsUpdate = true;
+      particleGeo.attributes.color.needsUpdate = true;
+    }
+    particleMat.opacity = 0.8;
+    particleMesh.visible = true;
+  } else {
+    particleMesh.visible = false;
+  }
+
+  if (composer) composer.render(); else renderer.render(scene, camera);
+}
+
+// ═══════════════ INPUT ═══════════════
+function rotateDirection(delta) {
+  if (!running || paused || gameOverState) return;
+  let nd = delta===-1 ? {x:dir.y, y:-dir.x} : {x:-dir.y, y:dir.x};
+  if (nd.x===-dir.x && nd.y===-dir.y) return;
+  if (nd.x===dir.x && nd.y===dir.y) return;
+  nextDir = nd;
+}
+
+function handleKey(e) {
+  const k = e.key;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)) e.preventDefault();
+  if (gameOverState) { if(k===' ') createSnake(); if(k==='Escape') showMenu(); return; }
+  if (!running) return;
+  if (k===' ') { paused=!paused; document.getElementById('pause-overlay').classList.toggle('hidden', !paused); return; }
+  if (k==='Escape') { showMenu(); return; }
+  if (paused) return;
+  if (k==='ArrowLeft'||k==='a'||k==='A') rotateDirection(-1);
+  if (k==='ArrowRight'||k==='d'||k==='D') rotateDirection(1);
+}
+
+function setupTouch() {
+  const btnMap = [['btn-left',-1],['btn-right',1]];
+  for (const [id, d] of btnMap) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const action = () => rotateDirection(d);
+    el.addEventListener('touchstart', e=>{e.preventDefault();action();},{passive:false});
+    el.addEventListener('click', e=>{e.preventDefault();action();});
+  }
+}
+
+// ═══════════════ AUDIO ═══════════════
+function initAudio() { if(audioCtx) return; try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(_){} }
+function playBeep(freq,dur,type='sine',vol=0.15){
+  if(!soundOn) return; initAudio(); if(!audioCtx) return;
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+  osc.type=type; osc.frequency.value=freq;
+  const now=audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001,now); gain.gain.exponentialRampToValueAtTime(vol,now+0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001,now+dur);
+  osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now+dur+0.02);
+}
+function playMelody(name){
+  if(!soundOn) return;
+  if(name==='start') [400,600,800,1000].forEach((f,i)=>setTimeout(()=>playBeep(f,0.12,'sine',0.12),i*90));
+  if(name==='gameover') [500,400,300,200].forEach((f,i)=>setTimeout(()=>playBeep(f,0.2,'sine',0.15),i*120));
+}
+function startBackgroundMusic(){ stopBackgroundMusic(); if(!soundOn) return;
+  const notes=[262,330,392,330,262,330,392,523]; let i=0;
+  backgroundMusic=setInterval(()=>{ if(!soundOn||!running||paused||gameOverState) return; playBeep(notes[i%notes.length],0.18,'sine',0.05); i++; },500);
+}
+function stopBackgroundMusic(){ if(backgroundMusic){clearInterval(backgroundMusic);backgroundMusic=null;} }
+
+// ═══════════════ UI ═══════════════
+function updateHUD() {
+  const s=document.getElementById('score'); s.textContent=score; s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
+  setTimeout(()=>s.classList.remove('bump'),250);
+  document.getElementById('highscore').textContent=Math.max(score,highScore);
+  document.getElementById('level').textContent=1+Math.floor(score/5);
+}
+function showMenu() { running=false; paused=false; gameOverState=false; stopBackgroundMusic();
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('gameover-overlay').classList.add('hidden');
+}
+function gameOver(reason) {
+  running=false; gameOverState=true; stopBackgroundMusic(); playMelody('gameover'); spawnDeathEffect();
+  if(score>highScore){ highScore=score; localStorage.setItem('snake3d_highscore',String(highScore)); document.getElementById('new-record').classList.remove('hidden'); }
+  else document.getElementById('new-record').classList.add('hidden');
+  document.getElementById('gameover-title').textContent = '💫 FIN DE PARTIDA';
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('final-highscore').textContent=highScore;
+  document.getElementById('gameover-overlay').classList.remove('hidden');
+  console.log('%c[GAME OVER]', 'color:#e53935; font-weight:bold', reason, score);
+}
+function victory() {
+  running=false; gameOverState=true; stopBackgroundMusic(); playMelody('start');
+  if(score>highScore){ highScore=score; localStorage.setItem('snake3d_highscore',String(highScore)); document.getElementById('new-record').classList.remove('hidden'); }
+  document.getElementById('gameover-title').textContent = '🌟 ¡VICTORIA!';
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('final-highscore').textContent=highScore;
+  document.getElementById('gameover-overlay').classList.remove('hidden');
+}
+function setupUI() {
+  document.getElementById('btn-play').addEventListener('click',()=>{initAudio();createSnake();});
+  document.querySelectorAll('.diff-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    difficulty=btn.dataset.diff; tickMs=difficulty==='Fácil'?TICK_EASY:difficulty==='Difícil'?TICK_HARD:TICK_NORMAL;
+    document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  }));
+  document.getElementById('btn-sound').addEventListener('click',e=>{soundOn=!soundOn; e.currentTarget.textContent=soundOn?'🔊 Sonido: ON':'🔇 Sonido: OFF'; if(!soundOn)stopBackgroundMusic(); else if(running)startBackgroundMusic();});
+  document.getElementById('btn-theme').addEventListener('click',nextTheme);
+  document.getElementById('btn-daynight').addEventListener('click',()=>{isNight=!isNight; applyDayNight();});
+  document.getElementById('btn-help').addEventListener('click',()=>document.getElementById('help-panel').classList.toggle('hidden'));
+  document.getElementById('btn-help-close').addEventListener('click',()=>document.getElementById('help-panel').classList.add('hidden'));
+  document.getElementById('btn-restart').addEventListener('click',createSnake);
+  document.getElementById('btn-menu').addEventListener('click',showMenu);
+}
+
+// ═══════════════ ARRANQUE ═══════════════
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+// Serpiente: lógica por ticks + visual como UN tubo continuo (CatmullRomCurve3).
+// La lógica de cuadrícula (segments) es la original; aquí se interpola la posición visual
+// de cada punto entre ticks y se reconstruye el tubo cada frame.
+import * as THREE from 'three';
+import { GRID, state } from '../core/State.js';
+import { ctx } from '../world/Scene.js';
+import { gridToWorld, spawnFood, clearFood } from './Food.js';
+import { spawnEatEffect, spawnParticles } from './Particles.js';
+import { playBeep, playMelody, startBackgroundMusic, createRattleSound } from '../core/Audio.js';
+import { updateHUD, gameOver, victory } from '../ui/Overlays.js';
+import { SNAKE_TYPES } from './SnakeTypes.js';
+import { createRig, disposeRig, updateRig } from './SnakeRig.js';
+
+let rig = null;               // { cfg, tube, head, rattle }
+let rattleCycle = 0, lastRattleT = -10, lastTrailT = 0;
+const _pts = [];
+
+export function currentConfig() {
+  return SNAKE_TYPES[state.snakeType] || SNAKE_TYPES.cascabel;
+}
+
+/** Altura (Y) del eje del cuerpo: apoyado sobre el suelo. */
+function bodyY() { return currentConfig().radius + 0.03; }
+
+function snakePoint(seg) {
+  const v = gridToWorld(seg.x, seg.y);
+  v.y = bodyY();
+  return v;
+}
+
+// (Re)crea tubo, cabeza y cascabel según el tipo elegido
+export function buildSnakeRig() {
+  disposeRig(rig, ctx.scene);
+  rig = createRig(currentConfig(), ctx.scene);
+}
+
+// Serpiente decorativa del menú (enroscada, con la cámara orbitando)
+export function startMenuSnake() {
+  state.inMenu = true;
+  clearFood();
+  buildSnakeRig();
+  const path = [[9,6],[8,6],[7,6],[7,7],[7,8],[6,8],[5,8],[5,7],[5,6],[5,5],[4,5],[3,5]].map(([x, y]) => ({ x, y }));
+  placeSnake(path, { x: 1, y: 0 });
+}
+
+export function createSnake() {
+  state.segments = [{ x: 7, y: 7 }];
+  state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 };
+  state.score = 0; state.tickCount = 0;
+  state.gameOverState = false; state.paused = false; state.inMenu = false;
+
+  buildSnakeRig();
+  const p = snakePoint(state.segments[0]);
+  state.vis = { pos: [p.clone()], prev: [p.clone()], target: [p.clone()], tickStart: performance.now() };
+  rig.yaw = Math.PI / 2; // mira hacia +X
+
+  spawnFood();
+  updateHUD();
+  resetCamera();
+
+  state.running = true;
+  state.lastTick = state.lastFrame = state.lastEatTime = performance.now();
+  state.accumulated = 0;
+
+  for (const id of ['menu', 'pause-overlay', 'gameover-overlay']) document.getElementById(id).classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('difficulty-label').textContent = state.difficulty;
+
+  playMelody('start');
+  startBackgroundMusic();
+}
+
+function resetCamera() {
+  const { camera } = ctx, { dir, vis } = state;
+  const h = vis.pos[0];
+  camera.position.set(h.x - dir.x * 7, 10, h.z - dir.y * 7);
+  camera.lookAt(h.x + dir.x * 2, 0.5, h.z + dir.y * 2);
+}
+
+// Fija prev/target de cada punto tras un tick (la cola no salta al crecer)
+function retarget(now) {
+  const drawn = state.vis.pos, n = state.segments.length;
+  const pos = [], prev = [], target = [];
+  for (let i = 0; i < n; i++) {
+    const d = drawn[Math.min(i, drawn.length - 1)];
+    pos.push(d.clone()); prev.push(d.clone()); target.push(snakePoint(state.segments[i]));
+  }
+  state.vis = { pos, prev, target, tickStart: now };
+}
+
+// Un tick lógico: mover, colisionar, comer (lógica original sin cambios)
+export function step(now) {
+  const { segments, food } = state;
+  const head = segments[0];
+  const newHead = { x: head.x + state.nextDir.x, y: head.y + state.nextDir.y };
+  state.dir = { ...state.nextDir };
+
+  if (newHead.x < 0 || newHead.x >= GRID || newHead.y < 0 || newHead.y >= GRID) return gameOver('pared');
+  const willEat = newHead.x === food.x && newHead.y === food.y;
+  const toCheck = willEat ? segments : segments.slice(0, -1);
+  if (toCheck.some(s => s.x === newHead.x && s.y === newHead.y)) return gameOver('cuerpo');
+
+  segments.unshift(newHead);
+  if (willEat) {
+    state.score++; state.lastEatTime = performance.now();
+    playBeep(660, 0.08, 'sine', 0.18); setTimeout(() => playBeep(990, 0.14, 'sine', 0.18), 60);
+    if (currentConfig().rattle) createRattleSound({ intensity: 0.5, hits: 6, spacing: 0.08, freq: 5500 });
+    spawnEatEffect(gridToWorld(food.x, food.y));
+    spawnFood();
+    updateHUD();
+  } else {
+    segments.pop();
+  }
+
+  retarget(now);
+  state.nextDir = { ...state.dir };
+  state.tickCount++;
+  if (segments.length === GRID * GRID) victory();
+}
+
+// Cada frame: interpola puntos, reconstruye el tubo, orienta la cabeza y mueve cola/cascabel
+export function updateSnakeVisual(now) {
+  if (!rig) return;
+  const { vis } = state;
+  const t = Math.min(1, (now - vis.tickStart) / state.tickMs);
+  for (let i = 0; i < vis.pos.length; i++) vis.pos[i].lerpVectors(vis.prev[i], vis.target[i], t);
+
+  // Puntos de la curva (cabeza → cola); con un solo punto se añade una cola virtual detrás
+  _pts.length = 0;
+  for (const p of vis.pos) _pts.push(p);
+  if (_pts.length === 1) {
+    _pts.push(new THREE.Vector3(vis.pos[0].x - state.dir.x * 0.9, vis.pos[0].y, vis.pos[0].z - state.dir.y * 0.9));
+  }
+
+  const time = now / 1000;
+  const active = state.running && !state.paused;
+  const tail = updateRig(rig, _pts, time, active || state.inMenu ? 1 : 0.3, Math.atan2(state.dir.x, state.dir.y));
+  const h = vis.pos[0];
+
+  // Cascabel: suena una vez por ciclo de oscilación de la cola (mínimo 1.5 s entre ráfagas)
+  if (rig.rattle) {
+    const cycle = Math.floor(time * rig.cfg.wiggleSpeed / (Math.PI * 2));
+    if (active && cycle !== rattleCycle) {
+      rattleCycle = cycle;
+      if (time - lastRattleT >= 1.5) { lastRattleT = time; createRattleSound({ intensity: 0.16, hits: 4 }); }
+    }
+  }
+
+  // Estela de partículas de la serpiente mágica
+  if (rig.cfg.trail && active && time - lastTrailT > 0.08) {
+    lastTrailT = time;
+    const p = vis.pos[Math.floor(Math.random() * vis.pos.length)];
+    spawnParticles(p, Math.random() < 0.5 ? rig.cfg.colorHead : rig.cfg.colorTail, 1);
+  }
+
+  if (ctx.headLight) { ctx.headLight.position.copy(h); ctx.headLight.position.y += 0.6; }
+}
+
+/** Solo desarrollo (alias de placeSnake). */
+export function debugSetSnake(segs, dir = { x: 1, y: 0 }) { placeSnake(segs, dir); }
+
+/** Coloca la serpiente en un trazado (menú y pruebas). */
+export function placeSnake(segs, dir = { x: 1, y: 0 }) {
+  state.segments = segs; state.dir = { ...dir }; state.nextDir = { ...dir };
+  const pts = segs.map(snakePoint);
+  state.vis = { pos: pts.map(p => p.clone()), prev: pts.map(p => p.clone()), target: pts, tickStart: performance.now() };
+}

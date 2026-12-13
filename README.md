@@ -1,0 +1,88 @@
+# Serpentia — Snake 3D
+
+Snake 3D en el navegador con Three.js y Vite: gráficos PBR, serpiente de una sola pieza (tubo continuo) con cola animada y cascabel procedural, 4 mapas con ciclo día/noche (sol, luna y cielo dinámico) y base de multijugador con servidor WebSocket autoritativo.
+
+## Ejecutar
+
+Requisitos: Node.js 18 o superior.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # genera dist/ (base './', apto para GitHub Pages)
+npm run preview    # sirve dist/ en local
+```
+
+## Controles
+
+| Acción | Tecla |
+| --- | --- |
+| Girar a la izquierda / derecha | `←` `→` o `A` `D` (móvil: botones ◀ ▶) |
+| Pausa | `Espacio` |
+| Volver al menú | `Esc` |
+| Mostrar FPS, draw calls y triángulos | `F3` |
+
+El movimiento es tipo tanque: solo se gira a izquierda o derecha, sin retroceso de 180°.
+
+## Características
+
+- **Serpiente continua:** un único `Mesh` generado desde una `CatmullRomCurve3` (buffers preasignados), con degradado de color, patrón por especie y normal map de escamas procedural.
+- **5 serpientes:** pitón verde, cascabel, coral, víbora y mágica (con estela de partículas), con vista previa 3D en el menú.
+- **Cola y cascabel:** oscilación sinusoidal de la cola y sonido de cascabel sintetizado con Web Audio (ruido + filtro pasabanda + AM con LFO), sin archivos de audio.
+- **4 mapas:** Bosque ancestral, Desierto al atardecer, Templo de sakura y Tundra nocturna, con vegetación instanciada, partículas ambientales, aurora y linternas.
+- **Ciclo día/noche:** `applyTimeOfDay(t)` mueve sol y luna (ambos con sombras), el cielo (shader con estrellas), la niebla, la exposición y la luz ambiental. Automático o manual desde Opciones.
+- **Render:** `MeshStandardMaterial`/`MeshPhysicalMaterial`, ACES, sombras `PCFSoft`, SMAA + bloom sutil + `OutputPass`. Calidad Alta/Media/Baja.
+
+## Estructura
+
+```
+src/
+  core/      GameLoop, Input, Audio (incl. cascabel), State, Debug, NetworkManager
+  world/     Scene, Materials, Maps, Decor, DayNightCycle
+  entities/  Snake (lógica), SnakeTube, SnakeHead, SnakeRig, SnakeTypes, Food, Particles
+  ui/        Menu, Overlays, SnakePreview, styles.css
+server/      Servidor WebSocket (Node + ws)
+public/      hdri/ y textures/ (ver sus README)
+legacy/      index.html original (monolito) como referencia
+```
+
+## Multijugador (base)
+
+Estado actual: el **servidor** es funcional (salas con código de 6 caracteres, simulación autoritativa a tick fijo de 140 ms, snapshots a ~15 Hz, hasta 4 jugadores, las serpientes que mueren se convierten en comida) y el **cliente** tiene la capa de red (`src/core/NetworkManager.js`) y un lobby en el menú. **Todavía no se dibuja la partida multijugador en el cliente** (falta interpolar los snapshots y renderizar varias serpientes); el modo un jugador no se ve afectado.
+
+### Levantarlo en local
+
+```bash
+cd server
+npm install
+npm start          # ws://localhost:8080  (variable PORT para cambiarlo)
+npm test           # prueba de humo: 2 clientes, sala, partida y fin
+```
+
+Después, en el juego: Multijugador → Conectar → Crear sala / Unirse con el código.
+
+### Protocolo (JSON)
+
+Cliente → servidor: `{t:'create',name}`, `{t:'join',code,name}`, `{t:'start'}` (solo anfitrión), `{t:'input',dir:-1|1,ts}`, `{t:'leave'}`, `{t:'ping',ts}`.
+Servidor → cliente: `hello`, `room`, `start`, `snap` (serpientes y comida con posiciones planas `[x,y,x,y…]`, `tick`, `tickMs`, `elapsed`), `end`, `error`, `pong`.
+
+### Despliegue del servidor
+
+Es un proceso Node sin estado en disco; necesita WebSocket (`wss://` detrás de HTTPS).
+
+- **Railway:** nuevo proyecto desde este repositorio, *Root Directory* = `server`, comando de inicio `npm start`. Railway define `PORT` automáticamente.
+- **Fly.io:** desde `server/` ejecuta `fly launch` (puerto interno 8080) y `fly deploy`.
+
+Para que el cliente use tu servidor, compila con `VITE_WS_URL=wss://tu-servidor npm run build` (o escribe la URL en el lobby).
+
+## Créditos y assets
+
+- No se usan imágenes, HDRI ni audio externos: las texturas (suelo, muros, escamas) y los sonidos son procedurales. El entorno de reflexión es `RoomEnvironment` de Three.js. Las carpetas `public/hdri` y `public/textures` están preparadas para assets CC0 (p. ej. Poly Haven, ambientCG); su origen debe anotarse en sus README.
+- [Three.js](https://threejs.org) (MIT) y [Vite](https://vitejs.dev) (MIT); [ws](https://github.com/websockets/ws) (MIT) en el servidor.
+- Tipografías: Bricolage Grotesque y DM Sans vía Google Fonts (SIL OFL).
+
+## Limitaciones conocidas
+
+- Sin HDRI real todavía (se usa `RoomEnvironment` como respaldo).
+- Sin modo "cartoon", agua con reflejos en tiempo real ni LOD de vegetación (la vegetación va instanciada).
+- Rendimiento no medido en GPU integrada real; usa `F3` y la calidad Media/Baja si hace falta.

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Serpentia — Snake 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- FIX 3: un solo id, era id="loading" id="loading-screen" (HTML inválido) -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Cargando...</p>
+</div>
+
+<div id="game-container"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div>🍎 <span id="score">0</span></div>
+    <div>⭐ <span id="highscore">0</span></div>
+  </div>
+  <div class="hud-right">
+    <div>🕒 <span id="clock">12:00</span></div>
+    <div>🗺️ <span id="level">1</span></div>
+    <div><span id="difficulty-label">Normal</span></div>
+  </div>
+  <div class="hud-bottom">← → o A/D para girar · ESPACIO pausa · ESC menú · F3 FPS</div>
+</div>
+
+<div id="menu" class="overlay menu">
+  <div class="menu-panel">
+    <header class="brand">
+      <h1 class="game-title">Serpentia</h1>
+      <p class="game-subtitle">Snake 3D</p>
+    </header>
+
+    <section class="screen" data-screen="main">
+      <button id="btn-play" class="btn primary">Jugar</button>
+      <div class="seg" id="difficulty" role="group" aria-label="Dificultad">
+        <button class="diff-btn" data-diff="Fácil">Fácil</button>
+        <button class="diff-btn active" data-diff="Normal">Normal</button>
+        <button class="diff-btn" data-diff="Difícil">Difícil</button>
+      </div>
+      <button class="btn" data-go="snakes"><span>Serpiente</span><small id="lbl-snake"></small></button>
+      <button class="btn" data-go="maps"><span>Mapas</span><small id="lbl-map"></small></button>
+      <button class="btn" data-go="options"><span>Opciones</span></button>
+      <button class="btn" data-go="multi"><span>Multijugador</span><small>Lobby (beta)</small></button>
+      <button class="btn ghost" data-go="credits"><span>Créditos y controles</span></button>
+    </section>
+
+    <section class="screen hidden" data-screen="snakes">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Elige tu serpiente</h2>
+      <canvas id="snake-preview" class="preview"></canvas>
+      <div id="snake-list" class="cards"></div>
+      <ul id="snake-stats" class="stats"></ul>
+    </section>
+
+    <section class="screen hidden" data-screen="maps">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Elige el mapa</h2>
+      <div id="map-list" class="cards maps"></div>
+    </section>
+
+    <section class="screen hidden" data-screen="options">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Opciones</h2>
+      <div class="opt"><span>Sonido</span><button id="btn-sound" class="chip">ON</button></div>
+      <div class="opt"><span>Volumen</span><input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+      <div class="opt"><span>Calidad</span>
+        <div class="seg" id="opt-quality">
+          <button class="q-btn" data-q="baja">Baja</button>
+          <button class="q-btn" data-q="media">Media</button>
+          <button class="q-btn active" data-q="alta">Alta</button>
+        </div>
+      </div>
+      <div class="opt"><span>Ciclo día/noche</span><button id="btn-autocycle" class="chip">Automático</button></div>
+      <div class="opt"><span>Hora <b id="lbl-time">09:00</b></span><input id="opt-time" type="range" min="0" max="24" step="0.05" value="9"></div>
+      <div class="opt"><span>Duración del día</span>
+        <div class="seg" id="opt-daylen">
+          <button data-len="480">Lenta</button>
+          <button class="active" data-len="240">Normal</button>
+          <button data-len="90">Rápida</button>
+        </div>
+      </div>
+      <div class="opt"><span>FPS (F3)</span><button id="btn-fps" class="chip">Mostrar</button></div>
+    </section>
+
+    <section class="screen hidden" data-screen="multi">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Multijugador</h2>
+      <p class="note">Salas de 2–4 jugadores con servidor autoritativo. La partida multijugador aún no se dibuja en el cliente; este lobby comprueba la conexión y las salas.</p>
+      <input id="mp-url" class="field" value="ws://localhost:8080" aria-label="URL del servidor">
+      <input id="mp-name" class="field" placeholder="Tu nombre" maxlength="16">
+      <div class="seg"><button id="mp-connect">Conectar</button><button id="mp-create" disabled>Crear sala</button></div>
+      <div class="seg"><input id="mp-code" class="field code" placeholder="CÓDIGO" maxlength="6"><button id="mp-join" disabled>Unirse</button></div>
+      <p id="mp-status" class="note">Sin conexión.</p>
+      <ul id="mp-players" class="stats"></ul>
+      <button id="mp-start" class="btn hidden">Iniciar partida</button>
+    </section>
+
+    <section class="screen hidden" data-screen="credits">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>Controles</h2>
+      <p class="note"><b>← →</b> o <b>A / D</b> girar · <b>ESPACIO</b> pausa · <b>ESC</b> menú · <b>F3</b> FPS<br>Móvil: botones ◀ ▶</p>
+      <h2>Créditos</h2>
+      <p class="note">Hecho con Three.js y Vite. Texturas y sonidos procedurales, sin assets externos.<br>Tipografías: Bricolage Grotesque y DM Sans (Google Fonts, OFL).</p>
+    </section>
+  </div>
+</div>
+
+<div id="pause-overlay" class="overlay hidden">
+  <h2>⏸️ Pausa</h2>
+  <p class="subtitle">Pulsa ESPACIO para continuar</p>
+</div>
+
+<div id="gameover-overlay" class="overlay hidden">
+  <h2 id="gameover-title">💫 FIN DE PARTIDA</h2>
+  <div class="final-scores">
+    <p>Manzanas: <b id="final-score">0</b></p>
+    <p>Récord: <b id="final-highscore">0</b></p>
+    <p id="new-record" class="new-record hidden">🌟 ¡NUEVO RÉCORD!</p>
+  </div>
+  <div class="buttons">
+    <button id="btn-restart" class="btn primary">Reintentar</button>
+    <button id="btn-menu" class="btn">Menú</button>
+  </div>
+</div>
+
+<div id="touch-controls" class="hidden">
+  <button id="btn-left">◀</button>
+  <button id="btn-right">▶</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
