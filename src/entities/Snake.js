@@ -2,7 +2,7 @@
 // La lógica de cuadrícula (segments) es la original; aquí se interpola la posición visual
 // de cada punto entre ticks y se reconstruye el tubo cada frame.
 import * as THREE from 'three';
-import { GRID, state } from '../core/State.js';
+import { GRID, state, ZOOMS } from '../core/State.js';
 import { ctx } from '../world/Scene.js';
 import { gridToWorld, spawnFood, clearFood } from './Food.js';
 import { spawnEatEffect, spawnParticles } from './Particles.js';
@@ -82,7 +82,7 @@ export function createSnake() {
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('difficulty-label').textContent = state.difficulty;
 
-  document.body.dataset.play = 'solo'; document.body.dataset.cam = state.camMode; state.zoom = 1;
+  document.body.dataset.play = 'solo'; document.body.dataset.cam = state.camMode; state.zoom = ZOOMS[state.zoomLevel];
   playMelody('start');
   startBackgroundMusic();
 }

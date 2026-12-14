@@ -3,7 +3,7 @@ import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core
 import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
-import { setCamera } from '../core/Input.js';
+import { setCamera, setZoomLevel } from '../core/Input.js';
 import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { THEMES, selectMap } from '../world/Maps.js';
@@ -210,6 +210,8 @@ export function setupUI() {
 
   // Cámara y tamaño del mapa
   setCamera(state.camMode, true);
+  setZoomLevel(state.zoomLevel, true);
+  document.querySelectorAll('#opt-zoom button').forEach(b => b.addEventListener('click', () => setZoomLevel(parseInt(b.dataset.z, 10))));
   document.querySelectorAll('#opt-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
   const gridBtns = document.querySelectorAll('#opt-grid button');
   const syncGrid = () => gridBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.grid, 10) === GRID));

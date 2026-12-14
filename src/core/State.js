@@ -1,6 +1,8 @@
 // Constantes y estado global compartido del juego.
 // Tamaño del tablero (celdas por lado). Es una variable "viva": los módulos que la importan ven el valor actual.
 export const CAM_NAMES = { fija: 'Fija (4 flechas)', primera: 'Primera persona (2 flechas)' };
+// Cámara fija: 4 posiciones de zoom (1 = todo el mapa … 4 = cerca, siguiendo a la serpiente)
+export const ZOOMS = [1, 0.72, 0.5, 0.32];
 export const GRID_SIZES = { pequeño: 15, mediano: 25, grande: 35, enorme: 45 };
 export let GRID = parseInt(localStorage.getItem('snake3d_grid') || '25', 10);
 export function setGrid(n) { GRID = n; localStorage.setItem('snake3d_grid', String(n)); }
@@ -16,6 +18,7 @@ export const state = {
   dir: { x: 1, y: 0 },
   nextDir: { x: 1, y: 0 },
   camMode: localStorage.getItem('snake3d_cam2') || 'fija',   // 'fija' (principal, 4 flechas) | 'primera' (2 flechas)
+  zoomLevel: Math.min(3, Math.max(0, parseInt(localStorage.getItem('snake3d_zoom') || '0', 10))),
   zoom: 1,                 // zoom de la cámara fija (rueda del ratón / pellizco)
   mode: 'campaign',        // 'campaign' (niveles 1–100) | 'free' (modo libre)
   level: 1, goal: 0, eaten: 0, runCoins: 0,

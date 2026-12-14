@@ -182,3 +182,6 @@ body.touch[data-play="online"] #touch-controls { display:flex; }
 #btn-cam { position:absolute; right:20px; top:150px; pointer-events:auto; padding:8px 14px; border-radius:999px; font-size:18px; }
 #vignette { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:0; transition:opacity .12s linear;
   background:radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.92) 100%); }
+
+#btn-zoom { position:absolute; right:20px; top:196px; pointer-events:auto; padding:8px 14px; border-radius:999px; font-size:18px; display:none; }
+body[data-cam="fija"][data-play="solo"] #btn-zoom { display:block; }

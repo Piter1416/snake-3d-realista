@@ -120,7 +120,7 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 
 ## Cámaras, controles y tamaño del mapa
 
-- **Cámara fija (principal):** encuadra todo el tablero sin girar. Se mueve con las **4 flechas** (o WASD) y se hace **zoom con la rueda del ratón** (en móvil: cruceta o deslizar el dedo, y pellizcar para zoom). Al acercarte, la vista pasa a seguir a la serpiente.
+- **Cámara fija (principal):** encuadra todo el tablero sin girar. Se mueve con las **4 flechas** (o WASD) y tiene **4 posiciones de zoom** (rueda del ratón, tecla **Z**, botón 🔍, pellizco en móvil u Opciones): 1 = todo el mapa … 4 = cerca, siguiendo a la serpiente con el mismo ángulo de cámara. En móvil: cruceta o deslizar el dedo.
 - **Primera persona:** con las **2 flechas** (← → o A / D) giras a izquierda o derecha. Incluye viñeta suave mientras gira para evitar mareo.
 - **C** (o el botón 📷 / Opciones) cambia entre las dos. En el modo online los giros son siempre relativos (◀ ▶).
 - **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan.
