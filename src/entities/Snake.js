@@ -39,12 +39,14 @@ export function startMenuSnake() {
   state.inMenu = true;
   clearFood();
   buildSnakeRig();
-  const path = [[9,6],[8,6],[7,6],[7,7],[7,8],[6,8],[5,8],[5,7],[5,6],[5,5],[4,5],[3,5]].map(([x, y]) => ({ x, y }));
+  const o = Math.floor((GRID - 15) / 2);   // el trazado está pensado para 15×15: se centra en tableros mayores
+  const path = [[9,6],[8,6],[7,6],[7,7],[7,8],[6,8],[5,8],[5,7],[5,6],[5,5],[4,5],[3,5]].map(([x, y]) => ({ x: x + o, y: y + o }));
   placeSnake(path, { x: 1, y: 0 });
 }
 
 export function createSnake() {
-  state.segments = [{ x: 7, y: 7 }];
+  const c = Math.floor(GRID / 2);
+  state.segments = [{ x: c, y: c }];
   state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 }; state.inputQueue = [];
   state.score = 0; state.tickCount = 0;
   state.gameOverState = false; state.paused = false; state.inMenu = false;
@@ -137,6 +139,7 @@ export function updateSnakeVisual(now) {
 
   const time = now / 1000;
   const active = state.running && !state.paused;
+  rig.head.group.visible = !state.camHideHead;   // en primera persona la cabeza no se dibuja
   const tail = updateRig(rig, _pts, time, active || state.inMenu ? 1 : 0.3, Math.atan2(state.dir.x, state.dir.y));
   const h = vis.pos[0];
 

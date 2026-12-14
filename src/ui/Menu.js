@@ -1,12 +1,14 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
-import { state, TICK_EASY, TICK_NORMAL, TICK_HARD } from '../core/State.js';
+import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
+import { setCamera } from '../core/Input.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
 import { createSnake, startMenuSnake } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { THEMES, selectMap } from '../world/Maps.js';
 import { applyTimeOfDay, setTimeListener, formatClock } from '../world/DayNightCycle.js';
-import { applyQuality } from '../world/Scene.js';
+import { applyQuality, createBoard } from '../world/Scene.js';
+import { applyTheme } from '../world/Maps.js';
 import { showMenu } from './Overlays.js';
 import { createSnakePreview } from './SnakePreview.js';
 import { createPreyPreview } from './PreyPreview.js';
@@ -144,6 +146,18 @@ export function setupUI() {
     document.querySelectorAll('#opt-daylen button').forEach(x => x.classList.toggle('active', x === b));
   }));
   $('btn-fps').addEventListener('click', toggleDebug);
+
+  // Cámara y tamaño del mapa
+  setCamera(state.camMode, true);
+  document.querySelectorAll('#opt-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
+  const gridBtns = document.querySelectorAll('#opt-grid button');
+  const syncGrid = () => gridBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.grid, 10) === GRID));
+  syncGrid();
+  gridBtns.forEach(b => b.addEventListener('click', () => {
+    const n = parseInt(b.dataset.grid, 10);
+    if (n === GRID) return;
+    setGrid(n); createBoard(); applyTheme(); startMenuSnake(); syncGrid();
+  }));
 
   setupLobby();
 

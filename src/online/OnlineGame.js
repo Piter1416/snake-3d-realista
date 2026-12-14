@@ -2,7 +2,7 @@
 // El cliente solo envía giros; las posiciones llegan por red y se interpolan entre ticks.
 // Escena propia: se ocultan los objetos del modo individual y se construye un mundo del tamaño que pida el servidor.
 import * as THREE from 'three';
-import { ctx, _dummy } from '../world/Scene.js';
+import { ctx, _dummy, followLights } from '../world/Scene.js';
 import { state } from '../core/State.js';
 import { THEMES } from '../world/Maps.js';
 import { FLORA, apple } from '../world/Models.js';
@@ -23,7 +23,6 @@ const on = {
   active: false, mode: 'arena', size: 31, tickMs: 120, world: null, worldKey: '',
   snakes: new Map(), snapTick: -1, me: null, focusId: null, hidden: [], board: [], food: new Float32Array(0), foodN: 0, foodMesh: null,
   cam: { init: false, yaw: 0, look: new THREE.Vector3(), pos: new THREE.Vector3() },
-  sunBase: new THREE.Vector3(), moonBase: new THREE.Vector3(), lastSun: new THREE.Vector3(), lastMoon: new THREE.Vector3(),
   last: { score: 0 }, pingTimer: 0, others: [], deadShown: false, endShown: false,
 };
 export const isOnline = () => on.active;
@@ -192,8 +191,6 @@ function enter(mode, size, tickMs) {
   const sc = ctx.sunLight.shadow.camera;
   Object.assign(sc, { left: -24, right: 24, top: 24, bottom: -24, far: 110 }); sc.updateProjectionMatrix();
   Object.assign(ctx.moonLight.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, far: 110 }); ctx.moonLight.shadow.camera.updateProjectionMatrix();
-  ctx.scene.add(ctx.sunLight.target, ctx.moonLight.target);
-  on.sunBase.copy(ctx.sunLight.position); on.moonBase.copy(ctx.moonLight.position); on.lastSun.copy(on.sunBase); on.lastMoon.copy(on.moonBase);
   ctx.camera.far = 320; ctx.camera.clearViewOffset(); ctx.camera.updateProjectionMatrix();
 
   $('menu').classList.add('hidden');
@@ -214,12 +211,10 @@ export function exitOnline(screen = 'main', leave = true) {
   on.snakes.clear();
   if (on.world) ctx.scene.remove(on.world);
   on.hidden.forEach(c => { c.visible = true; }); on.hidden = [];
-  ctx.scene.remove(ctx.sunLight.target, ctx.moonLight.target);
-  ctx.sunLight.position.copy(on.sunBase); ctx.sunLight.target.position.set(0, 0, 0); ctx.moonLight.target.position.set(0, 0, 0);
   if (ctx.headLight) ctx.headLight.visible = true;
   ctx.sky.position.set(0, 0, 0);
-  const sc = ctx.sunLight.shadow.camera; Object.assign(sc, { left: -14, right: 14, top: 14, bottom: -14, far: 70 }); sc.updateProjectionMatrix();
-  Object.assign(ctx.moonLight.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, far: 70 }); ctx.moonLight.shadow.camera.updateProjectionMatrix();
+  const sc = ctx.sunLight.shadow.camera; Object.assign(sc, { left: -18, right: 18, top: 18, bottom: -18, far: 70 }); sc.updateProjectionMatrix();
+  Object.assign(ctx.moonLight.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, far: 70 }); ctx.moonLight.shadow.camera.updateProjectionMatrix();
   ctx.camera.far = 200; ctx.camera.updateProjectionMatrix(); ctx.camera.fov = 55;
   for (const id of ['online-hud', 'online-dead']) $(id).classList.add('hidden');
   if (!('ontouchstart' in window || navigator.maxTouchPoints > 0)) $('touch-controls').classList.add('hidden');
@@ -356,10 +351,5 @@ export function updateOnline(now, dt) {
 
   // El cielo y las sombras siguen a la cámara/jugador (DayNightCycle los coloca respecto al origen)
   ctx.sky.position.copy(camera.position);
-  const sun = ctx.sunLight, moon = ctx.moonLight, c = on.cam.pos;
-  if (sun.position.distanceToSquared(on.lastSun) > 1e-6) on.sunBase.copy(sun.position);
-  if (moon.position.distanceToSquared(on.lastMoon) > 1e-6) on.moonBase.copy(moon.position);
-  sun.target.position.copy(c); moon.target.position.copy(c);
-  sun.position.copy(on.sunBase).add(c); moon.position.copy(on.moonBase).add(c);
-  on.lastSun.copy(sun.position); on.lastMoon.copy(moon.position);
+  followLights(on.cam.pos);
 }

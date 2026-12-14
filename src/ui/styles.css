@@ -149,3 +149,9 @@ canvas { display:block; }
 .rank li:nth-child(1)::before { content:'🥇'; } .rank li:nth-child(2)::before { content:'🥈'; } .rank li:nth-child(3)::before { content:'🥉'; }
 .rank li span { flex:1; } .rank li b { color:var(--accent-2); font-family:var(--display); }
 @media (max-width:700px) { #ol-board { width:150px; font-size:11px; } #ol-map { width:90px; height:90px; bottom:90px; } .ol-left > div { font-size:12px; padding:5px 10px; } }
+
+#btn-cam { position:absolute; right:20px; top:150px; pointer-events:auto; padding:8px 14px; border-radius:999px; font-size:18px; }
+#toast { position:fixed; left:50%; top:78px; transform:translate(-50%,-10px); padding:8px 18px; border-radius:999px; background:var(--glass); border:1px solid var(--glass-line);
+  backdrop-filter:blur(10px); opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; z-index:40; font-weight:700; }
+#toast.show { opacity:1; transform:translate(-50%,0); }
+#opt-cam, #opt-grid { flex-wrap:wrap; }

@@ -26,8 +26,10 @@
     <div>🗺️ <span id="level">1</span></div>
     <div><span id="difficulty-label">Normal</span></div>
   </div>
-  <div class="hud-bottom">← → o A/D para girar · ESPACIO pausa · ESC menú · F3 FPS</div>
+  <div class="hud-bottom">← → o A/D para girar · C cámara · ESPACIO pausa · ESC menú · F3 FPS</div>
+  <button id="btn-cam" class="chip" aria-label="Cambiar cámara">📷</button>
 </div>
+<div id="toast"></div>
 
 <div id="menu" class="overlay menu">
   <div class="menu-panel">
@@ -95,6 +97,16 @@
           <button data-len="90">Rápida</button>
         </div>
       </div>
+      <div class="opt"><span>Cámara (C)</span>
+        <div class="seg" id="opt-cam">
+          <button data-cam="primera">1ª persona</button><button data-cam="tercera">3ª persona</button><button data-cam="alejada">Alejada</button><button data-cam="cenital">Cenital</button><button data-cam="orbital">Orbital</button>
+        </div>
+      </div>
+      <div class="opt"><span>Tamaño del mapa</span>
+        <div class="seg" id="opt-grid">
+          <button data-grid="15">Pequeño</button><button data-grid="25">Mediano</button><button data-grid="35">Grande</button><button data-grid="45">Enorme</button>
+        </div>
+      </div>
       <div class="opt"><span>FPS (F3)</span><button id="btn-fps" class="chip">Mostrar</button></div>
     </section>
 
@@ -143,7 +155,7 @@
     <section class="screen hidden" data-screen="credits">
       <button class="back" data-go="main">← Volver</button>
       <h2>Controles</h2>
-      <p class="note"><b>← →</b> o <b>A / D</b> girar · <b>ESPACIO</b> pausa · <b>ESC</b> menú · <b>F3</b> FPS<br>Móvil: botones ◀ ▶</p>
+      <p class="note"><b>← →</b> o <b>A / D</b> girar · <b>C</b> cambiar cámara · <b>ESPACIO</b> pausa · <b>ESC</b> menú · <b>F3</b> FPS<br>Móvil: botones ◀ ▶</p>
       <h2>Créditos</h2>
       <p class="note">Hecho con Three.js y Vite. Texturas y sonidos procedurales, sin assets externos.<br>Tipografías: Bricolage Grotesque y DM Sans (Google Fonts, OFL).</p>
     </section>

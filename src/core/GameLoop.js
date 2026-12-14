@@ -1,7 +1,7 @@
 // Bucle principal: tick lógico fijo + render por frame.
 import * as THREE from 'three';
-import { state } from './State.js';
-import { ctx } from '../world/Scene.js';
+import { state, GRID } from './State.js';
+import { ctx, followLights } from '../world/Scene.js';
 import { updateAmbient } from '../world/Decor.js';
 import { updateFauna } from '../world/Fauna.js';
 import { updateDayNight } from '../world/DayNightCycle.js';
@@ -57,7 +57,8 @@ function updateCamera(now) {
     camera.position.lerp(_orbit, 0.04);
     camera.lookAt(_look);
     camera.fov += (55 - camera.fov) * 0.1; camera.updateProjectionMatrix();
-    state.lastFrame = now; cam.init = false;
+    state.lastFrame = now; cam.init = false; state.camHideHead = false; camera.near = 0.1;
+    if (state.vis.pos.length) followLights(state.vis.pos[0]);
     return;
   }
 
@@ -65,22 +66,46 @@ function updateCamera(now) {
   const headPos = state.vis.pos[0];
   const dt = Math.min((now - state.lastFrame) / 1000, 0.1);
   state.lastFrame = now;
+  followLights(headPos);
 
-  // Rumbo de la cámara suavizado: al girar, la cámara describe un arco en ~0.7 s en vez de saltar.
+  // Al morir (o en pausa de menú) se pasa a tercera persona para ver la escena
+  const mode = state.gameOverState && state.camMode === 'primera' ? 'tercera' : state.camMode;
+  state.camHideHead = mode === 'primera';
+
+  // Rumbo suavizado: al girar, la cámara describe un arco en vez de saltar.
   const targetYaw = Math.atan2(state.dir.x, state.dir.y);
   if (!cam.init) { cam.init = true; cam.yaw = targetYaw; cam.look.set(headPos.x, 0.5, headPos.z); }
   let dyaw = targetYaw - cam.yaw;
   dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-  cam.yaw += dyaw * (1 - Math.exp(-dt * 3));
+  cam.yaw += dyaw * (1 - Math.exp(-dt * (mode === 'primera' ? 9 : 3)));
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+  const k = Math.max(0, (GRID - 15) / 30);              // en tableros grandes la cámara se aleja un poco
+  const eating = now - state.lastEatTime <= 100;
 
-  _desired.set(headPos.x - fx * 7, 9, headPos.z - fz * 7);
-  camera.position.lerp(_desired, 1 - Math.exp(-dt * 5));
-  _lookTarget.set(headPos.x + fx * 2, 0.5, headPos.z + fz * 2);
-  cam.look.lerp(_lookTarget, 1 - Math.exp(-dt * 7));
-  camera.lookAt(cam.look);
-  const targetFov = now - state.lastEatTime > 100 ? 62 : 55;
-  camera.fov += (targetFov - camera.fov) * 0.1;
+  if (mode === 'primera') {
+    // Ojos de la serpiente: justo delante y por encima de la cabeza, mirando ligeramente hacia abajo
+    camera.position.set(headPos.x + fx * 0.28, headPos.y + 0.5, headPos.z + fz * 0.28);
+    camera.lookAt(headPos.x + fx * 4, headPos.y + 0.3, headPos.z + fz * 4);
+    camera.fov += ((eating ? 82 : 76) - camera.fov) * 0.12;
+    camera.near = 0.05; cam.look.set(headPos.x, 0.5, headPos.z);
+  } else {
+    camera.near = 0.1;
+    let tFov = eating ? 62 : 55;
+    if (mode === 'tercera') {
+      _desired.set(headPos.x - fx * 7, 9, headPos.z - fz * 7); _lookTarget.set(headPos.x + fx * 2, 0.5, headPos.z + fz * 2);
+    } else if (mode === 'alejada') {
+      _desired.set(headPos.x - fx * (11 + 6 * k), 15 + 8 * k, headPos.z - fz * (11 + 6 * k)); _lookTarget.set(headPos.x + fx * 3, 0, headPos.z + fz * 3); tFov = 55;
+    } else if (mode === 'cenital') {
+      _desired.set(headPos.x, 20 + 14 * k, headPos.z + 1.2); _lookTarget.set(headPos.x, 0, headPos.z); tFov = 55;
+    } else { // orbital: gira despacio alrededor de la cabeza
+      const a = now * 0.0004;
+      _desired.set(headPos.x + Math.cos(a) * 9, 6 + 3 * k, headPos.z + Math.sin(a) * 9); _lookTarget.set(headPos.x, 0.4, headPos.z); tFov = 58;
+    }
+    camera.position.lerp(_desired, 1 - Math.exp(-dt * 5));
+    cam.look.lerp(_lookTarget, 1 - Math.exp(-dt * 7));
+    camera.lookAt(cam.look);
+    camera.fov += (tFov - camera.fov) * 0.1;
+  }
   camera.updateProjectionMatrix();
 }
 

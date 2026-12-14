@@ -40,7 +40,8 @@ function addInstanced(geo, mat, placements, { cast = true, receive = true } = {}
 
 function scatter(v, mat) {
   const pl = [], [dMin, dMax] = v.d, [sMin, sMax] = v.s;
-  for (let i = 0; i < v.count; i++) {
+  const count = Math.round(v.count * Math.min(3.2, Math.max(1, GRID / 15)));
+  for (let i = 0; i < count; i++) {
     const [x, z] = borderPoint(dMin, dMax);
     pl.push({ x, z, y: v.y || 0, ry: Math.random() * Math.PI * 2, s: sMin + Math.random() * (sMax - sMin) });
   }

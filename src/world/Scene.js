@@ -67,7 +67,7 @@ export function initScene() {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera;
-  sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 70;
+  sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sc.near = 1; sc.far = 70;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
@@ -76,7 +76,7 @@ export function initScene() {
   const moon = ctx.moonLight = new THREE.DirectionalLight(0x9bb8ff, 0);
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);
-  Object.assign(moon.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 70 });
+  Object.assign(moon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 });
   moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.03;
   scene.add(moon);
 
@@ -87,6 +87,7 @@ export function initScene() {
   ctx.headLight = new THREE.PointLight(0x8fbc8f, 0.4 * 6, 5, 2);
   scene.add(ctx.headLight);
 
+  scene.add(sun.target, moon.target);
   createBoard();
 }
 
@@ -103,28 +104,38 @@ export function onResize() {
 }
 
 // Suelo, muros con arbustos y estrellas instanciadas
-function createBoard() {
+let board = null;
+const matTex = {};
+export function createBoard() {
   const { scene } = ctx;
+  if (board) {
+    board.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    scene.remove(board);
+  }
+  board = new THREE.Group(); scene.add(board);
 
-  // Suelo: roughness alta, mapa + normal procedural
-  const floorTex = makeNoiseTextures({ seed: 7, octaves: 5, period: 4, strength: 2.2, repeat: 5, contrast: 0.3 });
-  ctx.floorMat = stdMat({ color: 0x6bc47a, roughness: 0.9, metalness: 0, map: floorTex.map, normalMap: floorTex.normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
+  if (!ctx.floorMat) {
+    const floorTex = makeNoiseTextures({ seed: 7, octaves: 5, period: 4, strength: 2.2, repeat: 5, contrast: 0.3 });
+    ctx.floorMat = stdMat({ color: 0x6bc47a, roughness: 0.9, metalness: 0, map: floorTex.map, normalMap: floorTex.normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
+    const outerTex = makeNoiseTextures({ seed: 3, octaves: 5, period: 4, strength: 1.5, repeat: 30, contrast: 0.25 });
+    ctx.outerMat = stdMat({ color: 0x35552f, roughness: 0.95, map: outerTex.map, normalMap: outerTex.normalMap });
+    const wallTex = makeNoiseTextures({ seed: 21, octaves: 4, period: 6, strength: 1.6, repeat: 3, contrast: 0.22 });
+    ctx.wallMat = stdMat({ color: 0x3a6b4a, roughness: 0.7, metalness: 0.05, map: wallTex.map, normalMap: wallTex.normalMap, normalScale: new THREE.Vector2(0.5, 0.5) });
+    ctx.bushMat = stdMat({ color: 0x4ec96a, roughness: 0.85, metalness: 0 });
+  }
+  // La textura se repite según el tamaño del tablero (misma densidad de detalle)
+  const k = GRID / 3, R = 95 + GRID * 2;
+  for (const t of [ctx.floorMat.map, ctx.floorMat.normalMap]) t.repeat.set(k, k);
+  for (const t of [ctx.outerMat.map, ctx.outerMat.normalMap]) t.repeat.set(30 * R / 95, 30 * R / 95);
+
   ctx.floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), ctx.floorMat);
   ctx.floorMesh.rotation.x = -Math.PI / 2;
   ctx.floorMesh.receiveShadow = true;
-  scene.add(ctx.floorMesh);
+  board.add(ctx.floorMesh);
 
-  // Terreno exterior (para que el tablero no flote en el vacío)
-  const outerTex = makeNoiseTextures({ seed: 3, octaves: 5, period: 4, strength: 1.5, repeat: 30, contrast: 0.25 });
-  ctx.outerMat = stdMat({ color: 0x35552f, roughness: 0.95, map: outerTex.map, normalMap: outerTex.normalMap });
-  const outer = new THREE.Mesh(new THREE.CircleGeometry(95, 48), ctx.outerMat);
+  const outer = new THREE.Mesh(new THREE.CircleGeometry(R, 48), ctx.outerMat);
   outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; outer.receiveShadow = true;
-  scene.add(outer);
-
-  // Muros: roughness 0.7, metalness 0.05, normal sutil
-  const wallTex = makeNoiseTextures({ seed: 21, octaves: 4, period: 6, strength: 1.6, repeat: 3, contrast: 0.22 });
-  ctx.wallMat = stdMat({ color: 0x3a6b4a, roughness: 0.7, metalness: 0.05, map: wallTex.map, normalMap: wallTex.normalMap, normalScale: new THREE.Vector2(0.5, 0.5) });
-  ctx.bushMat = stdMat({ color: 0x4ec96a, roughness: 0.85, metalness: 0 });
+  board.add(outer);
 
   const h = 0.6, t = 0.3, half = GRID / 2;
   const walls = [
@@ -134,35 +145,48 @@ function createBoard() {
     { p: [half + t / 2, h / 2, 0], s: [t, h, GRID + t * 2] },
   ];
   const bushGeo = new THREE.IcosahedronGeometry(0.3, 1);
+  const nb = Math.max(4, Math.round(GRID / 2.5));
   for (const w of walls) {
     const base = new THREE.Mesh(new THREE.BoxGeometry(...w.s), ctx.wallMat);
     base.position.set(...w.p);
     base.castShadow = base.receiveShadow = true;
-    scene.add(base);
-    for (let i = 0; i < 4; i++) {
-      const pos = -half + (i / 3) * GRID * 2 + 1;
+    board.add(base);
+    for (let i = 0; i < nb; i++) {
+      const pos = -half + 1 + (i / (nb - 1)) * (GRID - 2);
       const bush = new THREE.Mesh(bushGeo, ctx.bushMat);
-      if (w.p[2] !== 0) bush.position.set(pos, h / 2 + 0.3, -half - t / 2);
-      else bush.position.set(-half - t / 2, h / 2 + 0.3, pos);
+      if (w.p[2] !== 0) bush.position.set(pos, h / 2 + 0.3, w.p[2]);
+      else bush.position.set(w.p[0], h / 2 + 0.3, pos);
       bush.scale.setScalar(0.7 + Math.random() * 0.3);
       bush.castShadow = true;
-      scene.add(bush);
+      board.add(bush);
     }
   }
 
-  // Estrellas (InstancedMesh); sin tone mapping propio, el bloom las hace brillar
-  const starCount = 80;
-  const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
-  ctx.starsMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), starMat, starCount);
-  for (let i = 0; i < starCount; i++) {
-    _dummy.position.set((Math.random() - 0.5) * 120, Math.random() * 40 + 6, (Math.random() - 0.5) * 120);
-    _dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-    _dummy.scale.setScalar(0.4 + Math.random() * 0.4);
-    _dummy.updateMatrix();
-    ctx.starsMesh.setMatrixAt(i, _dummy.matrix);
+  if (!ctx.starsMesh) {
+    const starCount = 80;
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+    ctx.starsMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), starMat, starCount);
+    for (let i = 0; i < starCount; i++) {
+      _dummy.position.set((Math.random() - 0.5) * 120, Math.random() * 40 + 6, (Math.random() - 0.5) * 120);
+      _dummy.scale.setScalar(0.4 + Math.random() * 0.4);
+      _dummy.updateMatrix();
+      ctx.starsMesh.setMatrixAt(i, _dummy.matrix);
+    }
+    scene.add(ctx.starsMesh);
   }
-  ctx.starsMesh.instanceMatrix.needsUpdate = true;
-  scene.add(ctx.starsMesh);
+}
+
+// Sol y luna (y sus sombras) acompañan al jugador: el tablero puede ser mucho más grande que el volumen de sombra.
+const _sunBase = new THREE.Vector3(), _moonBase = new THREE.Vector3(), _lastSun = new THREE.Vector3(), _lastMoon = new THREE.Vector3();
+let _lightsInit = false;
+export function followLights(c) {
+  const { sunLight: sun, moonLight: moon } = ctx;
+  if (!_lightsInit) { _lightsInit = true; _sunBase.copy(sun.position); _moonBase.copy(moon.position); _lastSun.copy(sun.position); _lastMoon.copy(moon.position); }
+  if (sun.position.distanceToSquared(_lastSun) > 1e-6) _sunBase.copy(sun.position);   // DayNightCycle lo recolocó
+  if (moon.position.distanceToSquared(_lastMoon) > 1e-6) _moonBase.copy(moon.position);
+  sun.target.position.copy(c); moon.target.position.copy(c);
+  sun.position.copy(_sunBase).add(c); moon.position.copy(_moonBase).add(c);
+  _lastSun.copy(sun.position); _lastMoon.copy(moon.position);
 }
 
 // Calidad gráfica: ajusta pixelRatio, sombras y postprocesado

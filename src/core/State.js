@@ -1,5 +1,9 @@
 // Constantes y estado global compartido del juego.
-export const GRID = 15;
+// Tamaño del tablero (celdas por lado). Es una variable "viva": los módulos que la importan ven el valor actual.
+export const GRID_SIZES = { pequeño: 15, mediano: 25, grande: 35, enorme: 45 };
+export let GRID = parseInt(localStorage.getItem('snake3d_grid') || '25', 10);
+export function setGrid(n) { GRID = n; localStorage.setItem('snake3d_grid', String(n)); }
+export const CAM_MODES = { primera: 'Primera persona', tercera: 'Tercera persona', alejada: 'Alejada', cenital: 'Cenital', orbital: 'Orbital' };
 export const TICK_EASY = 200, TICK_NORMAL = 140, TICK_HARD = 90;
 
 export const state = {
@@ -11,6 +15,7 @@ export const state = {
   snakeType: localStorage.getItem('snake3d_snake') || 'cascabel',
   dir: { x: 1, y: 0 },
   nextDir: { x: 1, y: 0 },
+  camMode: localStorage.getItem('snake3d_cam') || 'primera',   // cámara principal: primera persona
   inputQueue: [],          // giros pendientes (se consume uno por tick)
   food: { x: 0, y: 0 },
   foodMesh: null,

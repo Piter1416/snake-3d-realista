@@ -6,7 +6,6 @@ import { physMat, disposeMat, makeScaleTextures } from '../world/Materials.js';
 
 const RADIAL = 10;              // lados del tubo
 const PER_SEG = 6;              // muestras por segmento de cuadrícula
-const DEFAULT_POINTS = GRID * GRID + 2;
 const scaleCache = new Map();   // normal maps de escamas compartidos entre serpientes (no se liberan)
 function getScales(cells, strength) {
   const k = cells + '/' + strength;
@@ -21,7 +20,7 @@ const _t = new THREE.Vector3(), _pt = new THREE.Vector3(), _b = new THREE.Vector
 function hexToRgb(hex) { _c.set(hex); return [_c.r, _c.g, _c.b]; }
 const mix = (a, b, t) => a + (b - a) * t;
 
-export function createSnakeTube(cfg, MAX_POINTS = DEFAULT_POINTS) {
+export function createSnakeTube(cfg, MAX_POINTS = Math.min(GRID * GRID + 2, 500)) {
   const MAX_RINGS = MAX_POINTS * (PER_SEG + 1) + 2;
   const vCount = MAX_RINGS * (RADIAL + 1);
   const pos = new Float32Array(vCount * 3), nor = new Float32Array(vCount * 3);

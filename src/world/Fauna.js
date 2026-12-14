@@ -7,7 +7,6 @@ import { ctx } from './Scene.js';
 import { stdMat, disposeMat, detailMat } from './Materials.js';
 import * as M from './Models.js';
 
-const HALF = GRID / 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -53,12 +52,12 @@ export function setFaunaTime(v) { night = v.night; }
 
 // Coordenadas locales de cada franja (lado 0..3): a = a lo largo del borde, d = distancia al tablero.
 function toWorld(side, a, d, out) {
-  const e = HALF + d;
+  const e = (GRID / 2) + d;
   if (side === 0) { out.x = a; out.z = -e; } else if (side === 1) { out.x = a; out.z = e; }
   else if (side === 2) { out.x = -e; out.z = a; } else { out.x = e; out.z = a; }
 }
 function toLocal(side, x, z) {
-  return side < 2 ? { a: x, d: (side === 0 ? -z : z) - HALF } : { a: z, d: (side === 2 ? -x : x) - HALF };
+  return side < 2 ? { a: x, d: (side === 0 ? -z : z) - (GRID / 2) } : { a: z, d: (side === 2 ? -x : x) - (GRID / 2) };
 }
 
 const _pos = { x: 0, z: 0 };
@@ -78,16 +77,17 @@ export function buildFauna(list = []) {
   for (const item of list) {
     const sp = SPECIES[item.sp];
     if (!sp) continue;
+    const cnt = Math.round(item.n * Math.min(3, Math.max(1, GRID / 15)));
     const mat = detailMat({ side: THREE.DoubleSide });
     const herd = { sp, item, animals: [], d: item.d || [1.8, 9], vis: 0 };
     if (sp.type === 'fly') {
       const m = sp.model();
-      herd.body = new THREE.InstancedMesh(m.body, mat, item.n);
-      herd.wl = new THREE.InstancedMesh(m.wingL, mat, item.n);
-      herd.wr = new THREE.InstancedMesh(m.wingR, mat, item.n);
+      herd.body = new THREE.InstancedMesh(m.body, mat, cnt);
+      herd.wl = new THREE.InstancedMesh(m.wingL, mat, cnt);
+      herd.wr = new THREE.InstancedMesh(m.wingR, mat, cnt);
       herd.shoulder = m.shoulder;
       herd.meshes = [herd.body, herd.wl, herd.wr];
-      for (let i = 0; i < item.n; i++) {
+      for (let i = 0; i < cnt; i++) {
         const R = rnd(sp.r[0], sp.r[1]);
         herd.animals.push({ cx: rnd(-8, 8), cz: rnd(-8, 8), r: R, h: rnd(sp.h[0], sp.h[1]), dir: Math.random() < 0.5 ? 1 : -1,
           th: Math.random() * 6.28, w: sp.speed / R * rnd(0.85, 1.15), ph: Math.random() * 6.28, sc: rnd(0.85, 1.15) });
@@ -95,12 +95,12 @@ export function buildFauna(list = []) {
       }
     } else {
       const g = sp.model(); g.computeBoundingBox(); g.translate(0, -g.boundingBox.min.y, 0); // pies en y = 0
-      herd.body = new THREE.InstancedMesh(g, mat, item.n);
+      herd.body = new THREE.InstancedMesh(g, mat, cnt);
       herd.meshes = [herd.body];
       herd.body.castShadow = true; herd.body.receiveShadow = true;
-      for (let i = 0; i < item.n; i++) {
+      for (let i = 0; i < cnt; i++) {
         const side = Math.floor(Math.random() * 4);
-        const a = { side, a: rnd(-HALF - 8, HALF + 8), d: rnd(herd.d[0], herd.d[1]), ta: 0, td: 0, moving: false, timer: rnd(0, 4),
+        const a = { side, a: rnd(-(GRID / 2) - 8, (GRID / 2) + 8), d: rnd(herd.d[0], herd.d[1]), ta: 0, td: 0, moving: false, timer: rnd(0, 4),
           head: Math.random() * 6.28, ph: Math.random() * 6.28, sc: rnd(0.85, 1.15), flee: false };
         a.ta = a.a; a.td = a.d; herd.animals.push(a);
       }
@@ -167,7 +167,7 @@ function updateWalkers(herd, t, dt, head) {
       if (dist < 4.5) {
         const k = 6 / Math.max(dist, 0.3);
         const l = toLocal(a.side, _pos.x + dx * k, _pos.z + dz * k);
-        a.ta = THREE.MathUtils.clamp(l.a, -HALF - 9, HALF + 9); a.td = THREE.MathUtils.clamp(l.d, dr[0], dr[1]);
+        a.ta = THREE.MathUtils.clamp(l.a, -(GRID / 2) - 9, (GRID / 2) + 9); a.td = THREE.MathUtils.clamp(l.d, dr[0], dr[1]);
         a.moving = true; a.timer = 0; speedMul = 3;
       }
     }
@@ -176,7 +176,7 @@ function updateWalkers(herd, t, dt, head) {
     if (!a.moving) {
       a.timer -= dt;
       if (a.timer <= 0) {
-        a.ta = THREE.MathUtils.clamp(a.a + rnd(-4, 4), -HALF - 9, HALF + 9);
+        a.ta = THREE.MathUtils.clamp(a.a + rnd(-4, 4), -(GRID / 2) - 9, (GRID / 2) + 9);
         a.td = THREE.MathUtils.clamp(a.d + rnd(-2.5, 2.5), dr[0], dr[1]);
         a.moving = true;
       }

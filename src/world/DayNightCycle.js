@@ -2,7 +2,7 @@
 // y applyTimeOfDay(t) que interpola luces, niebla, exposición y entorno.
 // Convención: t ∈ [0,1) → 0 = medianoche, 0.25 = amanecer, 0.5 = mediodía, 0.75 = atardecer.
 import * as THREE from 'three';
-import { state } from '../core/State.js';
+import { state, GRID } from '../core/State.js';
 import { ctx } from './Scene.js';
 import { THEMES } from './Maps.js';
 import { LIGHT, setEnvIntensity } from './Materials.js';
@@ -110,7 +110,7 @@ export function applyTimeOfDay(t, force = false) {
   u.uMoonVis.value = smooth(-0.05, 0.1, -e);
   u.uTime.value = performance.now() / 1000;
   ctx.scene.fog.color.copy(cHorizon);
-  ctx.scene.fog.density = th.fogD * (1 + 0.4 * nightF);
+  ctx.scene.fog.density = th.fogD * (1 + 0.4 * nightF) * Math.sqrt(15 / Math.max(15, GRID));   // tableros grandes: menos niebla
   if (!ctx.scene.background || !ctx.scene.background.isColor) ctx.scene.background = new THREE.Color();
   ctx.scene.background.copy(cHorizon);
 

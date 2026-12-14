@@ -117,3 +117,8 @@ GitHub Pages solo sirve archivos estáticos, así que el servidor (`server/`) de
 2. En GitHub: Settings → Secrets and variables → Actions → **Variables** → `WS_URL` = esa URL, y vuelve a lanzar el workflow. El juego en Pages se conectará solo.
 
 En local: `cd server && npm install && npm start` y abre el juego (`ws://localhost:8080` por defecto).
+
+## Cámaras y tamaño del mapa
+
+- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, cenital y orbital. En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
+- **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan, y el sol/sombras siguen a la serpiente.
