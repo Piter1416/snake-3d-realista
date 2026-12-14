@@ -1,6 +1,6 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
 import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
-import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, levelGrid, stageMap } from '../core/Progress.js';
+import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, levelGrid, stageMap, STAGE_MAPS } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
 import { switchPlayer, currentPlayer, allPlayers } from '../core/Progress.js';
@@ -29,6 +29,7 @@ export function showScreen(name) {
   if (name === 'food') preyPreview.start(state.foodType); else preyPreview.stop();
   if (name === 'ranking') rankingLoader();
   if (name === 'progress') buildRoadmap();
+  if (name === 'levels') buildLevelMap();
   if (name === 'main') refreshProfile();
   if (name === 'arena') $('ar-skin').textContent = SNAKE_TYPES[state.snakeType].nombre;
 }
@@ -134,14 +135,72 @@ function refreshProfile() {
   $('pf-bar').style.width = Math.min(100, (lvl - 1) / (MAX_LEVEL - 1) * 100) + '%';
   $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas · ${profile.points || 0} puntos`;
   selLevel = Math.max(1, Math.min(selLevel, lvl));
-  const cfg = levelConfig(selLevel);
-  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGrid(selLevel)}×${levelGrid(selLevel)} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} obstáculos</small>`;
   $('btn-play').textContent = `Campaña · Nivel ${selLevel}`;
-  $('lv-prev').disabled = selLevel <= 1; $('lv-next').disabled = selLevel >= lvl;
+  $('lbl-levels').textContent = `Vas por el nivel ${lvl} de ${MAX_LEVEL}`;
   document.querySelectorAll('#opt-grid button').forEach(b => {
     const ok = isOwned('grids', b.dataset.grid);
     b.classList.toggle('locked', !ok); b.title = ok ? '' : `Se desbloquea en el nivel ${UNLOCKS.grids[b.dataset.grid][0]}`;
   });
+}
+
+// ── Mapa de niveles: una serpiente larga cuyo cuerpo lleva los 100 niveles como huevos ──
+const XS = [62, 120, 178, 236, 294], ROW_H = 76, GAP = 38, TOP = 40;
+const eggPos = n => {
+  const i = n - 1, stage = Math.floor(i / 10), r = Math.floor((i % 10) / 5), gr = stage * 2 + r, col = i % 5;
+  return { x: gr % 2 === 0 ? XS[col] : XS[4 - col], y: TOP + stage * (2 * ROW_H + GAP) + GAP + r * ROW_H, gr };
+};
+function buildLevelMap() {
+  const cur = profile.level, H = TOP + 10 * (2 * ROW_H + GAP) + 30;
+  // Cuerpo: recorrido en zigzag por las 20 filas
+  let d = '';
+  for (let gr = 0; gr < 20; gr++) {
+    const a = eggPos(gr * 5 + 1), b = eggPos(gr * 5 + 5), nx = gr < 19 ? eggPos((gr + 1) * 5 + 1) : null;
+    d += gr === 0 ? `M ${a.x - 40} ${a.y} L ${b.x} ${b.y}` : ` L ${b.x} ${b.y}`;
+    if (nx) { const bulge = gr % 2 === 0 ? 338 : 22; d += ` C ${bulge} ${b.y}, ${bulge} ${nx.y}, ${nx.x} ${nx.y}`; }
+  }
+  let svg = `<svg viewBox="0 0 360 ${H}" role="group" aria-label="Mapa de niveles">`;
+  svg += `<path d="${d}" fill="none" stroke="#173024" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg += `<path d="${d}" fill="none" stroke="#2c5a42" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg += `<path d="${d}" fill="none" stroke="#3f7a58" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>`;
+  const p1 = eggPos(1);
+  svg += `<g transform="translate(${p1.x - 44} ${p1.y})"><ellipse rx="17" ry="15" fill="#2c5a42" stroke="#173024" stroke-width="3"/><circle cx="3" cy="-6" r="3.2" fill="#ffd966"/><circle cx="3" cy="6" r="3.2" fill="#ffd966"/><circle cx="4" cy="-6" r="1.3"/><circle cx="4" cy="6" r="1.3"/><path d="M-17 0 l-9 0 m5 0 l-4 -3 m4 3 l-4 3" stroke="#e0483c" stroke-width="2" fill="none"/></g>`;
+  for (let s = 0; s < 10; s++) {
+    const th = THEMES[STAGE_MAPS[s]], y = TOP + s * (2 * ROW_H + GAP) + 14;
+    svg += `<text x="180" y="${y}" text-anchor="middle" class="lv-stage" fill="${hex(th.suelo)}">${th.nombre} · niveles ${s * 10 + 1}–${s * 10 + 10}</text>`;
+  }
+  for (let n = 1; n <= MAX_LEVEL; n++) {
+    const { x, y } = eggPos(n), th = THEMES[STAGE_MAPS[Math.floor((n - 1) / 10)]], boss = n % 10 === 0;
+    const state_ = n < cur ? 'done' : n === cur ? 'cur' : 'lock', rx = boss ? 20 : 16, ry = boss ? 25 : 20;
+    const fill = state_ === 'lock' ? '#2a3a33' : state_ === 'cur' ? '#ffc94d' : hex(th.suelo);
+    svg += `<g class="egg ${state_}${boss ? ' boss' : ''}" data-lv="${n}" tabindex="0" role="button" aria-label="Nivel ${n}" transform="translate(${x} ${y})">`;
+    if (state_ === 'cur') svg += `<ellipse class="ring" rx="${rx + 6}" ry="${ry + 6}"/>`;
+    svg += `<ellipse rx="${rx}" ry="${ry}" fill="${fill}" stroke="${state_ === 'lock' ? '#46584f' : '#fff'}" stroke-width="2"/>`;
+    if (state_ === 'done') svg += `<path d="M-10 -3 l4 -5 l3 4 l3 -5 l4 5 l3 -4 l3 5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75"/>`;   // cascarón roto: ya nació
+    svg += `<text y="${state_ === 'done' ? 12 : 5}" text-anchor="middle" class="lv-n">${state_ === 'lock' ? '🔒' : n}</text>`;
+    if (boss) svg += `<text y="${-ry - 3}" text-anchor="middle" class="lv-crown">👑</text>`;
+    svg += '</g>';
+  }
+  const pl = eggPos(100);
+  svg += `<text x="${pl.x - 40}" y="${pl.y + 8}" text-anchor="middle" font-size="26">🏆</text></svg>`;
+  $('lv-map').innerHTML = svg;
+  selectEgg(Math.min(selLevel, cur));
+  const el = $('lv-map').querySelector(`.egg[data-lv="${cur}"]`);
+  if (el) requestAnimationFrame(() => { const m = $('lv-map'); m.scrollTop = Math.max(0, eggPos(cur).y * (m.clientWidth / 360) - m.clientHeight / 2); });
+}
+function selectEgg(n) {
+  const cur = profile.level, ok = n <= cur, cfg = levelConfig(n);
+  document.querySelectorAll('#lv-map .egg').forEach(e => e.classList.toggle('sel', +e.dataset.lv === n));
+  $('lv-card').classList.remove('hidden');
+  $('lv-card-title').textContent = `Nivel ${n}${cfg.boss ? ' 👑 Jefe' : ''} · ${THEMES[stageMap(n)].nombre}`;
+  $('lv-card-info').textContent = ok
+    ? `Tablero ${levelGrid(n)}×${levelGrid(n)} · ${levelGoal(n)} presas · ${cfg.obstacles} obstáculos · velocidad ${Math.round(100 / cfg.speed)} %`
+    : `Bloqueado: supera el nivel ${cur} para llegar aquí.`;
+  $('lv-go').disabled = !ok; $('lv-go').textContent = ok ? `Jugar nivel ${n}` : '🔒 Bloqueado';
+  if (ok) selLevel = n;
+}
+function setupLevelMap() {
+  $('lv-map').addEventListener('click', e => { const g = e.target.closest?.('.egg'); if (g) selectEgg(+g.dataset.lv); });
+  $('lv-map').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest?.('.egg'); if (g) { e.preventDefault(); selectEgg(+g.dataset.lv); } } });
 }
 
 function buildRoadmap() {
@@ -185,12 +244,10 @@ export function setupUI() {
   buildCards(); renderStats(); updateLabels(); setupMagnetic(); refreshProfile();
   onProfile(() => { if (!state.inMenu) return; buildCards(); refreshProfile(); updateLabels(); });
   selLevel = profile.level;
-  $('lv-prev').addEventListener('click', () => { selLevel--; refreshProfile(); });
-  $('lv-next').addEventListener('click', () => { selLevel++; refreshProfile(); });
   refreshProfile();
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
-  setupPlayerName();
+  setupPlayerName(); setupLevelMap();
   const touch = () => navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
   const start = mode => {
     if (!requireName()) return;
@@ -201,15 +258,9 @@ export function setupUI() {
   $('ps-go').addEventListener('click', () => { $('prestart').classList.add('hidden'); state.paused = false; state.lastTick = performance.now(); });
   $('btn-play').addEventListener('click', () => start('campaign'));
   $('btn-free').addEventListener('click', () => start('free'));
+  $('lv-go').addEventListener('click', () => start('campaign'));
   $('btn-next').addEventListener('click', () => nextLevel());
   $('btn-lv-menu').addEventListener('click', () => { $('level-overlay').classList.add('hidden'); selLevel = profile.level; showMenu(); refreshProfile(); });
-
-  document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
-    state.difficulty = btn.dataset.diff;
-    state.tickMs = state.difficulty === 'Fácil' ? TICK_EASY : state.difficulty === 'Difícil' ? TICK_HARD : TICK_NORMAL;
-    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }));
 
   // Opciones
   $('btn-sound').addEventListener('click', e => {

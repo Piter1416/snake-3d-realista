@@ -196,3 +196,21 @@ body[data-pad="swipe"][data-play="solo"] #dpad, body[data-pad="swipe"][data-play
 #pl-name.bad { border-color:#ff6b5a; box-shadow:0 0 0 2px rgba(255,107,90,.25); }
 #pl-msg { min-height:0; margin:4px 0 8px; color:#ffb4a8; } #pl-msg:empty { display:none; }
 .rank li.me { background:rgba(255,255,255,.1); border-radius:8px; }
+
+/* Mapa de niveles: serpiente con huevos */
+#lv-map { max-height:56vh; overflow-y:auto; border-radius:16px; background:rgba(0,0,0,.28); padding:4px 0; scroll-behavior:smooth; }
+#lv-map svg { width:100%; display:block; }
+#lv-map .lv-stage { font:700 11px var(--display, inherit); letter-spacing:.05em; opacity:.9; }
+#lv-map .egg { cursor:pointer; outline:none; }
+#lv-map .egg.lock { cursor:not-allowed; }
+#lv-map .lv-n { font:800 13px var(--display, inherit); fill:#fff; paint-order:stroke; stroke:rgba(0,0,0,.55); stroke-width:3px; pointer-events:none; }
+#lv-map .egg.cur .lv-n { fill:#2a1c00; stroke:none; }
+#lv-map .egg.lock .lv-n { font-size:11px; opacity:.7; stroke:none; }
+#lv-map .lv-crown { font-size:15px; pointer-events:none; }
+#lv-map .ring { fill:none; stroke:#ffc94d; stroke-width:3; animation:eggPulse 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+#lv-map .egg.sel > ellipse:not(.ring) { stroke:#ffc94d; stroke-width:3.5; }
+#lv-map .egg:hover:not(.lock) { filter:brightness(1.15); }
+@keyframes eggPulse { 0%,100% { transform:scale(1); opacity:.9 } 50% { transform:scale(1.18); opacity:.35 } }
+#lv-card { display:flex; flex-direction:column; gap:6px; padding:12px 14px; border-radius:16px; background:rgba(0,0,0,.3); }
+#lv-card.hidden { display:none; } #lv-card small { opacity:.8; line-height:1.4; }
+#lv-map { color-scheme: dark; }

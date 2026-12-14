@@ -80,7 +80,7 @@ export function createSnake() {
   state.gameOverState = false; state.paused = false; state.inMenu = false;
 
   // Dificultad del nivel (campaña) o del modo libre
-  const base = state.difficulty === 'Fácil' ? TICK_EASY : state.difficulty === 'Difícil' ? TICK_HARD : TICK_NORMAL;
+  const base = TICK_NORMAL;   // la dificultad ya no se elige: va integrada en los niveles (velocidad, presas y obstáculos)
   state.eaten = 0; state.runCoins = 0;
   if (state.mode === 'campaign') {
     const cfg = levelConfig(state.level);
@@ -105,7 +105,7 @@ export function createSnake() {
 
   for (const id of ['menu', 'pause-overlay', 'gameover-overlay', 'level-overlay']) document.getElementById(id).classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
-  document.getElementById('difficulty-label').textContent = state.difficulty;
+  document.getElementById('difficulty-label').textContent = state.mode === 'campaign' ? 'Nivel ' + state.level : 'Libre';
 
   document.body.dataset.play = 'solo'; document.body.dataset.cam = state.camMode;
   playMelody('start');

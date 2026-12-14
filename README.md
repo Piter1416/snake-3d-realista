@@ -133,6 +133,11 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **Bordes y obstáculos según el mapa:** cercas de troncos (bosque, sakura, pantano), cañas (playa, sabana, selva) y muros de bloques (adobe en desierto, nieve en tundra, piedra en montaña, basalto en volcán). Obstáculos: troncos, bloques de nieve/adobe/basalto o rocas.
 - El tamaño de mapa de Opciones solo afecta al modo libre.
 
+## Dificultad y mapa de niveles
+
+- Ya no hay botones de dificultad: **va integrada en los niveles** (la velocidad sube poco a poco, y también las presas, los obstáculos y el tamaño del tablero).
+- **Mapa de niveles:** una serpiente larga cuyo cuerpo lleva los 100 niveles como huevos. Los superados aparecen con el cascarón roto, el actual brilla, los bloqueados llevan candado y cada 10 hay un jefe 👑. Al tocar uno se ven sus datos y se puede jugar.
+
 ## Jugadores y ranking
 
 - Antes de jugar hay que escribir un **nombre** (en el menú). Cada nombre tiene su **propio perfil** en el dispositivo: nivel, monedas, desbloqueos y **puntos** (1 por presa + bonus de nivel; no se gastan en la tienda).
@@ -143,6 +148,6 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **Campaña (niveles 1–100):** cada nivel pide más presas (5 → 30), la serpiente va más rápida (hasta el doble en el nivel 100) y, desde el nivel 5, aparecen rocas (siempre dejando el tablero conexo). Cada 10 niveles hay un **nivel jefe** (más presas, doble bonus) y cambia el **mapa**: 10 etapas, una por cada mapa.
 - **Monedas 🪙:** cada presa comida da monedas (más en niveles altos) y cada nivel superado da un bonus. Se gastan en el menú: pulsa dos veces una tarjeta bloqueada para comprarla.
 - **Desbloqueos:** serpientes, presas, mapas y tamaños de tablero exigen un nivel mínimo y, algunos, un precio. La pantalla **Progreso** muestra el camino completo. Títulos por tramo (Huevo → Ouroboros).
-- **Modo libre:** sin niveles, con el mapa, la presa y la dificultad que elijas (las presas también dan monedas).
+- **Modo libre:** sin niveles, con el mapa y la presa que elijas, a velocidad normal (las presas también dan monedas).
 - El progreso se guarda en el navegador (`localStorage`), no en una cuenta: se puede borrar o editar. El ranking online sí lo valida el servidor.
 - **Anti-mareo (Opciones):** *Modo comodidad* (viñeta suave mientras la cámara gira y FOV sin pulsos al comer) y *Suavidad de giro* (1–10). Si la 1ª persona marea, prueba la cámara **Hombro** o la **Fija**.
