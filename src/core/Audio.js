@@ -160,24 +160,25 @@ const SC = {
   phryg: [0, 1, 3, 5, 7, 8, 10], bhairav: [0, 1, 4, 5, 7, 8, 11],
 };
 const PROFILES = {
-  bosque:   { root: 57, scale: SC.pent,     bpm: 72,  lead: 'flute',   pad: 'sine',     perc: 'none',    dens: 0.38, prog: [0, 3, 1, 2] },
-  desierto: { root: 52, scale: SC.pentMin,  bpm: 84,  lead: 'pluck',   pad: 'sawtooth', perc: 'soft',    dens: 0.42, prog: [0, 0, 3, 2] },
-  sakura:   { root: 62, scale: SC.insen,    bpm: 66,  lead: 'koto',    pad: 'sine',     perc: 'none',    dens: 0.4,  prog: [0, 2, 1, 3] },
-  tundra:   { root: 60, scale: SC.lydian,   bpm: 58,  lead: 'bell',    pad: 'sine',     perc: 'none',    dens: 0.3,  prog: [0, 4, 3, 5] },
-  sabana:   { root: 55, scale: SC.pent,     bpm: 98,  lead: 'marimba', pad: 'triangle', perc: 'drum',    dens: 0.55, prog: [0, 3, 4, 3] },
-  selva:    { root: 57, scale: SC.pentMin,  bpm: 100, lead: 'marimba', pad: 'triangle', perc: 'shaker',  dens: 0.55, prog: [0, 2, 3, 1] },
-  playa:    { root: 60, scale: SC.major,    bpm: 92,  lead: 'pluck',   pad: 'triangle', perc: 'shaker',  dens: 0.5,  prog: [0, 3, 4, 3] },
-  volcan:   { root: 40, scale: SC.phryg,    bpm: 78,  lead: 'brass',   pad: 'sawtooth', perc: 'taiko',   dens: 0.25, prog: [0, 1, 0, 3] },
-  montana:  { root: 57, scale: SC.dorian,   bpm: 70,  lead: 'flute',   pad: 'sine',     perc: 'none',    dens: 0.35, prog: [0, 3, 4, 0] },
-  pantano:  { root: 50, scale: SC.dorian,   bpm: 60,  lead: 'bell',    pad: 'sine',     perc: 'none',    dens: 0.22, prog: [0, 3, 0, 5] },
-  muralla:  { root: 62, scale: SC.pent,     bpm: 72,  lead: 'koto',    pad: 'sine',     perc: 'soft',    dens: 0.45, prog: [0, 2, 3, 1] },
-  petra:    { root: 50, scale: SC.phrygDom, bpm: 88,  lead: 'oud',     pad: 'sawtooth', perc: 'darbuka', dens: 0.5,  prog: [0, 0, 1, 0], drone: true },
-  cristo:   { root: 55, scale: SC.major,    bpm: 100, lead: 'pluck',   pad: 'triangle', perc: 'shaker',  dens: 0.5,  prog: [1, 4, 0, 0] },
-  machu:    { root: 57, scale: SC.pentMin,  bpm: 78,  lead: 'flute',   pad: 'sine',     perc: 'soft',    dens: 0.45, prog: [0, 3, 2, 4] },
-  chichen:  { root: 45, scale: SC.pentMin,  bpm: 84,  lead: 'flute',   pad: 'sawtooth', perc: 'taiko',   dens: 0.35, prog: [0, 0, 2, 3] },
-  coliseo:  { root: 50, scale: SC.dorian,   bpm: 84,  lead: 'brass',   pad: 'sawtooth', perc: 'taiko',   dens: 0.35, prog: [0, 3, 4, 0] },
-  taj:      { root: 52, scale: SC.bhairav,  bpm: 66,  lead: 'sitar',   pad: 'sine',     perc: 'none',    dens: 0.42, prog: [0, 0, 3, 0], drone: true },
-  giza:     { root: 50, scale: SC.phrygDom, bpm: 80,  lead: 'oud',     pad: 'sawtooth', perc: 'darbuka', dens: 0.45, prog: [0, 1, 0, 0], drone: true },
+  bosque:   { root: 57, scale: SC.pent,     bpm: 76,  lead: 'flute',   pad: 'sine',     perc: 'soft',    dens: 0.4,  prog: [0, 3, 1, 2], arp: 'koto', arpP: 0.35 },
+  desierto: { root: 52, scale: SC.pentMin,  bpm: 88,  lead: 'pluck',   pad: 'sawtooth', perc: 'soft',    dens: 0.45, prog: [0, 0, 3, 2], arp: 'pluck', arpP: 0.4 },
+  sakura:   { root: 62, scale: SC.insen,    bpm: 68,  lead: 'koto',    pad: 'sine',     perc: 'none',    dens: 0.42, prog: [0, 2, 1, 3], arp: 'bell', arpP: 0.3 },
+  tundra:   { root: 60, scale: SC.lydian,   bpm: 62,  lead: 'bell',    pad: 'sine',     perc: 'none',    dens: 0.3,  prog: [0, 4, 3, 5], arp: 'bell', arpP: 0.45 },
+  sabana:   { root: 55, scale: SC.pent,     bpm: 100, lead: 'marimba', pad: 'triangle', perc: 'drum',    dens: 0.55, prog: [0, 3, 4, 3], arp: 'marimba', arpP: 0.4 },
+  selva:    { root: 57, scale: SC.pentMin,  bpm: 104, lead: 'marimba', pad: 'triangle', perc: 'tribal',  dens: 0.55, prog: [0, 2, 3, 1], arp: 'marimba', arpP: 0.4 },
+  playa:    { root: 60, scale: SC.major,    bpm: 96,  lead: 'pluck',   pad: 'triangle', perc: 'shaker',  dens: 0.5,  prog: [0, 3, 4, 3], arp: 'pluck', arpP: 0.5 },
+  volcan:   { root: 40, scale: SC.phryg,    bpm: 82,  lead: 'brass',   pad: 'sawtooth', perc: 'taiko',   dens: 0.28, prog: [0, 1, 0, 3] },
+  montana:  { root: 57, scale: SC.dorian,   bpm: 72,  lead: 'flute',   pad: 'sine',     perc: 'soft',    dens: 0.38, prog: [0, 3, 4, 0], arp: 'koto', arpP: 0.3 },
+  pantano:  { root: 50, scale: SC.dorian,   bpm: 62,  lead: 'bell',    pad: 'sine',     perc: 'none',    dens: 0.24, prog: [0, 3, 0, 5] },
+  // Maravillas: música característica de cada lugar
+  muralla:  { root: 62, scale: SC.pent,     bpm: 78,  lead: 'koto',    pad: 'sine',     perc: 'taiko',   dens: 0.55, prog: [0, 2, 3, 1], arp: 'koto', arpP: 0.6, grace: 0.3, gong: true, flute2: true },
+  petra:    { root: 50, scale: SC.phrygDom, bpm: 92,  lead: 'ney',     pad: 'sawtooth', perc: 'darbuka', dens: 0.55, prog: [0, 0, 1, 0], drone: true, arp: 'oud', arpP: 0.4, grace: 0.45 },
+  cristo:   { root: 55, scale: SC.major,    bpm: 104, lead: 'pluck',   pad: 'triangle', perc: 'samba',   dens: 0.55, prog: [1, 4, 0, 0], arp: 'pluck', arpP: 0.65 },
+  machu:    { root: 57, scale: SC.pentMin,  bpm: 84,  lead: 'quena',   pad: 'sine',     perc: 'bombo',   dens: 0.5,  prog: [0, 3, 2, 4], arp: 'charango', arpP: 0.8, grace: 0.2 },
+  chichen:  { root: 45, scale: SC.pentMin,  bpm: 88,  lead: 'ocarina', pad: 'sawtooth', perc: 'tribal',  dens: 0.42, prog: [0, 0, 2, 3], drone: true, arp: 'marimba', arpP: 0.3, gong: true },
+  coliseo:  { root: 50, scale: SC.dorian,   bpm: 90,  lead: 'brass',   pad: 'sawtooth', perc: 'march',   dens: 0.4,  prog: [0, 3, 4, 0], arp: 'pluck', arpP: 0.25 },
+  taj:      { root: 52, scale: SC.bhairav,  bpm: 70,  lead: 'sitar',   pad: 'sine',     perc: 'tabla',   dens: 0.5,  prog: [0, 0, 3, 0], drone: true, arp: 'sitar', arpP: 0.35, grace: 0.5 },
+  giza:     { root: 50, scale: SC.phrygDom, bpm: 84,  lead: 'ney',     pad: 'sawtooth', perc: 'darbuka', dens: 0.5,  prog: [0, 1, 0, 0], drone: true, arp: 'oud', arpP: 0.35, grace: 0.4, gong: true },
 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -189,11 +190,39 @@ const LEAD = {
   flute:   (f, t, d, v, o) => { tone(f, t, Math.max(d, 0.7), { vol: v * 1.1, a: 0.07, vib: 0.006, dest: o }); noise(t, Math.max(d, 0.6), { freq: f * 2, q: 4, vol: v * 0.12, a: 0.06, dest: o }); },
   bell:    (f, t, d, v, o) => { tone(f, t, 2.2, { vol: v, a: 0.004, dest: o }); tone(f * 2.76, t, 1, { vol: v * 0.3, a: 0.004, dest: o }); tone(f * 5.4, t, 0.4, { vol: v * 0.12, a: 0.004, dest: o }); },
   marimba: (f, t, d, v, o) => { tone(f, t, 0.4, { vol: v * 1.4, a: 0.003, dest: o }); tone(f * 4, t, 0.08, { vol: v * 0.5, a: 0.002, dest: o }); },
+  ney:     (f, t, d, v, o) => { tone(f, t, Math.max(d, 0.8), { type: 'triangle', vol: v * 1.0, a: 0.05, vib: 0.01, vibHz: 6, dest: o }); noise(t, Math.max(d, 0.7), { freq: f * 2.5, q: 5, vol: v * 0.2, a: 0.05, dest: o }); },
+  quena:   (f, t, d, v, o) => { tone(f, t, Math.max(d, 0.8), { vol: v * 1.1, a: 0.09, vib: 0.008, vibHz: 5, dest: o }); noise(t, Math.max(d, 0.6), { freq: f * 3, q: 3, vol: v * 0.22, a: 0.08, dest: o }); },
+  ocarina: (f, t, d, v, o) => { tone(f, t, Math.max(d, 0.6), { vol: v * 1.2, a: 0.03, vib: 0.004, dest: o }); tone(f * 2, t, 0.3, { vol: v * 0.1, dest: o }); },
+  charango:(f, t, d, v, o) => { tone(f * 2, t, 0.22, { type: 'triangle', vol: v * 0.9, a: 0.002, lp: 5000, dest: o }); },
   brass:   (f, t, d, v, o) => { tone(f, t, Math.max(d, 1), { type: 'sawtooth', vol: v * 0.55, a: 0.1, lp: 1300, dest: o }); tone(f * 1.005, t, Math.max(d, 1), { type: 'sawtooth', vol: v * 0.45, a: 0.12, lp: 1100, dest: o }); },
 };
 
 const PERC = {
   none: () => {},
+  samba: (s, t, o) => {
+    if (s === 0 || s === 4) tone(80, t, 0.3, { f2: 50, vol: 0.28, dest: o });            // surdo
+    if (s === 2 || s === 6) tone(95, t, 0.15, { f2: 60, vol: 0.12, dest: o });
+    noise(t, 0.04, { freq: 7500, type: 'highpass', vol: s % 2 ? 0.05 : 0.03, dest: o });  // ganzá
+    if ([1, 3, 5, 6].includes(s)) noise(t, 0.04, { freq: 3800, q: 4, vol: 0.07, dest: o }); // tamborim
+  },
+  march: (s, t, o) => {
+    if (s === 0 || s === 4) tone(85, t, 0.4, { f2: 50, vol: 0.3, dest: o });              // timbal
+    if ([2, 3, 6, 7].includes(s)) noise(t, 0.06, { freq: 2800, q: 1, vol: 0.1, dest: o }); // caja
+  },
+  tabla: (s, t, o) => {
+    if (s === 0 || s === 4) tone(110, t, 0.4, { f2: 150, vol: 0.22, dest: o });            // dha grave que sube
+    if ([2, 3, 5, 7].includes(s)) tone(520 + (s % 3) * 60, t, 0.1, { f2: 400, vol: 0.09, dest: o });
+    if (s === 6) noise(t, 0.05, { freq: 3500, q: 4, vol: 0.09, dest: o });
+  },
+  bombo: (s, t, o) => {
+    if (s === 0 || s === 3 || s === 4) tone(75, t, 0.28, { f2: 48, vol: s === 0 ? 0.3 : 0.18, dest: o });
+    if (s === 6) tone(130, t, 0.12, { f2: 90, vol: 0.1, dest: o });
+    if (s % 2) noise(t, 0.05, { freq: 6000, type: 'highpass', vol: 0.04, dest: o });      // semillas
+  },
+  tribal: (s, t, o) => {
+    if ([0, 3, 4, 7].includes(s)) tone([120, 0, 0, 150, 100, 0, 0, 130][s], t, 0.22, { f2: 60, vol: 0.22, dest: o });
+    if ([2, 5, 6].includes(s)) noise(t, 0.05, { freq: 5000, q: 2, vol: 0.06, dest: o });
+  },
   soft: (s, t, o) => { if (s === 0) tone(120, t, 0.28, { f2: 60, vol: 0.2, dest: o }); if (s === 4) tone(105, t, 0.22, { f2: 55, vol: 0.12, dest: o }); },
   drum: (s, t, o) => {
     if (s === 0 || s === 3 || s === 6) tone(s === 3 ? 170 : 130, t, 0.2, { f2: 70, vol: s === 0 ? 0.24 : 0.14, dest: o });
@@ -241,11 +270,21 @@ function playStep(m, t) {
     tone(mtof(noteOf(p, root) - 12), t, barLen * 0.9, { type: 'sine', vol: 0.14, a: 0.03, dest: o });
     if (p.drone) { tone(mtof(p.root - 12), t, barLen + 0.5, { type: 'sine', vol: 0.07, a: 1, dest: o }); tone(mtof(p.root - 5), t, barLen + 0.5, { type: 'sine', vol: 0.04, a: 1, dest: o }); }
   }
+  // Gong / gran golpe resonante al inicio de cada frase de 4 compases
+  if (s === 0 && p.gong && m.bar % 4 === 0) for (const k of [1, 1.51, 2.34, 3.1]) tone(mtof(p.root - 12) * k, t, 3.5, { vol: 0.05 / k, a: 0.01, dest: o });
+  // Arpegio: da movimiento continuo bajo la melodía (más presente en la sección B de cada 8 compases)
+  if (p.arp && Math.random() < (p.arpP || 0.4) * (m.bar % 8 >= 4 ? 1.3 : 0.8)) {
+    const k = [0, 2, 4, 2, 4, 2, 0, 2][s];
+    LEAD[p.arp](mtof(noteOf(p, root + k) + (p.arp === 'charango' ? 12 : 0)), t, eighth, 0.05, o);
+  }
   if (s === 4 && p.perc !== 'none') tone(mtof(noteOf(p, root) - 12), t, eighth * 3, { type: 'sine', vol: 0.09, a: 0.02, dest: o });
   const off = m.phrase[s];
   if (off != null) {
     let len = 1; while (s + len < 8 && m.phrase[s + len] == null && len < 3) len++;
-    LEAD[p.lead](mtof(noteOf(p, root + off) + 12), t, len * eighth, 0.085, o);
+    const hi = m.bar % 8 >= 4 && Math.random() < 0.3 ? 12 : 0;       // en la sección B la melodía a veces sube una octava
+    if (p.grace && Math.random() < p.grace) LEAD[p.lead](mtof(noteOf(p, root + off + 1) + 12), t - 0.07, 0.12, 0.05, o);   // nota de adorno
+    LEAD[p.lead](mtof(noteOf(p, root + off) + 12 + hi), t, len * eighth, 0.085, o);
+    if (p.flute2 && Math.random() < 0.3) LEAD.flute(mtof(noteOf(p, root + off + 2) + 12), t + eighth, eighth * 2, 0.04, o);
   }
   PERC[p.perc](s, t, o);
 }
