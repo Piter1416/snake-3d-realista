@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GRID, state } from '../core/State.js';
 import { ctx, _dummy } from '../world/Scene.js';
 import { detailMat } from '../world/Materials.js';
-import { FLORA, part, merge, shade, quadruped, lizard } from '../world/Models.js';
+import { FLORA, ANIMALS, part, merge, shade } from '../world/Models.js';
 import { THEMES } from '../world/Maps.js';
 import { gridToWorld } from './Food.js';
 
@@ -14,15 +14,7 @@ export const isObstacle = (x, y) => cells.has(x + ',' + y);
 // Fauna y piezas locales de cada maravilla (geometrías con los pies en y = 0, miran a +Z)
 const geo = { cyl: (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n), box: (w, h, d) => new THREE.BoxGeometry(w, h, d), cone: (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), sph: r => new THREE.SphereGeometry(r, 10, 8) };
 const EXTRA = {
-  panda:    () => quadruped({ body: 0xf2f2ee, legC: 0x1c1c1c, legLen: 0.22, bw: 0.2, bh: 0.22, bl: 0.3, neckLen: 0.1, neckAng: 0.9, headR: 0.12, snout: 0.9, tail: 0.04 }),
-  camello:  () => quadruped({ body: 0xc9a56a, humps: 1, legLen: 0.58, bw: 0.15, bh: 0.2, bl: 0.45, neckLen: 0.45, neckAng: 0.5, headR: 0.085, snout: 1.5, tail: 0.12 }),
-  llama:    () => quadruped({ body: 0xe8dcc4, legLen: 0.45, bw: 0.12, bh: 0.16, bl: 0.28, neckLen: 0.5, neckAng: 0.3, headR: 0.06, snout: 1.4, ears: 'long', tail: 0.06 }),
-  capibara: () => quadruped({ body: 0x8a6a48, legLen: 0.1, bw: 0.13, bh: 0.13, bl: 0.28, neckLen: 0.06, neckAng: 1.1, headR: 0.09, snout: 1.5, tail: 0.01 }),
-  jaguar:   () => quadruped({ body: 0xd9a441, pattern: 'spots', legLen: 0.25, bw: 0.11, bh: 0.13, bl: 0.3, neckLen: 0.14, neckAng: 0.8, headR: 0.08, snout: 1.2, tail: 0.35, tailR: 0.03 }),
-  lobo:     () => quadruped({ body: 0x8a8a8e, belly: 0xd8d8d8, legLen: 0.3, bw: 0.09, bh: 0.11, bl: 0.25, neckLen: 0.14, neckAng: 0.85, headR: 0.07, snout: 1.8, ears: 'long', tail: 0.25 }),
-  elefante: () => quadruped({ body: 0x8a8a90, legLen: 0.4, legR: 0.07, bw: 0.28, bh: 0.32, bl: 0.5, neckLen: 0.14, neckAng: 0.9, headR: 0.17, snout: 2.4, tail: 0.2 }),
-  gato:     () => quadruped({ body: 0x262626, legLen: 0.14, bw: 0.06, bh: 0.07, bl: 0.14, neckLen: 0.07, neckAng: 0.9, headR: 0.06, snout: 1, ears: 'long', tail: 0.22 }),
-  iguana:   () => lizard(0x5a9a3a),
+  ...ANIMALS,
   cipres:   () => merge([part(geo.cyl(0.05, 0.07, 0.3), 0x5a4030, { y: 0.15 }), part(geo.cone(0.3, 1.7, 8), 0x2c4a2c, { y: 1.0, sx: 0.8 }), part(geo.cone(0.24, 0.9, 8), 0x35573a, { y: 0.7, sx: 0.9 })]),
   columna:  () => merge([part(geo.box(0.7, 0.18, 0.7), 0xd2c6a6, { y: 0.09 }), part(geo.cyl(0.26, 0.3, 0.8, 12), 0xe6dabc, { y: 0.58 }), part(geo.box(0.62, 0.14, 0.62), 0xd2c6a6, { y: 1.05 }),
     part(geo.cyl(0.26, 0.26, 0.25, 12), 0xdfd2b2, { x: 0.55, y: 0.13, rz: Math.PI / 2, ry: 0.4 })]),
@@ -46,7 +38,7 @@ const MIX = {
   petra:    [['camello', 0x000000, 2.5, 2.6], ['bloque', 0xc07a50, 3, 1], ['arbolMuerto', 0x6a4a34, 2, 1.3], ['roca', 0xa86a44, 2.5, 1], ['piedras', 0xb87850, 1.5, 1.3]],
   cristo:   [['palmera', 0x3f8f3a, 2.5, 1.1], ['helecho', 0x2f8f3a, 3, 2], ['capibara', 0x000000, 2, 3.4], ['arbusto', 0x2f7a3e, 2.5, 1.7], ['roca', 0x8a8a84, 1.5, 1]],
   machu:    [['llama', 0x000000, 3.5, 2.8], ['helecho', 0x4f8f45, 2, 2], ['hierbaAlta', 0x9aa05a, 2, 1.9], ['bloque', 0x8a8a78, 2.5, 1], ['roca', 0x8a8a80, 1.5, 1]],
-  chichen:  [['jaguar', 0x000000, 2, 3.4], ['iguana', 0x000000, 2, 4.5], ['cactus', 0x5a9a4a, 2, 1.5], ['roble', 0x2f6a30, 2, 1.3], ['bloque', 0xb8b098, 3, 1]],
+  chichen:  [['jaguar', 0x000000, 2, 3.4], ['iguana', 0x000000, 2, 4.5], ['palmera', 0x4f8f3a, 2, 1.1], ['roble', 0x2f6a30, 2, 1.3], ['bloque', 0xb8b098, 3, 1]],
   coliseo:  [['cipres', 0x2c4a2c, 3, 1.3], ['columna', 0xe0d4b4, 3, 1.6], ['lobo', 0x000000, 1.5, 3.6], ['bloque', 0xd8c8a0, 2, 1], ['arbusto', 0x7a8a5a, 1.5, 1.7]],
   taj:      [['elefante', 0x000000, 1.5, 2.4], ['cipres', 0x2c5a34, 2, 1.3], ['fuente', 0xf2ede2, 1.5, 1.5], ['flor', 0xe84a6a, 3, 3.5], ['bloque', 0xf4f0e8, 2.5, 1]],
   giza:     [['camello', 0x000000, 2, 2.6], ['gato', 0x000000, 1.5, 4.6], ['obelisco', 0xe0c890, 2, 1.4], ['palmera', 0x5a8f3a, 2.5, 1.1], ['junco', 0x7a9a3a, 2, 1.8], ['bloque', 0xd8b878, 2.5, 1]],
@@ -55,7 +47,7 @@ const NAMES = {
   bosque: 'Troncos, rocas y arbustos', selva: 'Troncos, arbustos y cañas', pantano: 'Troncos, juncos y arbustos', desierto: 'Cactus, bloques y rocas',
   sakura: 'Piedras, faroles y arbustos', playa: 'Rocas y troncos de playa', sabana: 'Rocas, matorrales y tocones', tundra: 'Bloques de nieve y rocas',
   montana: 'Rocas y bloques', volcan: 'Basalto y bloques',
-  muralla: 'Pandas, bambú y pinos', petra: 'Camellos, roca tallada y enebros', cristo: 'Palmeras, capibaras y helechos', machu: 'Llamas, ichu y piedra inca', chichen: 'Jaguares, iguanas y ceibas', coliseo: 'Cipreses, columnas rotas y lobos', taj: 'Elefantes, rosas y fuentes de mármol', giza: 'Camellos, gatos, obeliscos y papiros',
+  muralla: 'Pandas, bambú y pinos', petra: 'Camellos, roca tallada y enebros', cristo: 'Palmeras, capibaras y helechos', machu: 'Llamas, ichu y piedra inca', chichen: 'Jaguares, iguanas, palmas y ceibas', coliseo: 'Cipreses, columnas rotas y lobos', taj: 'Elefantes, rosas y fuentes de mármol', giza: 'Camellos, gatos, obeliscos y papiros',
 };
 export const obstacleName = id => NAMES[id] || NAMES.bosque;
 

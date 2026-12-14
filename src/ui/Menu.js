@@ -1,7 +1,7 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
 import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
 import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, WONDER_LEVELS, titleFor, levelConfig, levelGoal, levelGrid, stageMap, STAGE_MAPS, WONDER_MAPS, WONDER_ICONS, GROUPS, isThrone, lvlOf, rewardsAt } from '../core/Progress.js';
-import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
+import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume, setMusicOn } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
 import { switchPlayer, currentPlayer, allPlayers } from '../core/Progress.js';
 import { obstacleName } from '../entities/Obstacles.js';
@@ -309,6 +309,8 @@ export function setupUI() {
     e.currentTarget.textContent = audio.soundOn ? 'ON' : 'OFF';
     if (!audio.soundOn) stopBackgroundMusic(); else if (state.running) startBackgroundMusic();
   });
+  $('btn-music').textContent = audio.musicOn ? 'ON' : 'OFF';
+  $('btn-music').addEventListener('click', e => { setMusicOn(!audio.musicOn); e.currentTarget.textContent = audio.musicOn ? 'ON' : 'OFF'; });
   $('opt-volume').addEventListener('input', e => { initAudio(); setMasterVolume(parseFloat(e.target.value)); });
   const weak = navigator.maxTouchPoints > 0 || (navigator.hardwareConcurrency || 8) <= 4;
   const q0 = localStorage.getItem('snake3d_quality') || (weak ? 'media' : 'alta');

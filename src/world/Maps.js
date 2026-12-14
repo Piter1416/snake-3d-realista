@@ -7,6 +7,7 @@ import { buildMapDecor } from './Decor.js';
 import { applyTimeOfDay } from './DayNightCycle.js';
 import { buildSurround } from './Surround.js';
 import { buildBorder } from './Border.js';
+import { applySurfaceTextures } from './Scene.js';
 
 export const THEMES = {
   bosque: {
@@ -32,7 +33,7 @@ export const THEMES = {
     fauna: [{ sp: 'ciervo', n: 2 }, { sp: 'conejo', n: 4 }, { sp: 'gorrion', n: 7 }, { sp: 'mariposa', n: 9 }],
   },
   desierto: {
-    nombre: 'Desierto al atardecer', desc: 'Sol bajo, dunas y cactus, camellos, lagartos y águilas.',
+    nombre: 'Desierto al atardecer', desc: 'Sol bajo, dunas y cactus; coyotes, lagartos, águilas y buitres.',
     bg: 0xeaa36a, fog: 0xe69a62, fogD: 0.02, suelo: 0xd9a05b, muro: 0x9c6b3a, seto: 0xb5793c,
     cielo: 0xffc48a, terreno: 0xb5703a, hemis: 0.65, sol: 0xff9a4d, solI: 2.0, sunDir: [32, 8, 14],
     estrellas: false, particulas: 0xf4d03f, exposure: 1.1, env: 0.5, startTime: 0.73,
@@ -46,7 +47,7 @@ export const THEMES = {
       { kind: 'roca', count: 12, d: [1, 9], s: [0.7, 1.4], c: 0x9a7a5a },
     ],
     ambient: { shape: 'sphere', count: 80, colors: [0xf4d9a0, 0xffe6b0], size: 0.035, y: [0.2, 3.5], vy: [0.0, 0.05], sway: 0.25, wind: 1.1, area: 30, opacity: 0.55 },
-    fauna: [{ sp: 'camello', n: 2 }, { sp: 'lagarto', n: 5 }, { sp: 'aguila', n: 3 }, { sp: 'murcielago', n: 5 }],
+    fauna: [{ sp: 'coyote', n: 2 }, { sp: 'lagarto', n: 5 }, { sp: 'aguila', n: 2 }, { sp: 'buitre', n: 2 }, { sp: 'murcielago', n: 5 }],
   },
   sakura: {
     nombre: 'Templo de sakura', desc: 'Pétalos, linternas de piedra, bambú, grullas y mariposas.',
@@ -194,53 +195,67 @@ export const THEMES = {
 // ── Maravillas del Mundo: cada mapa tiene un monumento procedural al fondo del tablero ──
 const maravilla = (base, o) => ({ ...THEMES[base], ...o });
 THEMES.muralla = maravilla('montana', {
-  nombre: 'Gran Muralla China', fauna: [{ sp: 'aguila', n: 3 }, { sp: 'gorrion', n: 6 }, { sp: 'mariposa', n: 6 }], desc: 'La muralla serpentea sobre montañas entre la bruma.',
+  nombre: 'Gran Muralla China', fauna: [{ sp: 'panda', n: 1 }, { sp: 'grulla', n: 1 }, { sp: 'aguila', n: 2 }, { sp: 'gorrion', n: 6 }, { sp: 'mariposa', n: 6 }], desc: 'La muralla serpentea sobre montañas entre la bruma.',
   bg: 0xa8bccc, fog: 0xa4b8c8, fogD: 0.02, suelo: 0x7f9a58, muro: 0x9a8a70, seto: 0x5a7a4a, cielo: 0xc8d8e4, terreno: 0x4a6a3a,
   decor: [{ kind: 'montana', count: 6, d: [14, 26], s: [5, 9], c: 0x6a7a8a }, { kind: 'pino', count: 16, d: [1.4, 9], s: [0.9, 1.6] },
     { kind: 'roca', count: 8, d: [0.8, 8], s: [0.7, 1.3], c: 0x8a8a8a }, { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'hierba', count: 26, d: [0.4, 8], s: [0.9, 1.4], c: 0x7ab050 }],
 });
 THEMES.petra = maravilla('desierto', {
-  nombre: 'Petra', fauna: [{ sp: 'aguila', n: 3 }, { sp: 'buitre', n: 2 }, { sp: 'murcielago', n: 4 }], desc: 'Fachada tallada en roca rosada entre cañones y dunas.',
+  nombre: 'Petra', fauna: [{ sp: 'camello', n: 2 }, { sp: 'lagarto', n: 4 }, { sp: 'aguila', n: 2 }, { sp: 'buitre', n: 2 }, { sp: 'murcielago', n: 4 }], desc: 'Fachada tallada en roca rosada entre cañones y dunas.',
   bg: 0xe9a77a, fog: 0xe39a6e, fogD: 0.02, suelo: 0xc88a5e, muro: 0xa0623a, seto: 0xb5793c, cielo: 0xffbf8a, terreno: 0xa8582c,
   decor: [{ kind: 'piedras', count: 9, d: [0.6, 8], s: [0.8, 1.4], c: 0xb87850 }, { kind: 'dune', count: 9, d: [10, 24] },
-    { kind: 'cactus', count: 4, d: [1.5, 8], s: [0.9, 1.4] }, { kind: 'roca', count: 7, d: [0.8, 8], s: [0.7, 1.3], c: 0xa86a44 }],
+    { kind: 'arbolMuerto', count: 5, d: [2, 9], s: [0.9, 1.3], c: 0x6a5238 }, { kind: 'hierbaAlta', count: 10, d: [0.6, 8], s: [0.7, 1.1], c: 0xb8a060 }, { kind: 'roca', count: 7, d: [0.8, 8], s: [0.7, 1.3], c: 0xa86a44 }],
 });
 THEMES.cristo = maravilla('selva', {
-  nombre: 'Cristo Redentor', fauna: [{ sp: 'loro', n: 8 }, { sp: 'mariposa', n: 12 }, { sp: 'gaviota', n: 3 }], desc: 'La estatua sobre el cerro, entre selva y cielo de Río.',
+  nombre: 'Cristo Redentor', fauna: [{ sp: 'capibara', n: 2 }, { sp: 'loro', n: 8 }, { sp: 'mariposa', n: 12 }, { sp: 'gaviota', n: 3 }], desc: 'La estatua sobre el cerro, entre selva y cielo de Río.',
   bg: 0x8fc8e8, fog: 0xa8d4ea, fogD: 0.016, suelo: 0x4a9a50, muro: 0x7a7a70, seto: 0x2f7a3e, cielo: 0xc4e4f4, terreno: 0x2f6a3a,
   sky: { day: [0x3a86d8, 0xbfe4f4], dusk: [0x4a4a8a, 0xf0a070], night: [0x050b1a, 0x14243a] },
   decor: [{ kind: 'palmera', count: 10, d: [2, 10], s: [0.9, 1.4] }, { kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] },
     { kind: 'helecho', count: 14, d: [0.4, 8], s: [0.9, 1.6] }, { kind: 'flor', count: 14, d: [0.4, 8], s: [0.8, 1.3] }, { kind: 'roca', count: 6, d: [0.8, 8], s: [0.7, 1.2] }],
 });
 THEMES.machu = maravilla('montana', {
-  nombre: 'Machu Picchu', fauna: [{ sp: 'buitre', n: 3 }, { sp: 'mariposa', n: 6 }, { sp: 'loro', n: 3 }], desc: 'Terrazas de piedra entre nubes y picos andinos.',
+  nombre: 'Machu Picchu', fauna: [{ sp: 'llama', n: 3 }, { sp: 'buitre', n: 3 }, { sp: 'mariposa', n: 6 }, { sp: 'loro', n: 3 }], desc: 'Terrazas de piedra entre nubes y picos andinos.',
   bg: 0xb8d0d8, fog: 0xc4d8dc, fogD: 0.03, suelo: 0x72a05a, muro: 0x8a8a78, seto: 0x5a8a4a, cielo: 0xd4e4e8, terreno: 0x4a6a40,
   decor: [{ kind: 'montana', count: 6, d: [14, 28], s: [5, 9], c: 0x5f7a62 }, { kind: 'hierba', count: 34, d: [0.4, 8], s: [0.9, 1.4], c: 0x7ab050 },
     { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'roca', count: 8, d: [0.8, 8], s: [0.7, 1.3], c: 0x8a8a80 }, { kind: 'flor', count: 10, d: [0.4, 8], s: [0.8, 1.2] }],
 });
 THEMES.chichen = maravilla('selva', {
-  nombre: 'Chichén Itzá', fauna: [{ sp: 'loro', n: 6 }, { sp: 'mariposa', n: 10 }, { sp: 'murcielago', n: 4 }], desc: 'La pirámide de Kukulkán en plena selva maya.',
+  nombre: 'Chichén Itzá', fauna: [{ sp: 'jaguar', n: 1 }, { sp: 'iguana', n: 3 }, { sp: 'loro', n: 6 }, { sp: 'mariposa', n: 10 }, { sp: 'murcielago', n: 4 }], desc: 'La pirámide de Kukulkán en plena selva maya.',
   bg: 0x7ab87a, fog: 0x6aa870, fogD: 0.028, suelo: 0x5a8a42, muro: 0x8a8470, seto: 0x2f6a30, terreno: 0x2f5a30,
   decor: [{ kind: 'palmera', count: 12, d: [2, 10], s: [0.9, 1.4] }, { kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] },
     { kind: 'helecho', count: 16, d: [0.4, 8], s: [0.9, 1.6] }, { kind: 'roble', count: 6, d: [2, 10], s: [0.9, 1.4] }, { kind: 'piedras', count: 6, d: [0.6, 7], s: [0.8, 1.3], c: 0x9a9480 }],
 });
 THEMES.coliseo = maravilla('sabana', {
-  nombre: 'Coliseo de Roma', fauna: [{ sp: 'gorrion', n: 8 }, { sp: 'gaviota', n: 3 }, { sp: 'aguila', n: 1 }], desc: 'Ruinas romanas, cipreses y luz dorada.',
+  nombre: 'Coliseo de Roma', fauna: [{ sp: 'lobo', n: 1 }, { sp: 'gorrion', n: 8 }, { sp: 'gaviota', n: 3 }], desc: 'Ruinas romanas, cipreses y luz dorada.',
   bg: 0xf0c890, fog: 0xe8c088, fogD: 0.012, suelo: 0xd3b97c, muro: 0x9a8a6a, seto: 0x4a6a3a, cielo: 0xffd9a0, terreno: 0x7a7a42,
   decor: [{ kind: 'pino', count: 10, d: [1.5, 10], s: [0.9, 1.5] }, { kind: 'piedras', count: 8, d: [0.6, 8], s: [0.8, 1.4], c: 0xc8b890 },
     { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'hierbaAlta', count: 22, d: [0.5, 9], s: [0.8, 1.3], c: 0xb8a060 }, { kind: 'roble', count: 4, d: [2, 10], s: [0.9, 1.4] }],
 });
 THEMES.taj = maravilla('sakura', {
-  nombre: 'Taj Mahal', fauna: [{ sp: 'gorrion', n: 6 }, { sp: 'mariposa', n: 8 }, { sp: 'loro', n: 3 }], desc: 'Mármol blanco, jardines y estanque al amanecer.',
+  nombre: 'Taj Mahal', fauna: [{ sp: 'elefante', n: 1 }, { sp: 'gorrion', n: 6 }, { sp: 'mariposa', n: 8 }, { sp: 'loro', n: 3 }], desc: 'Mármol blanco, jardines y estanque al amanecer.',
   bg: 0xf6d8d0, fog: 0xf2dcd4, fogD: 0.014, suelo: 0x7aa860, muro: 0xe8e0d0, seto: 0x4a8a50, cielo: 0xffe4d8, terreno: 0xcdbfa0, pond: null, startTime: 0.3,
   decor: [{ kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'flor', count: 22, d: [0.4, 8], s: [0.8, 1.3] },
-    { kind: 'palmera', count: 6, d: [2, 10], s: [0.9, 1.3] }, { kind: 'piedras', count: 4, d: [0.6, 7], s: [0.8, 1.2], c: 0xd8d0c0 }, { kind: 'lantern', count: 8, d: [0, 0], s: [1, 1] }],
+    { kind: 'palmera', count: 6, d: [2, 10], s: [0.9, 1.3] }, { kind: 'piedras', count: 4, d: [0.6, 7], s: [0.8, 1.2], c: 0xd8d0c0 }],
+  ambient: { shape: 'plane', count: 50, colors: [0xff9ab0, 0xffd0d8, 0xffffff], size: 0.12, y: [0.2, 8], vy: [0.2, 0.5], sway: 0.6, area: 26, opacity: 0.8 },
 });
 THEMES.giza = maravilla('desierto', {
-  nombre: 'Pirámides de Giza', fauna: [{ sp: 'buitre', n: 3 }, { sp: 'aguila', n: 2 }, { sp: 'gaviota', n: 3 }], desc: 'Tres pirámides sobre las dunas del desierto.',
+  nombre: 'Pirámides de Giza', fauna: [{ sp: 'camello', n: 2 }, { sp: 'lagarto', n: 3 }, { sp: 'buitre', n: 3 }, { sp: 'aguila', n: 2 }], desc: 'Tres pirámides sobre las dunas del desierto.',
   bg: 0xf0b878, fog: 0xeaaf6e, fogD: 0.018, suelo: 0xd9a860, muro: 0xb08040, seto: 0xb5793c, cielo: 0xffd49a, terreno: 0xb87c3a,
   decor: [{ kind: 'dune', count: 10, d: [9, 26] }, { kind: 'piedras', count: 6, d: [0.6, 8], s: [0.8, 1.4], c: 0xb89868 }, { kind: 'roca', count: 5, d: [0.8, 8], s: [0.7, 1.2], c: 0xa88858 }],
 });
+
+// Superficies de cada mapa: suelo del tablero, terreno exterior y material de los muros/cercas
+const TEX = {
+  bosque: { floor: 'grass', outer: 'dirt', wall: 'bark' }, desierto: { floor: 'sand', outer: 'sand', wall: 'blocksSand' },
+  sakura: { floor: 'grass', outer: 'gravel', wall: 'bark' }, tundra: { floor: 'snow', outer: 'snow', wall: 'blocks' },
+  sabana: { floor: 'dry', outer: 'dry', wall: 'bark' }, selva: { floor: 'grass', outer: 'dirt', wall: 'bark' },
+  playa: { floor: 'sand', outer: 'sand', wall: 'bark' }, volcan: { floor: 'basalt', outer: 'basalt', wall: 'basalt' },
+  montana: { floor: 'grass', outer: 'rock', wall: 'blocks' }, pantano: { floor: 'dirt', outer: 'dirt', wall: 'bark' },
+  muralla: { floor: 'grass', outer: 'rock', wall: 'blocks' }, petra: { floor: 'sand', outer: 'rock', wall: 'blocksSand' },
+  cristo: { floor: 'grass', outer: 'dirt', wall: 'marble' }, machu: { floor: 'grass', outer: 'rock', wall: 'blocks' },
+  chichen: { floor: 'grass', outer: 'dirt', wall: 'blocks' }, coliseo: { floor: 'sand', outer: 'dirt', wall: 'blocksSand' },
+  taj: { floor: 'grass', outer: 'gravel', wall: 'marble' }, giza: { floor: 'sand', outer: 'sand', wall: 'blocksSand' },
+};
 
 export function applyTheme() {
   if (!THEMES[state.currentTheme]) state.currentTheme = 'bosque';
@@ -254,6 +269,7 @@ export function applyTheme() {
   ctx.envBase = th.env;
   setEnvIntensity(th.env);
 
+  applySurfaceTextures(TEX[state.currentTheme]);
   buildBorder(state.currentTheme);
   [state.ring, state.camExt] = buildSurround(state.currentTheme);   // recinto de las maravillas (0 en el resto): la cámara fija lo encuadra y el decorado lo rodea
   buildMapDecor(th);

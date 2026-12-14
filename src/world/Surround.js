@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { GRID } from '../core/State.js';
 import { ctx } from './Scene.js';
-import { physMat, disposeMat, detailMat } from './Materials.js';
+import { physMat, disposeMat } from './Materials.js';
+import { archMat, waterNormal } from './Textures.js';
 import { part, merge, shade, FLORA } from './Models.js';
 
 const PI = Math.PI;
@@ -57,13 +58,17 @@ function stairs(axis, c0, other, width, n, rise, run, c, dir = -1) {
 /** Plano de agua reflectante (rect: w×d; círculo: w = radio). */
 function water(x, z, w, d, color, circle = false, y = 0.03) {
   const m = new THREE.Mesh(circle ? new THREE.CircleGeometry(w, 40) : new THREE.PlaneGeometry(w, d),
-    physMat({ color, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6 }));
+    physMat({ color, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, normalMap: waterNormal(), normalScale: new THREE.Vector2(0.35, 0.35) }));
   m.rotation.x = -PI / 2; m.position.set(x, y, z); group.add(m);
 }
 
+const MODEL_STONE = { m_taj: ['marble', 0.12], m_giza: ['sandstone', 0.09], m_chichen: ['ashlar', 0.14] };
+// Piedra de cada recinto (el patrón se proyecta en triplanar sobre toda la arquitectura)
+const STONE = { giza: ['sandstone', 0.14], petra: ['sandstone', 0.16], coliseo: ['sandstone', 0.2], taj: ['marble', 0.2], cristo: ['ashlar', 0.2] };
+
 /** Coloca un monumento ya modelado en FLORA (m_*). */
 function model(kind, x, z, sc) {
-  const m = new THREE.Mesh(FLORA[kind](), detailMat());
+  const m = new THREE.Mesh(FLORA[kind](), archMat(...(MODEL_STONE[kind] || ['stone'])));
   m.position.set(x, 0, z); m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; group.add(m);
 }
 
@@ -349,7 +354,7 @@ const BUILD = { coliseo, muralla, petra, cristo, machu, chichen, taj, giza };
 /** Reconstruye el recinto del mapa. Devuelve [alcance del recinto, alcance total con monumentos al fondo], en casillas desde el borde del tablero. */
 export function buildSurround(id) {
   if (group) {
-    group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) disposeMat(o.material); });
+    group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && !o.material.userData.shared) disposeMat(o.material); });
     ctx.scene.remove(group); group = null;
   }
   keep.length = 0;
@@ -359,7 +364,7 @@ export function buildSurround(id) {
   P = []; rnd = lcg(id.length * 977 + id.charCodeAt(0) * 31 + 13);
   const ext = fn(GRID / 2);
   if (P.length) {
-    const mesh = new THREE.Mesh(merge(P), detailMat());
+    const mesh = new THREE.Mesh(merge(P), archMat(...(STONE[id] || ['ashlar'])));
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; group.add(mesh);
   }
   P.forEach(g => g.dispose()); P = [];

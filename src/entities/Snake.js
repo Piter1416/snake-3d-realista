@@ -7,7 +7,7 @@ import { createBoard } from '../world/Scene.js';
 import { ctx } from '../world/Scene.js';
 import { gridToWorld, spawnFood, clearFood } from './Food.js';
 import { spawnEatEffect, spawnParticles } from './Particles.js';
-import { playBeep, playMelody, startBackgroundMusic, createRattleSound } from '../core/Audio.js';
+import { playEatSound, playMelody, startBackgroundMusic, createRattleSound } from '../core/Audio.js';
 import { updateHUD, gameOver, victory, levelComplete } from '../ui/Overlays.js';
 import { SNAKE_TYPES } from './SnakeTypes.js';
 import { createRig, disposeRig, updateRig } from './SnakeRig.js';
@@ -151,7 +151,7 @@ export function step(now) {
     state.score++; state.eaten++; state.lastEatTime = performance.now();
     const coins = state.mode === 'campaign' ? levelConfig(state.level, state.group).coinsPerPrey : 1;
     addCoins(coins); addEaten(); state.runCoins += coins; save();
-    playBeep(660, 0.08, 'sine', 0.18); setTimeout(() => playBeep(990, 0.14, 'sine', 0.18), 60);
+    playEatSound(state.foodMesh?.userData.key);   // cada presa suena como el animal que es
     if (currentConfig().rattle) createRattleSound({ intensity: 0.5, hits: 6, spacing: 0.08, freq: 5500 });
     spawnEatEffect(gridToWorld(food.x, food.y));
     spawnFood();

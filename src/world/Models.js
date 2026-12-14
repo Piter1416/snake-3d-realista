@@ -465,3 +465,18 @@ export function bat() {
   const wing = sg => merge([part(sph(1, 10, 4), 0x3a3038, { x: sg * 0.09, z: -0.005, sx: 0.1, sy: 0.003, sz: 0.045 })]);
   return { body, wingL: wing(1), wingR: wing(-1), shoulder: [0.02, 0.01, 0.01] };
 }
+
+
+// Fauna terrestre de cada región (pies en y = 0, mira a +Z): la usan los obstáculos y los animales que pasean por el borde
+export const ANIMALS = {
+  panda:    () => quadruped({ body: 0xf2f2ee, legC: 0x1c1c1c, legLen: 0.22, bw: 0.2, bh: 0.22, bl: 0.3, neckLen: 0.1, neckAng: 0.9, headR: 0.12, snout: 0.9, tail: 0.04 }),
+  camello:  () => quadruped({ body: 0xc9a56a, humps: 1, legLen: 0.58, bw: 0.15, bh: 0.2, bl: 0.45, neckLen: 0.45, neckAng: 0.5, headR: 0.085, snout: 1.5, tail: 0.12 }),
+  llama:    () => quadruped({ body: 0xe8dcc4, legLen: 0.45, bw: 0.12, bh: 0.16, bl: 0.28, neckLen: 0.5, neckAng: 0.3, headR: 0.06, snout: 1.4, ears: 'long', tail: 0.06 }),
+  capibara: () => quadruped({ body: 0x8a6a48, legLen: 0.1, bw: 0.13, bh: 0.13, bl: 0.28, neckLen: 0.06, neckAng: 1.1, headR: 0.09, snout: 1.5, tail: 0.01 }),
+  jaguar:   () => quadruped({ body: 0xd9a441, pattern: 'spots', legLen: 0.25, bw: 0.11, bh: 0.13, bl: 0.3, neckLen: 0.14, neckAng: 0.8, headR: 0.08, snout: 1.2, tail: 0.35, tailR: 0.03 }),
+  lobo:     () => quadruped({ body: 0x8a8a8e, belly: 0xd8d8d8, legLen: 0.3, bw: 0.09, bh: 0.11, bl: 0.25, neckLen: 0.14, neckAng: 0.85, headR: 0.07, snout: 1.8, ears: 'long', tail: 0.25 }),
+  elefante: () => quadruped({ body: 0x8a8a90, legLen: 0.4, legR: 0.07, bw: 0.28, bh: 0.32, bl: 0.5, neckLen: 0.14, neckAng: 0.9, headR: 0.17, snout: 2.4, tail: 0.2 }),
+  gato:     () => quadruped({ body: 0x262626, legLen: 0.14, bw: 0.06, bh: 0.07, bl: 0.14, neckLen: 0.07, neckAng: 0.9, headR: 0.06, snout: 1, ears: 'long', tail: 0.22 }),
+  iguana:   () => lizard(0x5a9a3a),
+  coyote:   () => quadruped({ body: 0xb89a70, belly: 0xe8dcc0, legLen: 0.22, bw: 0.09, bh: 0.11, bl: 0.24, neckLen: 0.12, neckAng: 0.9, headR: 0.065, snout: 1.8, ears: 'long', tail: 0.28, tailR: 0.05 }),
+};

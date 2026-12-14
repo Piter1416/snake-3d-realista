@@ -5,6 +5,7 @@ import { GRID, state } from '../core/State.js';
 import { inSurround } from './Surround.js';
 import { ctx, _dummy } from './Scene.js';
 import { stdMat, physMat, disposeMat, detailMat } from './Materials.js';
+import { waterNormal } from './Textures.js';
 import { FLORA, lanternGlowGeo, volcanGlowGeo } from './Models.js';
 import { buildFauna, setFaunaTime } from './Fauna.js';
 
@@ -210,14 +211,14 @@ export function buildMapDecor(map) {
 
   // Estanque reflectante (barato: solo reflexión del entorno)
   if (map.pond) {
-    const pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40), physMat({ color: map.pond, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6 }));
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40), physMat({ color: map.pond, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, normalMap: waterNormal(), normalScale: new THREE.Vector2(0.4, 0.4) }));
     pond.rotation.x = -Math.PI / 2; pond.scale.set(1.5, 1, 1);
     pond.position.set(-3, 0.01, half + 7.5);
     decorGroup.add(pond);
   }
   // Mar (playa): plano reflectante que ocupa un lado del mapa
   if (map.sea) {
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), physMat({ color: map.sea, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 }));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), physMat({ color: map.sea, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5, normalMap: waterNormal(), normalScale: new THREE.Vector2(0.5, 0.5) }));
     sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.02, half + 7.4 + 20);
     decorGroup.add(sea);
   }

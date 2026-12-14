@@ -157,3 +157,9 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **Modo libre:** sin niveles, con el mapa y la presa que elijas, a velocidad normal (las presas también dan monedas).
 - El progreso se guarda en el navegador (`localStorage`), no en una cuenta: se puede borrar o editar. El ranking online sí lo valida el servidor.
 - **Anti-mareo (Opciones):** *Modo comodidad* (viñeta suave mientras la cámara gira y FOV sin pulsos al comer) y *Suavidad de giro* (1–10). Si la 1ª persona marea, prueba la cámara **Hombro** o la **Fija**.
+
+## Música, sonidos y texturas
+- **Música generativa por mapa** (`src/core/Audio.js`): cada mapa tiene su escala, tempo, instrumentos y percusión (flauta en el bosque, koto en Sakura, oud y darbuka en Petra/Giza, sitar en el Taj, taiko en el Coliseo…). Opciones → Música ON/OFF.
+- **Sonido de cada presa** al comerla (chillido, croar, cacareo, crujido, chapoteo…) y llamadas ambientales de la fauna del mapa.
+- **Coherencia por lugar**: el modo "presas surtidas" solo usa animales del hábitat; la fauna y la flora de cada mapa son de esa región (sin camellos en el desierto americano, sin cactus en Petra, sin faroles japoneses en el Taj…).
+- **Texturas procedurales** (`src/world/Textures.js`): césped, arena, nieve, roca agrietada, grava, tierra, basalto, sillares, mármol y corteza; la arquitectura usa mapeo triplanar y el agua tiene normal animado.

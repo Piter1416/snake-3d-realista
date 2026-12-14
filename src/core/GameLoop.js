@@ -4,6 +4,7 @@ import { state, GRID } from './State.js';
 import { ctx, followLights, setShadowExtent } from '../world/Scene.js';
 import { updateAmbient } from '../world/Decor.js';
 import { updateFauna } from '../world/Fauna.js';
+import { animateWater } from '../world/Textures.js';
 import { updateDayNight } from '../world/DayNightCycle.js';
 import { step, updateSnakeVisual } from '../entities/Snake.js';
 import { updateFood } from '../entities/Food.js';
@@ -143,6 +144,7 @@ export function animate(now) {
   const dtA = Math.min(0.1, (now - lastAmb) / 1000); lastAmb = now;
   updateAmbient(now, dtA);
   updateFauna(now, dtA);
+  animateWater(now / 1000);
   updateParticles(now);
 
   ctx.renderer.info.reset();

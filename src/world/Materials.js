@@ -1,5 +1,6 @@
 // Materiales PBR y texturas procedurales (sin descargas: ruido tileable + normal map).
 import * as THREE from 'three';
+import { surface } from './Textures.js';
 
 // Escalas de luz para pasar de los valores "toon" originales a iluminación física
 export const LIGHT = { sun: 2.4, hemi: 0.9, env: 0.6 };
@@ -31,7 +32,7 @@ export function disposeMat(m) {
 }
 
 // ── Ruido ─────────────────────────────────────────────
-function mulberry32(a) {
+export function mulberry32(a) {
   return () => {
     a |= 0; a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -41,7 +42,7 @@ function mulberry32(a) {
 }
 
 /** Altura fractal tileable (value noise con retícula periódica). */
-function makeHeight(size, octaves, basePeriod, seed) {
+export function makeHeight(size, octaves, basePeriod, seed) {
   const rnd = mulberry32(seed);
   const h = new Float32Array(size * size);
   let amp = 1, total = 0, period = basePeriod;
@@ -125,6 +126,6 @@ function texturesFromHeight(h, size, { strength, repeat, contrast }) {
 // se multiplica por el color por vértice y rompe el aspecto "plástico liso".
 let _detail = null;
 export function detailMat(params = {}) {
-  if (!_detail) _detail = makeNoiseTextures({ seed: 11, octaves: 5, period: 8, strength: 2.4, repeat: 2, contrast: 0.45 });
+  if (!_detail) _detail = surface('grain', 256);
   return stdMat({ vertexColors: true, roughness: 0.85, metalness: 0, map: _detail.map, normalMap: _detail.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), ...params });
 }

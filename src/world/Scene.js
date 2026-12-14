@@ -7,7 +7,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GRID } from '../core/State.js';
-import { stdMat, makeNoiseTextures, LIGHT } from './Materials.js';
+import { stdMat, LIGHT } from './Materials.js';
+import { surface } from './Textures.js';
 
 // Contexto compartido de render (se rellena en initScene)
 export const ctx = {
@@ -103,6 +104,22 @@ export function onResize() {
   bloom.setSize(innerWidth, innerHeight);
 }
 
+// La textura se repite según el tamaño del tablero (misma densidad de detalle)
+function fitTextureRepeat() {
+  const k = GRID / 3, R = 95 + GRID * 2;
+  for (const t of [ctx.floorMat.map, ctx.floorMat.normalMap]) t.repeat.set(k, k);
+  for (const t of [ctx.outerMat.map, ctx.outerMat.normalMap]) t.repeat.set(30 * R / 95, 30 * R / 95);
+}
+
+/** Cambia las texturas del suelo, del terreno exterior y de los muros según el mapa ({ floor, outer, wall } = tipos de Textures.js). */
+export function applySurfaceTextures({ floor = 'grass', outer = 'grass', wall = 'stone' } = {}) {
+  const f = surface(floor), o = surface(outer, 256), w = surface(wall, 256);
+  Object.assign(ctx.floorMat, { map: f.map, normalMap: f.normalMap }); Object.assign(ctx.outerMat, { map: o.map, normalMap: o.normalMap });
+  Object.assign(ctx.wallMat, { map: w.map, normalMap: w.normalMap });
+  for (const m of [ctx.floorMat, ctx.outerMat, ctx.wallMat]) m.needsUpdate = true;
+  fitTextureRepeat();
+}
+
 // Suelo, muros con arbustos y estrellas instanciadas
 let board = null;
 const matTex = {};
@@ -115,18 +132,14 @@ export function createBoard() {
   board = new THREE.Group(); scene.add(board);
 
   if (!ctx.floorMat) {
-    const floorTex = makeNoiseTextures({ seed: 7, octaves: 5, period: 4, strength: 2.2, repeat: 5, contrast: 0.3 });
-    ctx.floorMat = stdMat({ color: 0x6bc47a, roughness: 0.9, metalness: 0, map: floorTex.map, normalMap: floorTex.normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
-    const outerTex = makeNoiseTextures({ seed: 3, octaves: 5, period: 4, strength: 1.5, repeat: 30, contrast: 0.25 });
+    const floorTex = surface('grass'), outerTex = surface('grass', 256), wallTex = surface('stone', 256);
+    ctx.floorMat = stdMat({ color: 0x6bc47a, roughness: 0.9, metalness: 0, map: floorTex.map, normalMap: floorTex.normalMap, normalScale: new THREE.Vector2(0.9, 0.9) });
     ctx.outerMat = stdMat({ color: 0x35552f, roughness: 0.95, map: outerTex.map, normalMap: outerTex.normalMap });
-    const wallTex = makeNoiseTextures({ seed: 21, octaves: 4, period: 6, strength: 1.6, repeat: 3, contrast: 0.22 });
     ctx.wallMat = stdMat({ color: 0x3a6b4a, roughness: 0.7, metalness: 0.05, map: wallTex.map, normalMap: wallTex.normalMap, normalScale: new THREE.Vector2(0.5, 0.5) });
     ctx.bushMat = stdMat({ color: 0x4ec96a, roughness: 0.85, metalness: 0 });
   }
-  // La textura se repite según el tamaño del tablero (misma densidad de detalle)
-  const k = GRID / 3, R = 95 + GRID * 2;
-  for (const t of [ctx.floorMat.map, ctx.floorMat.normalMap]) t.repeat.set(k, k);
-  for (const t of [ctx.outerMat.map, ctx.outerMat.normalMap]) t.repeat.set(30 * R / 95, 30 * R / 95);
+  fitTextureRepeat();
+  const R = 95 + GRID * 2;
 
   ctx.floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), ctx.floorMat);
   ctx.floorMesh.rotation.x = -Math.PI / 2;

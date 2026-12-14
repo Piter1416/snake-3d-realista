@@ -48,8 +48,25 @@ export function warmPreys() {
   setTimeout(() => ctx.scene.remove(g), 600); // la geometría queda en caché y el programa ya está compilado
 }
 
+// Hábitat de cada presa: en modo "surtido" solo aparecen las que de verdad viven (o se cultivan) en ese lugar
+const HAB = {
+  manzana:   'bosque sakura montana muralla coliseo taj cristo machu',
+  raton:     'bosque desierto sabana montana muralla petra giza coliseo taj machu pantano sakura chichen cristo tundra',
+  conejo:    'bosque sakura montana coliseo muralla desierto sabana',
+  rana:      'selva pantano cristo chichen taj bosque sakura',
+  pollo:     'bosque sakura muralla coliseo taj machu chichen cristo',
+  huevo:     'bosque desierto sakura tundra sabana selva playa volcan montana pantano muralla petra cristo machu chichen coliseo taj giza',
+  pez:       'playa pantano sakura cristo taj giza selva tundra bosque',
+  lagartija: 'desierto sabana selva playa volcan petra giza chichen coliseo machu cristo',
+  pajaro:    'bosque sakura montana selva pantano muralla coliseo taj cristo machu chichen playa sabana tundra',
+  grillo:    'bosque desierto sabana selva pantano sakura muralla coliseo taj petra giza chichen cristo machu montana volcan',
+};
+const preyHere = k => !HAB[k] || HAB[k].split(' ').includes(state.currentTheme);
+
 export function currentPreyKey() {
-  return state.foodType === PREY_MIX ? PREY_KEYS[Math.floor(Math.random() * PREY_KEYS.length)] : (PREYS[state.foodType] ? state.foodType : 'manzana');
+  if (state.foodType !== PREY_MIX) return PREYS[state.foodType] ? state.foodType : 'manzana';
+  const ok = PREY_KEYS.filter(preyHere), list = ok.length ? ok : PREY_KEYS;
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 /** Crea el Mesh de una presa (sin añadirlo a la escena). Lo usa también la vista previa del menú. */
@@ -74,7 +91,7 @@ export function spawnFood() {
   g.add(mesh);
   g.position.copy(gridToWorld(state.food.x, state.food.y)); g.position.y = 0.02;
   g.rotation.y = Math.random() * Math.PI * 2;
-  g.userData = { mesh, anim: PREYS[key].anim, phase: Math.random() * 6.28, baseRot: g.rotation.y };
+  g.userData = { key, mesh, anim: PREYS[key].anim, phase: Math.random() * 6.28, baseRot: g.rotation.y };
   state.foodMesh = g;
   ctx.scene.add(g);
 }

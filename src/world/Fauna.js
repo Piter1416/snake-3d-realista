@@ -6,6 +6,7 @@ import { GRID, state } from '../core/State.js';
 import { ctx } from './Scene.js';
 import { stdMat, disposeMat, detailMat } from './Materials.js';
 import * as M from './Models.js';
+import { audio, setAmbientFauna } from '../core/Audio.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -25,6 +26,14 @@ const SPECIES = {
   zorro:   { type: 'walk', s: 1.7, speed: 0.8, model: quad({ body: 0xeceef2, belly: 0xffffff, legLen: 0.17, bw: 0.085, bh: 0.1, bl: 0.2, legR: 0.02, neckLen: 0.1, neckAng: 1.0, headR: 0.06, snout: 1.8, ears: 'long', tail: 0.3, tailR: 0.06 }) },
   garza:   { type: 'walk', s: 3.4, speed: 0.35, model: bird({ body: 0xe8eaee, wing: 0xdfe2e8, belly: 0xffffff, beak: 0xe0a030, neck: 0.12, legs: 0.15, tailLen: 0.05 }), ground: true },
   grulla:  { type: 'walk', s: 3.4, speed: 0.3, model: bird({ body: 0xf4f4f4, wing: 0x1a1a1a, belly: 0xffffff, head: 0xd22a2a, beak: 0xe8c060, neck: 0.14, legs: 0.16, tailLen: 0.05 }), ground: true },
+  panda:   { type: 'walk', s: 1.9, speed: 0.3, model: () => M.ANIMALS.panda() },
+  llama:   { type: 'walk', s: 1.5, speed: 0.45, model: () => M.ANIMALS.llama() },
+  capibara:{ type: 'walk', s: 2.3, speed: 0.4, model: () => M.ANIMALS.capibara() },
+  jaguar:  { type: 'walk', s: 1.9, speed: 0.7, model: () => M.ANIMALS.jaguar() },
+  lobo:    { type: 'walk', s: 1.8, speed: 0.8, model: () => M.ANIMALS.lobo() },
+  elefante:{ type: 'walk', s: 1.5, speed: 0.3, model: () => M.ANIMALS.elefante() },
+  coyote:  { type: 'walk', s: 1.8, speed: 0.8, model: () => M.ANIMALS.coyote() },
+  iguana:  { type: 'walk', s: 4.2, speed: 0.6, model: () => M.ANIMALS.iguana() },
   lagarto: { type: 'walk', s: 4.2, speed: 0.9, model: () => M.lizard(0x6a8a3a) },
   cangrejo:{ type: 'walk', s: 3.2, speed: 0.8, model: () => M.crab(0xd2452e), side: true },
   conejo:  { type: 'hop', s: 2.6, speed: 1.7, hopH: 0.28, model: () => M.rabbit(0x9a8268) },
@@ -48,7 +57,7 @@ let night = 0;                // 0 = día, 1 = noche (lo fija el ciclo día/noch
 const _o = new THREE.Object3D(); _o.rotation.order = 'YXZ';
 const _bm = new THREE.Matrix4(), _t = new THREE.Matrix4(), _r = new THREE.Matrix4(), _wm = new THREE.Matrix4();
 
-export function setFaunaTime(v) { night = v.night; }
+export function setFaunaTime(v) { night = v.night; audio.night = v.night; }
 
 // Coordenadas locales de cada franja (lado 0..3): a = a lo largo del borde, d = distancia al tablero.
 function toWorld(side, a, d, out) {
@@ -74,6 +83,7 @@ function disposeFauna() {
 export function buildFauna(list = []) {
   disposeFauna();
   group = new THREE.Group(); ctx.scene.add(group);
+  setAmbientFauna(list.map(i => i.sp));   // las llamadas ambientales suenan solo con la fauna de este mapa
   for (const item of list) {
     const sp = SPECIES[item.sp];
     if (!sp) continue;
