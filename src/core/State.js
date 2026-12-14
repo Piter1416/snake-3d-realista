@@ -31,7 +31,9 @@ export const state = {
   highScore: 0,
   tickMs: TICK_NORMAL,
   difficulty: 'Normal',
-  group: 'camino',         // grupo de niveles: 'camino' | 'maravillas'
+  group: 'camino',   // grupo de niveles: 'camino' | 'maravillas'
+  camExt: 0,         // alcance total (con monumentos al fondo) para encuadrar la cámara fija
+  ring: 0,           // alcance del recinto de la maravilla activa (0 = ninguno)
   inMenu: true,
   running: false,
   paused: false,

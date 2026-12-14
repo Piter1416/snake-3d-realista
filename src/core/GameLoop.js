@@ -94,9 +94,9 @@ function updateCamera(now) {
   // Con la rueda del ratón (o pellizco) se acerca: al acercarse, el centro de la vista pasa a seguir a la serpiente.
   camera.near = 0.1;
   const tFov = 45, z = state.zoom;
-  const R = GRID * (state.monument ? 0.92 : 0.76), d = z * R / Math.tan(THREE.MathUtils.degToRad(tFov / 2)) / Math.min(1, camera.aspect * 0.8);
+  const ring = Math.min(18, state.camExt || 0), R = GRID * 0.76 + ring * 0.75, d = z * R / Math.tan(THREE.MathUtils.degToRad(tFov / 2)) / Math.min(1, camera.aspect * 0.8);
   const follow = Math.min(1, Math.max(0, (1 - z) / 0.6));
-  _focus.set(headPos.x * follow, 0, headPos.z * follow - (state.monument ? GRID * 0.2 * (1 - follow) : 0));
+  _focus.set(headPos.x * follow, 0, headPos.z * follow - ring * 0.38 * (1 - follow));
   setShadowExtent(Math.max(14, Math.min(30, GRID * 0.62 * Math.min(1, z + 0.3))));
   followLights(follow > 0.05 ? headPos : _zero);
   _desired.set(_focus.x, d * 0.82, _focus.z + d * 0.57);
