@@ -1,7 +1,7 @@
 // Bucle principal: tick lógico fijo + render por frame.
 import * as THREE from 'three';
 import { state, GRID } from './State.js';
-import { ctx, followLights } from '../world/Scene.js';
+import { ctx, followLights, setShadowExtent } from '../world/Scene.js';
 import { updateAmbient } from '../world/Decor.js';
 import { updateFauna } from '../world/Fauna.js';
 import { updateDayNight } from '../world/DayNightCycle.js';
@@ -12,7 +12,7 @@ import { updateDebug } from './Debug.js';
 import { applyQuality } from '../world/Scene.js';
 import { isOnline, updateOnline } from '../online/OnlineGame.js';
 
-const _desired = new THREE.Vector3();
+const _desired = new THREE.Vector3(), _zero = new THREE.Vector3();
 
 const _orbit = new THREE.Vector3(), _lookTarget = new THREE.Vector3();
 export const cam = { init: false, yaw: 0, look: new THREE.Vector3() };
@@ -66,11 +66,13 @@ function updateCamera(now) {
   const headPos = state.vis.pos[0];
   const dt = Math.min((now - state.lastFrame) / 1000, 0.1);
   state.lastFrame = now;
-  followLights(headPos);
 
   // Al morir (o en pausa de menú) se pasa a tercera persona para ver la escena
   const mode = state.gameOverState && state.camMode === 'primera' ? 'tercera' : state.camMode;
   state.camHideHead = mode === 'primera';
+  // Cámara fija: el volumen de sombras cubre todo el tablero; en las demás, solo el entorno de la serpiente
+  if (mode === 'fija') { setShadowExtent(Math.max(18, Math.min(30, GRID * 0.62))); followLights(_zero); }
+  else { setShadowExtent(18); followLights(headPos); }
 
   // Rumbo suavizado: al girar, la cámara describe un arco en vez de saltar.
   const targetYaw = Math.atan2(state.dir.x, state.dir.y);
@@ -97,12 +99,17 @@ function updateCamera(now) {
       _desired.set(headPos.x - fx * (11 + 6 * k), 15 + 8 * k, headPos.z - fz * (11 + 6 * k)); _lookTarget.set(headPos.x + fx * 3, 0, headPos.z + fz * 3); tFov = 55;
     } else if (mode === 'cenital') {
       _desired.set(headPos.x, 20 + 14 * k, headPos.z + 1.2); _lookTarget.set(headPos.x, 0, headPos.z); tFov = 55;
+    } else if (mode === 'fija') {
+      // Encuadra el tablero completo (según FOV y proporción de pantalla) desde un ángulo oblicuo fijo: no gira ni sigue a la serpiente
+      tFov = 45;
+      const R = GRID * 0.76, d = R / Math.tan(THREE.MathUtils.degToRad(tFov / 2)) / Math.min(1, camera.aspect * 0.8);
+      _desired.set(0, d * 0.82, d * 0.57); _lookTarget.set(0, 0, 0);
     } else { // orbital: gira despacio alrededor de la cabeza
       const a = now * 0.0004;
       _desired.set(headPos.x + Math.cos(a) * 9, 6 + 3 * k, headPos.z + Math.sin(a) * 9); _lookTarget.set(headPos.x, 0.4, headPos.z); tFov = 58;
     }
     camera.position.lerp(_desired, 1 - Math.exp(-dt * 5));
-    cam.look.lerp(_lookTarget, 1 - Math.exp(-dt * 7));
+    cam.look.lerp(_lookTarget, 1 - Math.exp(-dt * (mode === 'fija' ? 4 : 7)));
     camera.lookAt(cam.look);
     camera.fov += (tFov - camera.fov) * 0.1;
   }

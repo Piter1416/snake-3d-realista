@@ -5,6 +5,7 @@ import { state, CAM_MODES } from './State.js';
 import { createSnake, nextLevel } from '../entities/Snake.js';
 import { showMenu } from '../ui/Overlays.js';
 import { toggleDebug } from './Debug.js';
+import { applyTimeOfDay } from '../world/DayNightCycle.js';
 
 const MAX_QUEUE = 2;
 const TURN_KEYS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
@@ -24,6 +25,7 @@ export function cycleCamera() {
 }
 export function setCamera(mode, silent = false) {
   state.camMode = mode; localStorage.setItem('snake3d_cam', mode);
+  applyTimeOfDay(state.timeOfDay, true);   // la niebla depende de la cámara (la fija ve todo el mapa)
   const t = document.getElementById('toast');
   if (t && !silent) { t.textContent = '📷 ' + CAM_MODES[mode]; t.classList.add('show'); clearTimeout(setCamera._t); setCamera._t = setTimeout(() => t.classList.remove('show'), 1400); }
   document.querySelectorAll('#opt-cam button').forEach(b => b.classList.toggle('active', b.dataset.cam === mode));

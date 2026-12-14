@@ -120,7 +120,7 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 
 ## Cámaras y tamaño del mapa
 
-- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, cenital y orbital. En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
+- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, cenital, orbital y fija (todo el mapa sin girar). En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
 - **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan, y el sol/sombras siguen a la serpiente.
 
 ## Progresión: campaña de 100 niveles, monedas y tienda

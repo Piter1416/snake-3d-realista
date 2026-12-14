@@ -110,7 +110,7 @@ export function applyTimeOfDay(t, force = false) {
   u.uMoonVis.value = smooth(-0.05, 0.1, -e);
   u.uTime.value = performance.now() / 1000;
   ctx.scene.fog.color.copy(cHorizon);
-  ctx.scene.fog.density = th.fogD * (1 + 0.4 * nightF) * Math.sqrt(15 / Math.max(15, GRID));   // tableros grandes: menos niebla
+  ctx.scene.fog.density = th.fogD * (1 + 0.4 * nightF) * Math.sqrt(15 / Math.max(15, GRID)) * (state.camMode === 'fija' && !state.inMenu ? 0.3 : 1);   // tableros grandes: menos niebla
   if (!ctx.scene.background || !ctx.scene.background.isColor) ctx.scene.background = new THREE.Color();
   ctx.scene.background.copy(cHorizon);
 

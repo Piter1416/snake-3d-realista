@@ -176,6 +176,14 @@ export function createBoard() {
   }
 }
 
+// Tamaño del volumen de sombras (solo reasigna cuando cambia, para no recalcular proyecciones)
+let _shadowExt = 0;
+export function setShadowExtent(e) {
+  if (e === _shadowExt) return;
+  _shadowExt = e;
+  for (const l of [ctx.sunLight, ctx.moonLight]) { Object.assign(l.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); l.shadow.camera.updateProjectionMatrix(); }
+}
+
 // Sol y luna (y sus sombras) acompañan al jugador: el tablero puede ser mucho más grande que el volumen de sombra.
 const _sunBase = new THREE.Vector3(), _moonBase = new THREE.Vector3(), _lastSun = new THREE.Vector3(), _lastMoon = new THREE.Vector3();
 let _lightsInit = false;
