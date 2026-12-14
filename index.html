@@ -28,11 +28,20 @@
     <div>🗺️ <span id="level">1</span></div>
     <div><span id="difficulty-label">Normal</span></div>
   </div>
-  <div class="hud-bottom">Fija: ↑ ↓ ← → mover · rueda / Z zoom · 1ª persona: ← → girar · C cámara · ESPACIO pausa · ESC menú</div>
+  <div class="hud-bottom">Fija: ↑ ↓ ← → mover · rueda zoom · 1ª persona: ← → girar · C cámara · ESPACIO pausa · ESC menú</div>
   <button id="btn-cam" class="chip" aria-label="Cambiar cámara">📷</button>
-  <button id="btn-zoom" class="chip" aria-label="Cambiar zoom">🔍</button>
+  <div id="zoom-btns"><button id="btn-zoom-in" class="chip" aria-label="Acercar">＋</button><button id="btn-zoom-out" class="chip" aria-label="Alejar">－</button></div>
 </div>
 <div id="toast"></div>
+
+<div id="prestart" class="hidden">
+  <h3>Antes de empezar</h3>
+  <p class="note">Ajusta la vista: se ve en vivo detrás. Se guarda para las próximas partidas.</p>
+  <div class="opt"><span>Zoom</span><input id="ps-zoom" type="range" min="0" max="100" step="1" value="0"></div>
+  <div class="opt"><span>Cámara</span><div class="seg" id="ps-cam"><button data-cam="fija">Fija · 4 flechas</button><button data-cam="primera">1ª persona</button></div></div>
+  <div class="opt"><span>Controles</span><div class="seg" id="ps-pad"><button data-pad="dpad">Cruceta + deslizar</button><button data-pad="swipe">Solo deslizar</button></div></div>
+  <button id="ps-go" class="btn primary">¡Empezar!</button>
+</div>
 <div id="vignette"></div>
 
 <div id="menu" class="overlay menu">
@@ -120,9 +129,8 @@
       <div class="opt"><span>Cámara (C)</span>
         <div class="seg" id="opt-cam"><button data-cam="fija">Fija · 4 flechas</button><button data-cam="primera">1ª persona · 2 flechas</button></div>
       </div>
-      <div class="opt"><span>Zoom de la cámara fija (rueda / Z)</span>
-        <div class="seg" id="opt-zoom"><button data-z="0">1 · Todo</button><button data-z="1">2</button><button data-z="2">3</button><button data-z="3">4 · Cerca</button></div>
-      </div>
+      <div class="opt"><span>Zoom de la cámara fija (se guarda)</span><input id="opt-zoom" type="range" min="0" max="100" step="1" value="0"></div>
+      <div class="opt"><span>Controles táctiles</span><div class="seg" id="opt-pad"><button data-pad="dpad">Cruceta + deslizar</button><button data-pad="swipe">Solo deslizar</button></div></div>
       <div class="opt"><span>Tamaño del mapa</span>
         <div class="seg" id="opt-grid">
           <button data-grid="15">Pequeño</button><button data-grid="25">Mediano</button><button data-grid="35">Grande</button><button data-grid="45">Enorme</button>
@@ -176,7 +184,7 @@
     <section class="screen hidden" data-screen="credits">
       <button class="back" data-go="main">← Volver</button>
       <h2>Controles</h2>
-      <p class="note"><b>Cámara fija:</b> <b>↑ ↓ ← →</b> o <b>W A S D</b> mover y <b>rueda del ratón</b> o <b>Z</b> zoom (4 posiciones) · <b>1ª persona:</b> <b>← →</b> o <b>A / D</b> girar · <b>C</b> cambia de cámara · <b>ESPACIO</b> pausa · <b>ESC</b> menú · <b>F3</b> FPS<br>Móvil: desliza el dedo o usa la cruceta · pellizca para hacer zoom. En el modo online: ◀ ▶ o A / D giran</p>
+      <p class="note"><b>Cámara fija:</b> <b>↑ ↓ ← →</b> o <b>W A S D</b> mover y <b>rueda del ratón</b> o <b>+ / −</b> zoom (se guarda) · <b>1ª persona:</b> <b>← →</b> o <b>A / D</b> girar · <b>C</b> cambia de cámara · <b>ESPACIO</b> pausa · <b>ESC</b> menú · <b>F3</b> FPS<br>Móvil: desliza el dedo o usa la cruceta · pellizca para hacer zoom. En el modo online: ◀ ▶ o A / D giran</p>
       <h2>Créditos</h2>
       <p class="note">Hecho con Three.js y Vite. Texturas y sonidos procedurales, sin assets externos.<br>Tipografías: Bricolage Grotesque y DM Sans (Google Fonts, OFL).</p>
     </section>

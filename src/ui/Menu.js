@@ -3,7 +3,7 @@ import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core
 import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
-import { setCamera, setZoomLevel } from '../core/Input.js';
+import { setCamera, setZoom } from '../core/Input.js';
 import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { THEMES, selectMap } from '../world/Maps.js';
@@ -160,7 +160,13 @@ export function setupUI() {
   refreshProfile();
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
-  const start = mode => { initAudio(); preview.stop(); preyPreview.stop(); state.mode = mode; state.level = selLevel; createSnake(); };
+  const touch = () => navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  const start = mode => {
+    initAudio(); preview.stop(); preyPreview.stop(); state.mode = mode; state.level = selLevel; createSnake();
+    // En teléfonos no hay rueda ni teclado: antes de empezar se configura zoom, cámara y controles (la partida espera)
+    if (touch()) { state.paused = true; $('prestart').classList.remove('hidden'); setCamera(state.camMode, true); }
+  };
+  $('ps-go').addEventListener('click', () => { $('prestart').classList.add('hidden'); state.paused = false; state.lastTick = performance.now(); });
   $('btn-play').addEventListener('click', () => start('campaign'));
   $('btn-free').addEventListener('click', () => start('free'));
   $('btn-next').addEventListener('click', () => nextLevel());
@@ -210,8 +216,13 @@ export function setupUI() {
 
   // Cámara y tamaño del mapa
   setCamera(state.camMode, true);
-  setZoomLevel(state.zoomLevel, true);
-  document.querySelectorAll('#opt-zoom button').forEach(b => b.addEventListener('click', () => setZoomLevel(parseInt(b.dataset.z, 10))));
+  setZoom(state.zoom);
+  const zoomFromSlider = e => setZoom(1.4 - parseFloat(e.target.value) / 100 * 1.1);
+  $('opt-zoom').addEventListener('input', zoomFromSlider); $('ps-zoom').addEventListener('input', zoomFromSlider);
+  const setPad = p => { state.touchPad = p; localStorage.setItem('snake3d_pad', p); document.body.dataset.pad = p; document.querySelectorAll('#opt-pad button, #ps-pad button').forEach(b => b.classList.toggle('active', b.dataset.pad === p)); };
+  setPad(state.touchPad);
+  document.querySelectorAll('#opt-pad button, #ps-pad button').forEach(b => b.addEventListener('click', () => setPad(b.dataset.pad)));
+  document.querySelectorAll('#ps-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
   document.querySelectorAll('#opt-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
   const gridBtns = document.querySelectorAll('#opt-grid button');
   const syncGrid = () => gridBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.grid, 10) === GRID));

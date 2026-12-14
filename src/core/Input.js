@@ -1,7 +1,7 @@
 // Entrada: teclado y controles táctiles. Giro tipo tanque (solo izquierda/derecha).
 // Los giros se guardan en una cola (máx. 2) que consume un giro por tick, de modo que
 // dos pulsaciones rápidas dentro del mismo tick se aplican en orden y ninguna se pierde.
-import { state, CAM_NAMES, ZOOMS } from './State.js';
+import { state, CAM_NAMES, ZOOM_MIN, ZOOM_MAX } from './State.js';
 import { applyTimeOfDay } from '../world/DayNightCycle.js';
 import { createSnake, nextLevel } from '../entities/Snake.js';
 import { showMenu } from '../ui/Overlays.js';
@@ -34,7 +34,7 @@ export function setCamera(mode, silent = false) {
   document.body.dataset.cam = mode;
   if (state.running) document.body.dataset.play = 'solo';
   applyTimeOfDay(state.timeOfDay, true);   // la niebla depende de la cámara
-  document.querySelectorAll('#opt-cam button').forEach(b => b.classList.toggle('active', b.dataset.cam === mode));
+  document.querySelectorAll('#opt-cam button, #ps-cam button').forEach(b => b.classList.toggle('active', b.dataset.cam === mode));
   const t = document.getElementById('toast');
   if (t && !silent) { t.textContent = '📷 ' + CAM_NAMES[mode]; t.classList.add('show'); clearTimeout(setCamera._t); setCamera._t = setTimeout(() => t.classList.remove('show'), 1600); }
 }
@@ -74,9 +74,10 @@ export function handleKey(e) {
   if (code === 'Space') { setPaused(!state.paused); return; }
   if (code === 'Escape') { showMenu(); return; }
   if (code === 'KeyC') { toggleCamera(); return; }
-  if (code === 'KeyZ' && state.camMode === 'fija') { cycleZoom(); return; }
-  if (code === 'Equal' || code === 'NumpadAdd') { stepZoom(1); return; }
-  if (code === 'Minus' || code === 'NumpadSubtract') { stepZoom(-1); return; }
+  if (state.camMode === 'fija') {
+    if (code === 'Equal' || code === 'NumpadAdd') { zoomBy(0.85); return; }
+    if (code === 'Minus' || code === 'NumpadSubtract') { zoomBy(1 / 0.85); return; }
+  }
   if (state.paused) return;
   applyKey(code);
 }
@@ -102,7 +103,7 @@ export function setupTouch() {
   cv.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size === 2 && pinch) { const r = pinchDist() / pinch; if (r > 1.25) { stepZoom(1); pinch = pinchDist(); } else if (r < 0.8) { stepZoom(-1); pinch = pinchDist(); } return; }
+    if (ptrs.size === 2 && pinch) { const d = pinchDist(); zoomBy(pinch / d); pinch = d; return; }
     if (ptrs.size === 1 && e.pointerType === 'touch' && !state.online) {
       const dx = p.x - p.x0, dy = p.y - p.y0;
       if (Math.hypot(dx, dy) > 28) {
@@ -115,7 +116,7 @@ export function setupTouch() {
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventListener(t, e => { ptrs.delete(e.pointerId); pinch = 0; });
   const pinchDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   // Rueda del ratón: zoom
-  addEventListener('wheel', e => { if (!state.running || state.online || state.camMode !== 'fija') return; if (e.target.closest?.('.overlay:not(.hidden)') && !state.gameOverState) return; stepZoom(e.deltaY < 0 ? 1 : -1); }, { passive: true });
+  addEventListener('wheel', e => { if (!state.running || state.online || state.camMode !== 'fija') return; if (e.target.closest?.('.overlay:not(.hidden)') && !state.gameOverState) return; zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: true });
 
   // Botones ◀ ▶ (primera persona; en online los gestiona OnlineGame)
   for (const [id, d] of [['btn-left', -1], ['btn-right', 1]]) {
@@ -124,22 +125,18 @@ export function setupTouch() {
     el.addEventListener('pointerdown', e => { e.preventDefault(); rotateDirection(d); });
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
-  document.getElementById('btn-zoom')?.addEventListener('pointerdown', e => { e.preventDefault(); if (state.running && !state.online && state.camMode === 'fija') cycleZoom(); });
+  for (const [id, f] of [['btn-zoom-in', 0.8], ['btn-zoom-out', 1.25]]) {
+    document.getElementById(id)?.addEventListener('pointerdown', e => { e.preventDefault(); if (!state.online && state.camMode === 'fija') zoomBy(f); });
+  }
   document.getElementById('btn-cam')?.addEventListener('pointerdown', e => { e.preventDefault(); if (state.running && !state.online) toggleCamera(); });
 }
 
-// Zoom en 4 posiciones fijas (solo cámara fija). dir = +1 acerca, -1 aleja.
-let lastZoomT = 0;
-export function setZoomLevel(n, silent = false) {
-  state.zoomLevel = Math.min(ZOOMS.length - 1, Math.max(0, n)); state.zoom = ZOOMS[state.zoomLevel];
-  localStorage.setItem('snake3d_zoom', String(state.zoomLevel));
-  document.querySelectorAll('#opt-zoom button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.z, 10) === state.zoomLevel));
-  const t = document.getElementById('toast');
-  if (t && !silent) { t.textContent = `🔍 Zoom ${state.zoomLevel + 1}/${ZOOMS.length}`; t.classList.add('show'); clearTimeout(setZoomLevel._t); setZoomLevel._t = setTimeout(() => t.classList.remove('show'), 1100); }
+// Zoom libre de la cámara fija; se guarda siempre (persiste entre niveles, partidas y visitas)
+export function setZoom(v) {
+  state.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v));
+  localStorage.setItem('snake3d_zoomv', state.zoom.toFixed(3));
+  const sl = document.getElementById('opt-zoom'), ps = document.getElementById('ps-zoom');
+  const u = ((ZOOM_MAX - state.zoom) / (ZOOM_MAX - ZOOM_MIN) * 100).toFixed(0);   // 0 = lejos … 100 = cerca
+  if (sl) sl.value = u; if (ps) ps.value = u;
 }
-export function stepZoom(dir) {
-  if (state.camMode !== 'fija' || state.online) return;
-  const now = performance.now(); if (now - lastZoomT < 160) return;   // la rueda envía muchos eventos por muesca
-  lastZoomT = now; setZoomLevel(state.zoomLevel + dir);
-}
-export function cycleZoom() { setZoomLevel((state.zoomLevel + 1) % ZOOMS.length); }
+export function zoomBy(f) { if (state.camMode === 'fija') setZoom(state.zoom * f); }

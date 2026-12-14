@@ -28,7 +28,7 @@ export function showMenu() {
   state.running = false; state.paused = false; state.gameOverState = false;
   stopBackgroundMusic();
   $('menu').classList.remove('hidden');
-  for (const id of ['hud', 'pause-overlay', 'gameover-overlay', 'level-overlay']) $(id).classList.add('hidden');
+  for (const id of ['hud', 'pause-overlay', 'gameover-overlay', 'level-overlay', 'prestart']) $(id).classList.add('hidden');
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.dataset.screen !== 'main'));
   document.body.dataset.play = '';
   startMenuSnake();

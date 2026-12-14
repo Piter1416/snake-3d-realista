@@ -183,5 +183,11 @@ body.touch[data-play="online"] #touch-controls { display:flex; }
 #vignette { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:0; transition:opacity .12s linear;
   background:radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.92) 100%); }
 
-#btn-zoom { position:absolute; right:20px; top:196px; pointer-events:auto; padding:8px 14px; border-radius:999px; font-size:18px; display:none; }
-body[data-cam="fija"][data-play="solo"] #btn-zoom { display:block; }
+#zoom-btns { position:absolute; right:20px; top:196px; display:none; gap:8px; pointer-events:auto; }
+#zoom-btns .chip { padding:8px 16px; border-radius:999px; font-size:18px; }
+body[data-cam="fija"][data-play="solo"] #zoom-btns { display:flex; }
+body[data-pad="swipe"][data-play="solo"] #dpad, body[data-pad="swipe"][data-play="solo"] #touch-controls { display:none !important; }
+#prestart { position:fixed; left:0; right:0; bottom:0; z-index:60; padding:16px 18px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px;
+  background:var(--glass); border-top:1px solid var(--glass-line); backdrop-filter:blur(16px); border-radius:20px 20px 0 0; max-width:520px; margin:0 auto; }
+#prestart.hidden { display:none; } #prestart h3 { font-family:var(--display); font-size:20px; }
+#prestart input[type=range], #opt-zoom { width:100%; }
