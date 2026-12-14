@@ -61,19 +61,28 @@
         <div class="pf-bar"><i id="pf-bar"></i></div>
         <small id="pf-sub"></small>
       </div>
+      <div class="grp">Jugar</div>
       <button id="btn-play" class="btn primary">El Camino de la Cobra</button>
       <button id="btn-wonders" class="btn primary"><span>🌍 Maravillas del Mundo</span><small id="lbl-wonders"></small></button>
-      <button class="btn" data-go="levels"><span>🐍 Mapa de niveles</span><small id="lbl-levels"></small></button>
-      <button id="btn-free" class="btn"><span>Modo libre</span><small>Sin niveles, tu mapa y tu presa</small></button>
-      <button class="btn" data-go="progress"><span>📈 Progreso</span><small>Recompensas hasta el nivel 100</small></button>
-      <button class="btn" data-go="snakes"><span>Serpiente</span><small id="lbl-snake"></small></button>
-      <button class="btn" data-go="food"><span>Presa</span><small id="lbl-food"></small></button>
-      <button class="btn" data-go="maps"><span>Mapas</span><small id="lbl-map"></small></button>
-      <button class="btn" data-go="options"><span>Opciones</span></button>
-      <button class="btn accent" data-go="arena"><span>🌍 Arena masiva</span><small>Cientos de jugadores · ranking</small></button>
-      <button class="btn accent" data-go="multi"><span>👥 Con amigos</span><small>Sala privada hasta 8</small></button>
-      <button class="btn" data-go="ranking"><span>🏆 Ranking</span><small>Jugadores y online</small></button>
-      <button class="btn ghost" data-go="credits"><span>Créditos y controles</span></button>
+      <div class="tiles t3">
+        <button class="btn tile" data-go="levels"><b>🐍</b><span>Niveles</span><small id="lbl-levels"></small></button>
+        <button id="btn-free" class="btn tile"><b>🎮</b><span>Modo libre</span><small>Tu mapa y tu presa</small></button>
+        <button class="btn tile" data-go="progress"><b>📈</b><span>Progreso</span><small>Recompensas</small></button>
+      </div>
+      <div class="grp">Personaliza</div>
+      <div class="tiles t4">
+        <button class="btn tile" data-go="snakes"><b>🐍</b><span>Serpiente</span><small id="lbl-snake"></small></button>
+        <button class="btn tile" data-go="food"><b>🍎</b><span>Presa</span><small id="lbl-food"></small></button>
+        <button class="btn tile" data-go="maps"><b>🗺️</b><span>Mapas</span><small id="lbl-map"></small></button>
+        <button class="btn tile" data-go="options"><b>⚙️</b><span>Opciones</span><small>Cámara, sonido…</small></button>
+      </div>
+      <div class="grp">Online</div>
+      <div class="tiles t3">
+        <button class="btn tile accent" data-go="arena"><b>🌍</b><span>Arena</span><small>Masiva</small></button>
+        <button class="btn tile accent" data-go="multi"><b>👥</b><span>Amigos</span><small>Sala de 8</small></button>
+        <button class="btn tile" data-go="ranking"><b>🏆</b><span>Ranking</span><small>Local y online</small></button>
+      </div>
+      <button class="btn ghost slim" data-go="credits"><span>Créditos y controles</span></button>
     </section>
 
     <section class="screen hidden" data-screen="levels">

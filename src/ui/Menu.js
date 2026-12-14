@@ -141,7 +141,7 @@ function refreshProfile() {
   $('btn-play').textContent = `${GROUPS.camino.nombre} · Nivel ${sel.camino}`;
   const wl = Math.min(profile.wlevel, WONDER_LEVELS), wdone = profile.wlevel > WONDER_LEVELS;
   $('lbl-wonders').textContent = wdone ? '¡Las 8 maravillas completadas!' : `Maravilla ${Math.floor((wl - 1) / 5) + 1} de 8 · nivel ${wl} de ${WONDER_LEVELS}`;
-  $('lbl-levels').textContent = `Camino: ${lvl}/${MAX_LEVEL} · Maravillas: ${wdone ? WONDER_LEVELS : wl - 1}/${WONDER_LEVELS}`;
+  $('lbl-levels').textContent = `${lvl}/${MAX_LEVEL} · ${wdone ? WONDER_LEVELS : wl - 1}/${WONDER_LEVELS}`;
   document.querySelectorAll('#opt-grid button').forEach(b => {
     const ok = isOwned('grids', b.dataset.grid);
     b.classList.toggle('locked', !ok); b.title = ok ? '' : `Se desbloquea en el nivel ${UNLOCKS.grids[b.dataset.grid][0]}`;

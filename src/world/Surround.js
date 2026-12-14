@@ -68,60 +68,76 @@ function model(kind, x, z, sc) {
 }
 
 // ═══════════════ COLISEO DE ROMA ═══════════════
-// El tablero es la arena de arena; alrededor, gradas escalonadas y la fachada de arcos en tres pisos (arruinada al frente).
+// Anfiteatro OVALADO como el original: el tablero está en el centro de la arena; alrededor, gradas escalonadas y la
+// fachada de arcos en tres pisos más ático (arruinada al frente y al este, como hoy).
 function coliseo(h) {
-  const st = 0xdccaa0, st2 = 0xc2ae82, dark = 0x2e261c, o = h + 0.9;
-  ring(o, 0.5, S4(1.3), shade(st2, 0.95));                                  // muro del podio
-  for (let r = 0; r < 6; r++) {                                            // seis filas de gradas, más bajas al frente
-    const hh = 1.5 + r * 0.62;
-    ring(o + 0.5 + r, 1, { n: hh, e: hh, w: hh, s: r < 3 ? 0.5 + r * 0.4 : 0 }, r % 2 ? st2 : st, 0xe6d9b4);
-  }
-  const oF = o + 6.7, T = 1.3, Lm = oF + T, TH = 2.5;
-  const wall = (side, len, nSeg) => {
-    const sw = len / nSeg;
-    for (let k = 0; k < nSeg; k++) {
-      const u = -len / 2 + (k + 0.5) * sw, f = k / nSeg;
-      for (let t = 0; t < 4; t++) {
-        // ruina: el frente solo conserva el primer piso (con huecos), el lado este pierde el piso 3
-        if (side === 's' && (t > 1 || (t === 1 && f > 0.22 && f < 0.78) || rnd() < 0.25)) continue;
-        if (side === 'e' && ((t === 2 && f > 0.55 && f < 0.82) || (t === 3 && f > 0.4))) continue;
-        if (side === 'w' && t === 3 && f > 0.6) continue;
-        const y = t * TH, hh = t < 3 ? TH : 1.5, arch = t < 3 && !(side === 'n' && t === 0 && Math.abs(u) < 1.2);
-        const cx = side === 'n' ? u : side === 's' ? u : (side === 'e' ? oF + T / 2 : -(oF + T / 2));
-        const cz = side === 'n' ? -(oF + T / 2) : side === 's' ? oF + T / 2 : u;
-        const alongX = side === 'n' || side === 's';
-        B(cx, y, cz, alongX ? sw : T, hh, alongX ? T : sw, t % 2 ? st2 : st);
-        const rw = arch ? 1.15 : 0.5, rh = arch ? 1.75 : 0.7;
-        for (const sgn of [-1, 1]) {                                        // huecos de arco en ambas caras del muro
-          const dx = alongX ? 0 : sgn * T / 2, dz = alongX ? sgn * T / 2 : 0;
-          B(cx + dx, y + (t === 3 ? 0.4 : 0.35), cz + dz, alongX ? rw : 0.12, rh, alongX ? 0.12 : rw, dark, 0, 0);
-          if (arch) Sp(cx + dx, y + 0.35 + rh, cz + dz, rw / 2, dark, 0.35, 1);
-        }
-      }
-    }
+  const st = 0xdccaa0, st2 = 0xc2ae82, dark = 0x2e261c;
+  const a = 1.45 * h + 2.5, b = 1.35 * h + 2.5, TH = 2.5;                  // semiejes de la arena (el tablero cabe con margen)
+  const ex = (d, t) => [(a + d) * Math.cos(t), (b + d) * Math.sin(t)];     // punto de la elipse desplazada d hacia fuera (z+ = frente)
+  const per = d => Math.PI * (3 * (a + b + 2 * d) - Math.sqrt((3 * (a + d) + (b + d)) * ((a + d) + 3 * (b + d))));
+  // Pieza orientada según la tangente de la elipse
+  const piece = (t, d, len, dep, y, hh, c) => {
+    const [x, z] = ex(d, t), tx = -(a + d) * Math.sin(t), tz = (b + d) * Math.cos(t), ry = Math.atan2(-tz, tx);
+    B(x, y, z, len, hh, dep, c, ry); return [x, z, ry];
   };
-  const nL = Math.floor(2 * Lm / 2.1), nS = Math.floor(2 * oF / 2.1);
-  wall('n', 2 * Lm, nL); wall('s', 2 * Lm, nL); wall('e', 2 * oF, nS); wall('w', 2 * oF, nS);
-  B(0, 0, -(oF + T / 2), 2.6, 0.4, T + 0.4, shade(st, 0.9)); B(0, 3 * TH + 1.5, -(oF + T / 2), 2.0, 0.4, T + 0.3, st2);   // puerta imperial
-  occupy(-(Lm + 1), Lm + 1, -(Lm + 1), Lm + 1);
-  return [oF + T - h + 0.5, 10];
+  const dark2 = (t, d, len, y, rw, rh, nrm) => {                           // hueco de arco apoyado en una cara del muro
+    const [x, z] = ex(d, t), tx = -(a + d) * Math.sin(t), tz = (b + d) * Math.cos(t), ry = Math.atan2(-tz, tx);
+    const nx = Math.cos(t) / (a + d), nz = Math.sin(t) / (b + d), nl = Math.hypot(nx, nz);
+    B(x + nx / nl * nrm, y, z + nz / nl * nrm, rw, rh, 0.12, dark, ry, 0);
+    if (rh > 1) P.push(part(sph(rw / 2, 8, 6), dark, { x: x + nx / nl * nrm, y: y + rh, z: z + nz / nl * nrm, sy: 0.35, ry }));
+  };
+  // Arena: disco de arena que rodea al tablero y muro del podio
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ color: 0xd3b97c, roughness: 1 }));
+  sand.rotation.x = -PI / 2; sand.scale.set(a, b, 1); sand.position.y = -0.012; sand.receiveShadow = true; group.add(sand);
+  const N0 = Math.ceil(per(0) / 0.9);
+  for (let i = 0; i < N0; i++) {                                           // muro del podio + 6 filas de gradas
+    const t = (i / N0) * PI * 2, fr = Math.sin(t) > 0.3;
+    piece(t, 0.25, per(0) / N0 * 1.2, 0.5, 0, 1.3, shade(st2, 0.95));
+    for (let r = 0; r < 6; r++) {
+      if (fr && r > 2) continue;
+      const hh = fr ? 0.5 + r * 0.4 : 1.5 + r * 0.62, d = 0.5 + r + 0.5;
+      piece(t, d, per(d) / N0 * 1.25, 1.02, 0, hh, r % 2 ? st2 : st);
+    }
+  }
+  const dF = 6.9, T = 1.3, NF = Math.ceil(per(dF + T / 2) / 2.1);
+  for (let i = 0; i < NF; i++) {
+    const t = (i / NF) * PI * 2, sn = Math.sin(t), cs = Math.cos(t), len = per(dF + T / 2) / NF * 1.1;
+    for (let tr = 0; tr < 4; tr++) {
+      const front = sn > 0.3, east = cs > 0.35 && sn > -0.35 && sn < 0.3;
+      if (front && (tr > 1 || (tr === 1 && sn < 0.75) || rnd() < 0.3)) continue;
+      if (east && tr >= 2) continue;
+      if (cs < -0.35 && sn > -0.3 && tr === 3 && sn > 0) continue;
+      if (tr === 3 && sn > 0) continue;
+      const y = tr * TH, hh = tr < 3 ? TH : 1.5, arch = tr < 3;
+      piece(t, dF + T / 2, len, T, y, hh, tr % 2 ? st2 : st);
+      for (const nrm of [-T / 2 - 0.02, T / 2 + 0.02]) dark2(t, dF + T / 2, len, y + (tr === 3 ? 0.4 : 0.35), arch ? 1.15 : 0.5, arch ? 1.75 : 0.7, nrm);
+    }
+  }
+  occupy(-(a + dF + T + 2), a + dF + T + 2, -(b + dF + T + 2), b + dF + T + 2);
+  return [Math.max(a, b) + dF + T - h, 11];
 }
 
 // ═══════════════ GRAN MURALLA CHINA ═══════════════
 // El tablero es un patio fortificado sobre la muralla: muro trasero muy largo con torres, escaleras de subida y parapeto bajo al frente.
-function tower(cx, cz, s, hg, c, roof, dark) {
-  B(cx, 0, cz, s, hg, s, c);
-  B(cx, hg, cz, s + 1.0, 0.45, s + 1.0, shade(c, 0.85));
-  Co(cx, hg + 0.45, cz, s * 0.95, s * 0.5, roof, 4);
-  for (const sg of [-1, 1]) for (const yy of [hg * 0.35, hg * 0.7]) {
+function tower(cx, cz, s, hg, c, roof, dark, y0 = 0) {
+  B(cx, 0, cz, s, hg + y0, s, c);
+  const hh = hg + y0;
+  B(cx, hh, cz, s + 1.0, 0.45, s + 1.0, shade(c, 0.85));
+  Co(cx, hh + 0.45, cz, s * 0.95, s * 0.5, roof, 4);
+  for (const sg of [-1, 1]) for (const yy of [y0 + hg * 0.35, y0 + hg * 0.7]) {
     B(cx + sg * s / 2, yy, cz, 0.12, 1.0, 0.65, dark, 0, 0); B(cx, yy, cz + sg * s / 2, 0.65, 1.0, 0.12, dark, 0, 0);
   }
 }
 function muralla(h) {
   const c = 0xbba98c, c2 = 0xa39478, dark = 0x2a2018, roof = 0x8a3a2a, T = 3.0, o = h + 0.9, oB = h + 3.4, top = 3.4;
-  const X = h + T + 0.9 + 44;
-  B(0, 0, -(oB + T / 2), 2 * X, top, T, c);                                // muro trasero larguísimo
-  for (let x = -X + 0.8; x < X; x += 1.5) { B(x, top, -(oB + 0.25), 0.95, 0.85, 0.5, c2); B(x, top, -(oB + T - 0.25), 0.95, 0.85, 0.5, c2); }
+  const X = h + T + 0.9 + 60, x0 = h + T + 6;
+  // La muralla original serpentea y trepa por las crestas: tras el patio sube hacia los lados siguiendo la montaña
+  const path = x => { const u = Math.max(0, Math.abs(x) - x0); return [-(oB + T / 2) - Math.sin(u * 0.07) * 7 * Math.min(1, u / 12), Math.min(14, u * 0.2) + Math.sin(u * 0.13) * 0.8 * Math.min(1, u / 10)]; };
+  for (let x = -X; x < X; x += 2.1) {
+    const [z, y] = path(x), [z2, y2] = path(x + 2.1), ry = Math.atan2(-(z2 - z), 2.1);
+    B(x + 1.05, 0, (z + z2) / 2, 2.4, top + Math.max(y, y2), T, c, ry);
+    for (const dz of [-T / 2 + 0.25, T / 2 - 0.25]) B(x + 1.05 - Math.sin(ry) * dz, top + Math.max(y, y2), (z + z2) / 2 + Math.cos(ry) * dz, 0.95, 0.85, 0.5, c2, ry, 0.06);
+  }
   const sideLen = oB + o;
   for (const sg of [-1, 1]) {                                              // muros laterales de retorno
     B(sg * (o + T / 2), 0, (o - oB) / 2, T, 3.0, sideLen, c);
@@ -130,7 +146,7 @@ function muralla(h) {
     for (const dx of [-1, 0, 1]) B(sg * (o + T / 2) + dx * 1.2, 3.6, o + T / 2, 0.8, 0.7, 0.8, c2);
     tower(sg * (o + T / 2), -(oB + T / 2), 5.6, 6.6, shade(c, 1.02), roof, dark);   // torres traseras
   }
-  for (const sg of [-1, 1]) for (const k of [0, 1]) tower(sg * (o + T + 12 + k * 18), -(oB + T / 2), 4.4, 5.4, c, roof, dark);   // torres a lo largo
+  for (const sg of [-1, 1]) for (const k of [0, 1, 2, 3]) { const x = sg * (x0 + 6 + k * 15), [z, y] = path(x); tower(x, z, 4.4, 5.4, c, roof, dark, y); }   // torres de vigía sobre la cresta
   for (const sg of [-1, 1]) {                                              // parapeto bajo frontal con entrada central
     const w = o + T - 2.2;
     B(sg * (2.2 + w / 2), 0, o + 0.3, w, 1.1, 0.6, c);
@@ -139,8 +155,8 @@ function muralla(h) {
   B(0, 0, -(h + 1.95), 2 * o, 0.06, 2.9, 0x9a8c75, 0, 0.03);              // adoquines junto al muro
   B(0, 0, -oB + 0.06, 2.6, 2.8, 0.12, dark, 0, 0); B(0, 2.8, -oB + 0.1, 3.4, 0.45, 0.4, roof, 0, 0);   // puerta
   for (const sg of [-1, 1]) stairs('z', -(h + 0.88), sg * h * 0.55, 3.2, 7, 0.49, 0.36, shade(c, 1.08), -1);   // escaleras al adarve
-  occupy(-X, X, -(oB + T + 3), -(h + 0.3));
-  return [oB + T - h + 0.8, 8];
+  occupy(-X, X, -(oB + T + 12), -(h + 0.3));
+  return [oB + T - h + 0.8, 9];
 }
 
 // ═══════════════ PETRA ═══════════════
@@ -160,6 +176,11 @@ function petra(h) {
   for (const sg of [-1, 1]) for (let z = -oC; z < h + 2; z += 2.5) {          // paredes del cañón a los lados
     const f = (z + oC) / (h + oC + 2);
     rock(sg * (oC + 1.5 + rnd() * 0.8), z, 3.4 + rnd(), 2.7, (9 + rnd() * 4) * (1 - f * 0.6));
+  }
+  for (const sg of [-1, 1]) for (const zt of [-h * 0.5, 0, h * 0.5]) {      // Tumbas Reales: puerta tallada y remate escalonado
+    const xf = sg * (oC + 0.35), st0 = 0xd9956a;
+    B(xf, 0, zt, 0.5, 3.4, 3.2, st0); B(xf - sg * 0.27, 0.2, zt, 0.1, 2.3, 1.2, 0x2a1a10, 0, 0);
+    for (let k = 0; k < 3; k++) B(xf, 3.4 + k * 0.45, zt, 0.5, 0.45, 3.2 - k * 1.0, shade(st0, 1.08));
   }
   // Fachada del Tesoro tallada en la roca
   const zf = -(oC + 0.9), st = 0xdcab84, st2 = 0xe8bf98, dk = 0x2a1a10;
@@ -199,18 +220,24 @@ function cristo(h) {
   };
   bal(0, -(ob + 0.2), 2 * (ob + 0.2), true, 0.65); bal(-(ob + 0.2), 0, 2 * ob, false, 0.65); bal(ob + 0.2, 0, 2 * ob, false, 0.65);
   bal(0, o + 0.4, 2 * (o + 0.4), true, 0.05);                              // frente: balaustrada baja
-  // Pedestal escalonado y estatua
-  const zc = -(ob + 3 + 6 * s);
-  for (let k = 0; k < 5; k++) B(0, k * 0.9 * s, zc, (15 - k * 1.8) * s, 0.9 * s, (12 - k * 1.6) * s, shade(g, 1 + k * 0.03));
-  stairs('z', zc + 6 * s + 0.2 + 5 * 0.55 * s, 0, 5.5 * s, 5, 0.9 * s, 0.55 * s, shade(w, 0.94), -1);
-  B(0, 4.5 * s, zc, 4.4 * s, 4.2 * s, 3.8 * s, w); B(0, 8.7 * s, zc, 5 * s, 0.5 * s, 4.2 * s, shade(w, 0.92));
-  const y0 = 9.2 * s;
+  // El Corcovado: colina rocosa con escalinata, pedestal escalonado y estatua
+  const zc = -(ob + 3 + 9 * s), yb = 4.2 * s;
+  P.push(part(cone(13 * s, yb * 1.15, 10), 0x8e8c84, { x: 0, y: yb * 0.57, z: zc }, (x, y, z, c) => (y > yb * 0.8 ? 0x6f9a58 : c)));
+  P.push(part(cone(8 * s, yb * 0.9, 8), 0x6f7f60, { x: -10 * s, y: yb * 0.3, z: zc + 4 * s }));
+  stairs('z', zc + 10 * s, 0, 5.5 * s, 9, yb / 9, 0.7 * s, 0xcfcdc4, -1);
+  for (let k = 0; k < 5; k++) B(0, yb + k * 0.9 * s, zc, (15 - k * 1.8) * s, 0.9 * s, (12 - k * 1.6) * s, shade(g, 1 + k * 0.03));
+  const y1 = yb + 4.5 * s;
+  B(0, y1, zc, 4.4 * s, 4.2 * s, 3.8 * s, w); B(0, y1 + 4.2 * s, zc, 5 * s, 0.5 * s, 4.2 * s, shade(w, 0.92));
+  const y0 = y1 + 4.7 * s;
   Cy(0, y0, zc, 0.8 * s, 1.4 * s, 8.6 * s, w, 14);                         // túnica
   B(0, y0 + 7.1 * s, zc, 13.6 * s, 0.85 * s, 0.85 * s, w, 0, 0.02);        // brazos
   for (const sg of [-1, 1]) { B(sg * 3.7 * s, y0 + 6.0 * s, zc, 1.0 * s, 1.6 * s, 0.8 * s, shade(w, 0.97)); B(sg * 6.9 * s, y0 + 6.9 * s, zc, 0.75 * s, 0.95 * s, 0.3 * s, w, 0, 0); }
   Cy(0, y0 + 8.4 * s, zc, 0.45 * s, 0.6 * s, 0.7 * s, w, 8); Sp(0, y0 + 9.6 * s, zc, 0.85 * s, w, 1.15);   // cuello y cabeza
-  occupy(-(ob + 8), ob + 8, zc - 8 * s, -(ob + 0.5));
-  return [ob + 1 - h + 1, 14 + 12 * s];
+  // Bahía de Guanabara al frente con el Pan de Azúcar
+  water(0, h + 21, 200, 24, 0x2f7fa8);
+  P.push(part(sph(1, 14, 10), 0x8c8e88, { x: h + 14, y: 0, z: h + 24, sx: 8, sy: 11, sz: 8 }, (x, y, z, c) => (y > 6 ? 0x5f8f4f : c)));
+  occupy(-(ob + 8), ob + 8, zc - 14 * s, -(ob + 0.5)); occupy(-120, 120, h + 8, h + 36);
+  return [ob + 1 - h + 1, 15 + 13 * s];
 }
 
 // ═══════════════ MACHU PICCHU ═══════════════
