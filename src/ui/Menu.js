@@ -285,6 +285,8 @@ export function setupUI() {
   onProfile(() => { if (!state.inMenu) return; buildCards(); refreshProfile(); updateLabels(); });
   syncSel();
   refreshProfile();
+  // Al volver al menú tras jugar: las recompensas nuevas ya se pueden usar y "Jugar" apunta a tu nivel actual
+  document.addEventListener('menu-shown', () => { syncSel(); buildCards(); updateLabels(); renderStats(); refreshProfile(); });
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
   setupPlayerName(); setupLevelMap();

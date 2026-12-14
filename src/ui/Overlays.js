@@ -32,6 +32,7 @@ export function showMenu() {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.dataset.screen !== 'main'));
   document.body.dataset.play = '';
   startMenuSnake();
+  document.dispatchEvent(new Event('menu-shown'));   // el menú se vuelve a sincronizar con el perfil (recompensas, nivel actual)
 }
 
 function saveRecordIfNeeded() {

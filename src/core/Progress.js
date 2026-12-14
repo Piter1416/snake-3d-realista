@@ -25,8 +25,15 @@ const diff = (n, g) => g === 'maravillas' ? 20 + (n - 1) * 60 / (WONDER_LEVELS -
 
 /** Tamaño del tablero: crece con el nivel (15×15 en el nivel 1 → 60×60 en el 100; crece a la par que la serpiente). */
 export const levelGrid = (n, g = 'camino') => Math.round(15 + 45 * Math.sqrt((Math.min(diff(n, g), MAX_LEVEL) - 1) / (MAX_LEVEL - 1)));
-/** Longitud con la que empiezas el nivel: la que tenías al superar el anterior (máx. 22 % del tablero). */
-export const startLength = (n, g = 'camino') => Math.max(1, Math.min(lenOf(g) || 1, Math.floor(levelGrid(n, g) ** 2 * 0.22)));
+/**
+ * Longitud con la que empiezas el nivel n: la que tendrías si hubieras superado todos los anteriores (una casilla por presa,
+ * con tope del 22 % del tablero de cada nivel). Depende solo del nivel: rejugar el 6 siempre empieza igual, vayas por donde vayas.
+ */
+export function startLength(n, g = 'camino') {
+  let len = 1;
+  for (let k = 1; k < n; k++) len = Math.min(len + levelGoal(k, g), Math.floor(levelGrid(k + 1, g) ** 2 * 0.22));
+  return Math.max(1, len);
+}
 
 /** Dificultad del nivel n: presas para pasar, velocidad (factor sobre el tick base) y obstáculos. */
 export function levelConfig(n, g = 'camino') {

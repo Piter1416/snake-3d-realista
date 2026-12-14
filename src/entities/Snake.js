@@ -218,6 +218,7 @@ export function placeSnake(segs, dir = { x: 1, y: 0 }) {
 
 /** Pasa al siguiente nivel de campaña (tras superar el actual). */
 export function nextLevel() {
-  state.level = Math.min(GROUPS[state.group].max, lvlOf(state.group));
+  // El siguiente del que acabas de jugar (si rejugabas un nivel antiguo, sigues desde ahí; nunca más allá de tu nivel alcanzado)
+  state.level = Math.min(GROUPS[state.group].max, state.level + 1, Math.max(state.level, lvlOf(state.group)));
   createSnake();
 }
