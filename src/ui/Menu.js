@@ -236,7 +236,15 @@ function selectEgg(n, g = mapTab) {
   if (ok) sel[g] = n;
 }
 function setupLevelMap() {
-  $('lv-map').addEventListener('click', e => { const g = e.target.closest?.('.egg'); if (g) selectEgg(+g.dataset.lv); });
+  // Un clic selecciona el huevo; dos clics seguidos (o doble toque) sobre el mismo juegan ese nivel directamente
+  let lastEgg = 0, lastT = 0;
+  $('lv-map').addEventListener('click', e => {
+    const g = e.target.closest?.('.egg'); if (!g) return;
+    const n = +g.dataset.lv, now = performance.now();
+    selectEgg(n);
+    if (n === lastEgg && now - lastT < 450 && !$('lv-go').disabled) { lastEgg = 0; $('lv-go').click(); return; }
+    lastEgg = n; lastT = now;
+  });
   $('lv-map').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest?.('.egg'); if (g) { e.preventDefault(); selectEgg(+g.dataset.lv); } } });
   document.querySelectorAll('#lv-tabs button').forEach(b => b.addEventListener('click', () => { mapTab = b.dataset.g; buildLevelMap(); }));
 }
