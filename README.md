@@ -128,6 +128,7 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 ## Niveles: tablero creciente y serpiente que conserva su tamaño
 
 - **La serpiente mantiene su longitud** al pasar de nivel (si mueres, reintentas con la longitud con la que empezaste ese nivel). Para que siga siendo jugable, se limita al 22 % del tablero y el cuerpo empieza enroscado en filas.
+- **Obstáculos variados y en proporción al mapa:** cuanto más grande el tablero, más obstáculos (hasta ~7 % de las casillas), mezclando formas según el mapa (troncos, rocas, arbustos, cañas, cactus, bloques de nieve/adobe/basalto, faroles…).
 - **Lo que crece es el tablero**, a la par que la serpiente (15×15 en el nivel 1 → 60×60 en el 100) **y la cantidad de obstáculos** con los que se puede chocar.
 - **Bordes y obstáculos según el mapa:** cercas de troncos (bosque, sakura, pantano), cañas (playa, sabana, selva) y muros de bloques (adobe en desierto, nieve en tundra, piedra en montaña, basalto en volcán). Obstáculos: troncos, bloques de nieve/adobe/basalto o rocas.
 - El tamaño de mapa de Opciones solo afecta al modo libre.

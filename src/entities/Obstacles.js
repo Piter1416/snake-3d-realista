@@ -8,15 +8,28 @@ import { FLORA } from '../world/Models.js';
 import { THEMES } from '../world/Maps.js';
 import { gridToWorld } from './Food.js';
 
-let mesh = null, cells = new Set();
+let meshes = [], cells = new Set();
+export const isObstacle = (x, y) => cells.has(x + ',' + y);
 
-// Obstáculo según el mapa: troncos en bosque/selva/pantano, bloques de nieve/adobe/basalto, rocas en el resto
-const OBST = {
-  bosque: ['tocon', 0x6a4a32, 'Troncos'], selva: ['tocon', 0x5a4a32, 'Troncos'], pantano: ['tocon', 0x3a4a32, 'Troncos podridos'],
-  desierto: ['bloque', 0xc99a5a, 'Bloques de adobe'], tundra: ['bloque', 0xeaf4ff, 'Bloques de nieve'], volcan: ['bloque', 0x2a2422, 'Bloques de basalto'],
-  sakura: ['piedras', 0x8a8580, 'Piedras'], playa: ['roca', 0x9a8a6a, 'Rocas'], sabana: ['roca', 0x8a6a3a, 'Rocas'], montana: ['roca', 0x6a6a68, 'Rocas'],
+// Obstáculos variados según el mapa: [forma, color, peso, escala]
+const MIX = {
+  bosque:   [['tocon', 0x6a4a32, 3, 1.9], ['roca', 0x7a7468, 2.5, 1], ['arbusto', 0x2f6b3a, 2.5, 1.7], ['piedras', 0x8a8580, 2, 1.3]],
+  selva:    [['tocon', 0x5a4a32, 3, 1.9], ['arbusto', 0x1f6a30, 3.5, 1.8], ['bambu', 0x8fbf5a, 1.5, 1.1], ['roca', 0x4a4a32, 2, 1]],
+  pantano:  [['tocon', 0x3a4a32, 3.5, 1.9], ['arbusto', 0x3a6a3a, 2.5, 1.7], ['junco', 0x6f8f3a, 2, 1.8], ['roca', 0x4a5a4a, 2, 1]],
+  desierto: [['bloque', 0xc99a5a, 3, 1], ['cactus', 0x4f8a45, 3.5, 1.5], ['roca', 0xa08060, 2, 1], ['piedras', 0xb09070, 1.5, 1.3]],
+  sakura:   [['piedras', 0x8a8580, 3, 1.3], ['roca', 0x7a5a4a, 2, 1], ['arbusto', 0xf4a6bf, 3, 1.7], ['lantern', 0xc8c0b0, 2, 1]],
+  playa:    [['roca', 0x9a8a6a, 3.5, 1], ['piedras', 0xc8b88a, 3, 1.3], ['tronco', 0x9a7a52, 3.5, 1.3]],
+  sabana:   [['roca', 0x8a6a3a, 3, 1], ['hierbaAlta', 0xb8a060, 3.5, 1.9], ['tocon', 0x8a6a3a, 3.5, 1.9]],
+  tundra:   [['bloque', 0xeaf4ff, 4, 1], ['roca', 0x8fa9c4, 3, 1], ['piedras', 0xdfe9f2, 3, 1.3]],
+  montana:  [['roca', 0x6a6a68, 4.5, 1.1], ['piedras', 0x8a8a88, 3, 1.3], ['bloque', 0x7a7a78, 2.5, 1]],
+  volcan:   [['bloque', 0x2a2422, 3.5, 1], ['volcanica', 0x2a2626, 4, 1.2], ['roca', 0x3a2a26, 2.5, 1]],
 };
-export const obstacleName = id => (OBST[id] || OBST.bosque)[2];
+const NAMES = {
+  bosque: 'Troncos, rocas y arbustos', selva: 'Troncos, arbustos y cañas', pantano: 'Troncos, juncos y arbustos', desierto: 'Cactus, bloques y rocas',
+  sakura: 'Piedras, faroles y arbustos', playa: 'Rocas y troncos de playa', sabana: 'Rocas, matorrales y tocones', tundra: 'Bloques de nieve y rocas',
+  montana: 'Rocas y bloques', volcan: 'Basalto y bloques',
+};
+export const obstacleName = id => NAMES[id] || NAMES.bosque;
 
 function blockGeo(c) {
   const g = new THREE.BoxGeometry(0.86, 0.72, 0.86); g.translate(0, 0.36, 0);
@@ -26,51 +39,66 @@ function blockGeo(c) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(arr, 3));
   return g;
 }
-export const isObstacle = (x, y) => cells.has(x + ',' + y);
 
-function connected(blocked, startKey) {
-  const total = GRID * GRID - blocked.size;
-  const seen = new Set([startKey]), stack = [startKey];
-  while (stack.length) {
-    const [x, y] = stack.pop().split(',').map(Number);
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-      if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID || blocked.has(k) || seen.has(k)) continue;
-      seen.add(k); stack.push(k);
+// Conectividad con índices numéricos (rápida incluso con cientos de obstáculos en tableros grandes)
+let _seen = null, _stack = null;
+function connected(blocked, start) {
+  const N = GRID * GRID;
+  if (!_seen || _seen.length < N) { _seen = new Uint8Array(N); _stack = new Int32Array(N); }
+  _seen.fill(0, 0, N);
+  let sp = 0, count = 1; _stack[sp++] = start; _seen[start] = 1;
+  while (sp) {
+    const i = _stack[--sp], x = i % GRID, y = (i / GRID) | 0;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + (d === 0) - (d === 1), ny = y + (d === 2) - (d === 3);
+      if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue;
+      const j = ny * GRID + nx;
+      if (_seen[j] || blocked.has(j)) continue;
+      _seen[j] = 1; count++; _stack[sp++] = j;
     }
   }
-  return seen.size === total;
+  return count === N - blocked.size;
 }
 
 export function clearObstacles() {
-  if (mesh) { ctx.scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
-  cells = new Set();
+  for (const m of meshes) { ctx.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+  meshes = []; cells = new Set();
 }
 
-/** Coloca n rocas lejos de la cabeza de salida (centro, rumbo +X). */
+/** Coloca n obstáculos variados lejos de la cabeza de salida y del cuerpo; el tablero sigue siendo conexo. */
 export function buildObstacles(n, head = null, avoid = null) {
   clearObstacles();
   if (n <= 0) return;
-  const c = Math.floor(GRID / 2), blocked = new Set(), h = head || { x: c, y: c };
-  const safe = (x, y) => (Math.abs(y - h.y) <= 1 && x >= h.x - 2 && x <= h.x + 6) || (avoid && avoid.has(x + ','+ y));      // pasillo de salida y cuerpo de la serpiente
-  for (let tries = 0; blocked.size < n && tries < n * 30; tries++) {
-    const x = (Math.random() * GRID) | 0, y = (Math.random() * GRID) | 0, k = x + ',' + y;
+  const c = Math.floor(GRID / 2), h = head || { x: c, y: c }, blocked = new Set();
+  const safe = (x, y) => (Math.abs(y - h.y) <= 1 && x >= h.x - 2 && x <= h.x + 6) || (avoid && avoid.has(x + ',' + y));
+  const start = h.y * GRID + h.x;
+  for (let tries = 0; blocked.size < n && tries < n * 20; tries++) {
+    const x = (Math.random() * GRID) | 0, y = (Math.random() * GRID) | 0, k = y * GRID + x;
     if (blocked.has(k) || safe(x, y)) continue;
     blocked.add(k);
-    if (!connected(blocked, h.x + ',' + h.y)) blocked.delete(k);
+    if (!connected(blocked, start)) blocked.delete(k);
   }
-  cells = blocked;
-  const th = THEMES[state.currentTheme] || THEMES.bosque, [kind, col] = OBST[state.currentTheme] || OBST.bosque;
-  const geo = kind === 'bloque' ? blockGeo(col) : FLORA[kind](kind === 'roca' ? col : col);
-  const big = kind === 'tocon' ? 1.9 : kind === 'piedras' ? 1.3 : 1;
-  mesh = new THREE.InstancedMesh(geo, detailMat({ roughness: 0.95 }), blocked.size);
-  let i = 0;
+  cells = new Set([...blocked].map(k => (k % GRID) + ',' + ((k / GRID) | 0)));
+
+  // Reparto por tipo según los pesos del mapa
+  const mix = MIX[state.currentTheme] || MIX.bosque, total = mix.reduce((a, m) => a + m[2], 0);
+  const groups = mix.map(() => []);
   for (const k of blocked) {
-    const [x, y] = k.split(',').map(Number), p = gridToWorld(x, y);
-    _dummy.position.set(p.x, 0, p.z); _dummy.rotation.set(0, Math.random() * 6.28, 0);
-    const s = (1.1 + Math.random() * 0.5) * big; _dummy.scale.set(s, s * (0.9 + Math.random() * 0.5), s);
-    _dummy.updateMatrix(); mesh.setMatrixAt(i++, _dummy.matrix);
+    let r = Math.random() * total, i = 0;
+    while (i < mix.length - 1 && (r -= mix[i][2]) > 0) i++;
+    groups[i].push(k);
   }
-  mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  ctx.scene.add(mesh);
+  mix.forEach(([kind, col, , big], gi) => {
+    const list = groups[gi]; if (!list.length) return;
+    const geo = kind === 'bloque' ? blockGeo(col) : FLORA[kind](col);
+    const m = new THREE.InstancedMesh(geo, detailMat({ roughness: 0.95 }), list.length);
+    list.forEach((k, i) => {
+      const p = gridToWorld(k % GRID, (k / GRID) | 0);
+      _dummy.position.set(p.x, 0, p.z); _dummy.rotation.set(0, Math.random() * 6.28, 0);
+      const s = (0.95 + Math.random() * 0.45) * big; _dummy.scale.set(s, s * (0.9 + Math.random() * 0.4), s);
+      _dummy.updateMatrix(); m.setMatrixAt(i, _dummy.matrix);
+    });
+    m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+    ctx.scene.add(m); meshes.push(m);
+  });
 }

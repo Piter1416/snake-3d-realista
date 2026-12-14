@@ -99,7 +99,7 @@ export function createSnakeTube(cfg, MAX_POINTS = Math.min(GRID * GRID + 2, 500)
   const tail = { pos: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, -1) };
   // Buffers de trabajo reutilizados (cero asignaciones por frame)
   const ptX = new Float32Array(MAX_POINTS + 4), ptY = new Float32Array(MAX_POINTS + 4), ptZ = new Float32Array(MAX_POINTS + 4);
-  const sx = new Float32Array(MAX_RINGS), sy = new Float32Array(MAX_RINGS), sz = new Float32Array(MAX_RINGS), ss = new Float32Array(MAX_RINGS);
+  const sx = new Float32Array(MAX_RINGS), sy = new Float32Array(MAX_RINGS), sz = new Float32Array(MAX_RINGS), ss = new Float32Array(MAX_RINGS), sl = new Float32Array(MAX_RINGS);
   // Catmull-Rom uniforme (un eje)
   const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 
@@ -132,9 +132,10 @@ export function createSnakeTube(cfg, MAX_POINTS = Math.min(GRID * GRID + 2, 500)
         sx[R] = cr(ptX[i0], ptX[i], ptX[i2], ptX[i3], t);
         sy[R] = cr(ptY[i0], ptY[i], ptY[i2], ptY[i3], t);
         sz[R] = cr(ptZ[i0], ptZ[i], ptZ[i2], ptZ[i3], t);
+        sl[R] = i + t;                       // posición en "puntos" desde la cabeza
       }
     }
-    sx[R] = ptX[m - 1]; sy[R] = ptY[m - 1]; sz[R] = ptZ[m - 1]; R++;
+    sx[R] = ptX[m - 1]; sy[R] = ptY[m - 1]; sz[R] = ptZ[m - 1]; sl[R] = m - 1; R++;
     ss[0] = 0;
     for (let i = 1; i < R; i++) ss[i] = ss[i - 1] + Math.hypot(sx[i] - sx[i - 1], sy[i] - sy[i - 1], sz[i] - sz[i - 1]);
     const L = ss[R - 1], taper = Math.min(1.8, L * 0.6);
@@ -151,6 +152,9 @@ export function createSnakeTube(cfg, MAX_POINTS = Math.min(GRID * GRID + 2, 500)
       _n.crossVectors(_b, _t).normalize();      // "arriba"
 
       const s = ss[i], dT = L - s;              // distancia desde la cabeza / hasta la punta de la cola
+      // Coordenada de la piel: cada punto del cuerpo es SIEMPRE el mismo trozo de piel (avanza con la serpiente),
+      // así que el dibujo se ancla al índice del punto y no a distancias medidas (que oscilan en las curvas y hacían "nadar" las rayas).
+      const skin = sl[i];
       const grad = Math.pow(Math.min(1, s / 14), 0.8);
       // Oscilación sinusoidal: crece hacia la cola; su fase va anclada a la cola
       const w = Math.pow(Math.max(0, Math.min(1, 1 - dT / 7)), 2) * Math.min(1, s / 2.5);
@@ -169,10 +173,10 @@ export function createSnakeTube(cfg, MAX_POINTS = Math.min(GRID * GRID + 2, 500)
         const v = i * (RADIAL + 1) + j, v3 = v * 3;
         pos[v3] = cx + nx * r; pos[v3 + 1] = cy + ny * r; pos[v3 + 2] = cz + nz * r;
         nor[v3] = nx; nor[v3 + 1] = ny; nor[v3 + 2] = nz;
-        const c = skinColor(grad, dT, ca);
+        const c = skinColor(grad, skin, ca);
         col[v3] = c[0]; col[v3 + 1] = c[1]; col[v3 + 2] = c[2];
         uv[v * 2] = (j / RADIAL) * cfg.scaleRepeat;
-        uv[v * 2 + 1] = dT * 0.53 * cfg.scaleRepeat * (cfg.radius / 0.3);
+        uv[v * 2 + 1] = skin * 0.53 * cfg.scaleRepeat * (cfg.radius / 0.3);
       }
       if (i === R - 1) { tail.pos.set(cx, cy, cz); tail.dir.copy(_t); }
     }

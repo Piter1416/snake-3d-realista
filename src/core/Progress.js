@@ -22,7 +22,7 @@ export function levelConfig(n) {
     n,
     goal: Math.min(30, 5 + Math.floor(n / 3)),
     speed: 1 - 0.5 * f,                                      // L1 = 100 %, L100 = 50 % del tick (el doble de rápido)
-    obstacles: n < 3 ? 0 : Math.min(Math.floor(cells * 0.06), Math.round((n - 1) / 2.7 * cells / 625)),
+    obstacles: n < 3 ? 0 : Math.min(Math.floor(cells * 0.075), Math.round(cells * (0.012 + 0.058 * f))),   // más tablero → más obstáculos
     coinsPerPrey: 1 + Math.floor(n / 10),
     bonus: 10 + n,
     boss: n % 10 === 0,                                      // cada 10 niveles: nivel "jefe" (más presas, más recompensa)
@@ -49,6 +49,15 @@ export const UNLOCKS = {
 
 // ── Perfil ──────────────────────────────────────────────────────
 const blank = () => ({ level: 1, len: 1, points: 0, coins: 0, owned: { skins: [], preys: [], maps: [] }, eaten: 0, runs: 0, bestRun: 0 });
+// Reinicio único de datos de prueba: perfiles, nombres y ranking local de quienes probaron el juego empiezan de cero
+const RESET_ID = '2026-12-14-inicio-limpio';
+try {
+  if (localStorage.getItem('snake3d_reset') !== RESET_ID) {
+    for (const k of [KEY, 'snake3d_players_v1', 'snake3d_name']) localStorage.removeItem(k);
+    localStorage.setItem('snake3d_reset', RESET_ID);
+  }
+} catch { /* sin localStorage */ }
+
 export const profile = (() => {
   try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); }
 })();

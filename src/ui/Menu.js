@@ -135,7 +135,7 @@ function refreshProfile() {
   $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas · ${profile.points || 0} puntos`;
   selLevel = Math.max(1, Math.min(selLevel, lvl));
   const cfg = levelConfig(selLevel);
-  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGrid(selLevel)}×${levelGrid(selLevel)} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} ${obstacleName(stageMap(selLevel)).toLowerCase()}</small>`;
+  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGrid(selLevel)}×${levelGrid(selLevel)} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} obstáculos</small>`;
   $('btn-play').textContent = `Campaña · Nivel ${selLevel}`;
   $('lv-prev').disabled = selLevel <= 1; $('lv-next').disabled = selLevel >= lvl;
   document.querySelectorAll('#opt-grid button').forEach(b => {
