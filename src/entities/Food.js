@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GRID, state } from '../core/State.js';
 import { ctx } from '../world/Scene.js';
 import { victory } from '../ui/Overlays.js';
-import { stdMat } from '../world/Materials.js';
+import { stdMat, detailMat } from '../world/Materials.js';
 import * as M from '../world/Models.js';
 
 export function gridToWorld(gx, gy) {
@@ -53,7 +53,7 @@ export function currentPreyKey() {
 
 /** Crea el Mesh de una presa (sin añadirlo a la escena). Lo usa también la vista previa del menú. */
 export function createPreyMesh(key) {
-  if (!preyMat) preyMat = stdMat({ vertexColors: true, roughness: 0.7, metalness: 0 });
+  if (!preyMat) preyMat = detailMat({ roughness: 0.7 });
   const mesh = new THREE.Mesh(preyGeo(key), preyMat);
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;

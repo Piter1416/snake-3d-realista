@@ -47,7 +47,9 @@
       <button class="btn" data-go="food"><span>Presa</span><small id="lbl-food"></small></button>
       <button class="btn" data-go="maps"><span>Mapas</span><small id="lbl-map"></small></button>
       <button class="btn" data-go="options"><span>Opciones</span></button>
-      <button class="btn" data-go="multi"><span>Multijugador</span><small>Lobby (beta)</small></button>
+      <button class="btn accent" data-go="arena"><span>🌍 Arena masiva</span><small>Cientos de jugadores · ranking</small></button>
+      <button class="btn accent" data-go="multi"><span>👥 Con amigos</span><small>Sala privada hasta 8</small></button>
+      <button class="btn" data-go="ranking"><span>🏆 Ranking</span><small>Diario e histórico</small></button>
       <button class="btn ghost" data-go="credits"><span>Créditos y controles</span></button>
     </section>
 
@@ -96,17 +98,46 @@
       <div class="opt"><span>FPS (F3)</span><button id="btn-fps" class="chip">Mostrar</button></div>
     </section>
 
+    <section class="screen hidden" data-screen="arena">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>🌍 Arena masiva</h2>
+      <p class="note">Un mundo enorme compartido con cientos de jugadores: come, crece y acaba con los demás. Tu serpiente es la que elegiste (<b id="ar-skin"></b>). Al morir sueltas comida; los mejores del día suben al ranking.</p>
+      <input id="mp-name" class="field" placeholder="Tu nombre" maxlength="16" aria-label="Tu nombre">
+      <button id="ar-play" class="btn primary">Entrar a la arena</button>
+      <div class="seg"><button data-go="ranking">🏆 Ver ranking</button><button data-go="server">⚙ Servidor</button></div>
+      <p id="ar-status" class="note"></p>
+    </section>
+
     <section class="screen hidden" data-screen="multi">
       <button class="back" data-go="main">← Volver</button>
-      <h2>Multijugador</h2>
-      <p class="note">Salas de 2–4 jugadores con servidor autoritativo. La partida multijugador aún no se dibuja en el cliente; este lobby comprueba la conexión y las salas.</p>
-      <input id="mp-url" class="field" value="ws://localhost:8080" aria-label="URL del servidor">
-      <input id="mp-name" class="field" placeholder="Tu nombre" maxlength="16">
-      <div class="seg"><button id="mp-connect">Conectar</button><button id="mp-create" disabled>Crear sala</button></div>
-      <div class="seg"><input id="mp-code" class="field code" placeholder="CÓDIGO" maxlength="6"><button id="mp-join" disabled>Unirse</button></div>
-      <p id="mp-status" class="note">Sin conexión.</p>
+      <h2>👥 Jugar con amigos</h2>
+      <p class="note">Crea una sala privada (hasta 8) y comparte el código o el enlace. Gana el último con vida.</p>
+      <input id="fr-name" class="field" placeholder="Tu nombre" maxlength="16" aria-label="Tu nombre">
+      <div class="seg"><button id="mp-create">Crear sala</button><button data-go="server">⚙ Servidor</button></div>
+      <div class="seg"><input id="mp-code" class="field code" placeholder="CÓDIGO" maxlength="6"><button id="mp-join">Unirse</button></div>
+      <p id="mp-status" class="note">Crea una sala o únete con un código.</p>
       <ul id="mp-players" class="stats"></ul>
-      <button id="mp-start" class="btn hidden">Iniciar partida</button>
+      <div class="seg"><button id="mp-copy" class="hidden">📋 Copiar enlace</button></div>
+      <button id="mp-start" class="btn primary hidden">Iniciar partida</button>
+    </section>
+
+    <section class="screen hidden" data-screen="ranking">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>🏆 Ranking</h2>
+      <div class="seg" id="rk-tabs"><button class="active" data-tab="daily">Hoy</button><button data-tab="all">Histórico</button></div>
+      <p id="rk-prize" class="note"></p>
+      <ol id="rk-list" class="rank"></ol>
+      <p id="rk-champs" class="note"></p>
+      <p id="rk-status" class="note"></p>
+    </section>
+
+    <section class="screen hidden" data-screen="server">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>⚙ Servidor online</h2>
+      <p class="note">Dirección WebSocket del servidor (<b>wss://…</b> si el juego está en https). Se guarda en este dispositivo.</p>
+      <input id="mp-url" class="field" aria-label="URL del servidor">
+      <button id="mp-connect" class="btn">Probar conexión</button>
+      <p id="sv-status" class="note"></p>
     </section>
 
     <section class="screen hidden" data-screen="credits">
@@ -134,6 +165,28 @@
   <div class="buttons">
     <button id="btn-restart" class="btn primary">Reintentar</button>
     <button id="btn-menu" class="btn">Menú</button>
+  </div>
+</div>
+
+<div id="online-hud" class="hidden">
+  <div class="ol-left">
+    <div class="ol-mode" id="ol-mode"></div>
+    <div>🍎 Puntos <b id="ol-score">0</b></div>
+    <div>📏 Longitud <b id="ol-len">0</b></div>
+    <div id="ol-kills-row">⚔️ Bajas <b id="ol-kills">0</b></div>
+    <small id="ol-players"></small><small id="ol-ping"></small>
+  </div>
+  <ul id="ol-board"></ul>
+  <canvas id="ol-map" width="140" height="140"></canvas>
+  <button id="ol-exit" class="chip">Salir</button>
+</div>
+
+<div id="online-dead" class="overlay hidden">
+  <h2 id="od-title"></h2>
+  <div id="od-body" class="final-scores"></div>
+  <div class="buttons">
+    <button id="od-again" class="btn primary">Reaparecer</button>
+    <button id="od-menu" class="btn">Menú</button>
   </div>
 </div>
 

@@ -38,8 +38,9 @@ export class NetworkManager {
   onStatus(fn) { this.statusHandlers.add(fn); return () => this.statusHandlers.delete(fn); }
   _status(s) { this.statusHandlers.forEach(h => h(s)); }
 
-  createRoom(name) { this.send({ t: 'create', name }); }
-  joinRoom(code, name) { this.send({ t: 'join', code, name }); }
+  createRoom(name, skin = 0) { this.send({ t: 'create', name, skin }); }
+  joinRoom(code, name, skin = 0) { this.send({ t: 'join', code, name, skin }); }
+  requestRanking() { this.send({ t: 'ranking' }); }
   startGame() { this.send({ t: 'start' }); }
   leaveRoom() { this.send({ t: 'leave' }); }
   /** dir: -1 izquierda, 1 derecha */

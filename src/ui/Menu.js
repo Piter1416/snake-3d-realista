@@ -12,6 +12,7 @@ import { createSnakePreview } from './SnakePreview.js';
 import { createPreyPreview } from './PreyPreview.js';
 import { PREYS, PREY_MIX } from '../entities/Food.js';
 import { network } from '../core/NetworkManager.js';
+import { joinArena, ensureConnected, serverUrl, myName, mySkin } from '../online/OnlineGame.js';
 
 const $ = id => document.getElementById(id);
 const hex = n => '#' + n.toString(16).padStart(6, '0');
@@ -21,6 +22,8 @@ export function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.dataset.screen !== name));
   if (name === 'snakes') preview.start(state.snakeType); else preview.stop();
   if (name === 'food') preyPreview.start(state.foodType); else preyPreview.stop();
+  if (name === 'ranking') rankingLoader();
+  if (name === 'arena') $('ar-skin').textContent = SNAKE_TYPES[state.snakeType].nombre;
 }
 
 function updateLabels() {
@@ -148,29 +151,70 @@ export function setupUI() {
   $('btn-menu').addEventListener('click', () => showMenu());
 }
 
-// ── Lobby multijugador (usa NetworkManager) ─────────────────────
+// ── Online: arena masiva, salas de amigos y ranking ─────────────
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
 function setupLobby() {
   const status = $('mp-status'), list = $('mp-players');
-  const name = () => $('mp-name').value.trim() || 'Jugador';
-  const setReady = on => { $('mp-create').disabled = !on; $('mp-join').disabled = !on; };
+  const names = [$('mp-name'), $('fr-name')];
+  const saved = localStorage.getItem('snake3d_name') || '';
+  names.forEach(n => { n.value = saved; n.addEventListener('input', () => { names.forEach(o => { if (o !== n) o.value = n.value; }); localStorage.setItem('snake3d_name', n.value.trim()); }); });
+  $('mp-url').value = localStorage.getItem('snake3d_ws') || import.meta.env.VITE_WS_URL || 'ws://localhost:8080';
+  $('mp-url').addEventListener('change', () => localStorage.setItem('snake3d_ws', $('mp-url').value.trim()));
+  $('ar-skin').textContent = SNAKE_TYPES[state.snakeType].nombre;
+  let room = null;
 
-  network.onStatus(s => { if (s === 'closed') { setReady(false); $('mp-start').classList.add('hidden'); list.innerHTML = ''; status.textContent = 'Sin conexión.'; } });
+  const fail = (el, e) => {
+    const local = /localhost|127\.0\.0\.1/.test(serverUrl());
+    el.textContent = '⚠ ' + e.message + (local ? ' — No hay servidor online configurado: inicia uno con "npm start" en la carpeta server o escribe la dirección del tuyo en ⚙ Servidor.' : '');
+  };
+  const run = async (el, fn) => { el.textContent = 'Conectando…'; try { await ensureConnected(); el.textContent = ''; fn(); } catch (e) { fail(el, e); } };
+
+  network.onStatus(s => { if (s === 'closed') { room = null; $('mp-start').classList.add('hidden'); $('mp-copy').classList.add('hidden'); list.innerHTML = ''; } });
   network.onMessage(m => {
     if (m.t === 'room') {
-      status.textContent = `Sala ${m.code} · ${m.players.length}/4 jugadores`;
-      list.innerHTML = m.players.map(p => `<li><b>${p.name}</b>${p.id === m.host ? ' (anfitrión)' : ''}${p.id === network.id ? ' · tú' : ''}</li>`).join('');
+      room = m;
+      status.textContent = `Sala ${m.code} · ${m.players.length}/${m.max || 8} jugadores`;
+      list.innerHTML = m.players.map(p => `<li><b>${esc(p.name)}</b> · ${SNAKE_TYPES[Object.keys(SNAKE_TYPES)[p.skin]]?.nombre || ''}${p.id === m.host ? ' (anfitrión)' : ''}${p.id === network.id ? ' · tú' : ''}</li>`).join('');
       $('mp-start').classList.toggle('hidden', m.host !== network.id || m.started);
-    } else if (m.t === 'error') status.textContent = '⚠ ' + m.msg;
-    else if (m.t === 'start') status.textContent = 'Partida iniciada (el render multijugador llegará en una próxima versión).';
-    else if (m.t === 'end') status.textContent = 'Partida terminada.';
+      $('mp-copy').classList.remove('hidden');
+    } else if (m.t === 'error') { status.textContent = '⚠ ' + m.msg; $('ar-status').textContent = '⚠ ' + m.msg; }
+    else if (m.t === 'ranking') renderRanking(m);
   });
 
-  $('mp-connect').addEventListener('click', async () => {
-    status.textContent = 'Conectando…';
-    try { await network.connect($('mp-url').value.trim()); status.textContent = 'Conectado. Crea una sala o únete con un código.'; setReady(true); }
-    catch (e) { status.textContent = '⚠ ' + e.message; }
+  $('ar-play').addEventListener('click', () => { initAudio(); $('ar-status').textContent = ''; run($('ar-status'), () => joinArena()); });
+  $('mp-create').addEventListener('click', () => run(status, () => network.createRoom(myName(), mySkin())));
+  $('mp-join').addEventListener('click', () => run(status, () => network.joinRoom($('mp-code').value.trim(), myName(), mySkin())));
+  $('mp-start').addEventListener('click', () => { initAudio(); network.startGame(); });
+  $('mp-copy').addEventListener('click', async () => {
+    if (!room) return;
+    const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('sala', room.code);
+    if (!import.meta.env.VITE_WS_URL) u.searchParams.set('ws', serverUrl());
+    try { await navigator.clipboard.writeText(u.toString()); status.textContent = 'Enlace copiado: envíaselo a tus amigos.'; } catch { status.textContent = 'Código de sala: ' + room.code; }
   });
-  $('mp-create').addEventListener('click', () => network.createRoom(name()));
-  $('mp-join').addEventListener('click', () => network.joinRoom($('mp-code').value.trim(), name()));
-  $('mp-start').addEventListener('click', () => network.startGame());
+  $('mp-connect').addEventListener('click', async () => {
+    localStorage.setItem('snake3d_ws', $('mp-url').value.trim());
+    $('sv-status').textContent = 'Conectando…';
+    try { await ensureConnected(); $('sv-status').textContent = '✅ Conectado al servidor.'; } catch (e) { fail($('sv-status'), e); }
+  });
+
+  // Ranking
+  let rank = null, tab = 'daily';
+  const renderRanking = m => {
+    rank = m; $('rk-status').textContent = '';
+    $('rk-prize').innerHTML = `Premio del día (${m.day}): <b>${esc(m.prize)}</b>`;
+    const rows = rank[tab] || [];
+    $('rk-list').innerHTML = rows.length ? rows.map(r => `<li><span>${esc(r.name)}</span><b>${r.score}</b></li>`).join('') : '<li><span>Aún no hay puntuaciones. ¡Sé el primero!</span></li>';
+    $('rk-champs').innerHTML = m.champions?.length ? 'Campeones recientes: ' + m.champions.map(c => `${c.day.slice(5)} <b>${esc(c.name)}</b> (${c.score})`).join(' · ') : '';
+  };
+  document.querySelectorAll('#rk-tabs button').forEach(b => b.addEventListener('click', () => {
+    tab = b.dataset.tab; document.querySelectorAll('#rk-tabs button').forEach(x => x.classList.toggle('active', x === b)); if (rank) renderRanking(rank);
+  }));
+  rankingLoader = () => run($('rk-status'), () => network.requestRanking());
+
+  // Enlace de invitación: ?sala=CODIGO[&ws=...]
+  const q = new URLSearchParams(location.search);
+  if (q.get('ws')) { $('mp-url').value = q.get('ws'); localStorage.setItem('snake3d_ws', q.get('ws')); }
+  if (q.get('sala')) { $('mp-code').value = q.get('sala').toUpperCase().slice(0, 6); showScreen('multi'); status.textContent = 'Escribe tu nombre y pulsa Unirse.'; }
 }
+let rankingLoader = () => {};

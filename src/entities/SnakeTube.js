@@ -6,8 +6,13 @@ import { physMat, disposeMat, makeScaleTextures } from '../world/Materials.js';
 
 const RADIAL = 10;              // lados del tubo
 const PER_SEG = 6;              // muestras por segmento de cuadrícula
-const MAX_POINTS = GRID * GRID + 2;
-const MAX_RINGS = MAX_POINTS * (PER_SEG + 1) + 2;
+const DEFAULT_POINTS = GRID * GRID + 2;
+const scaleCache = new Map();   // normal maps de escamas compartidos entre serpientes (no se liberan)
+function getScales(cells, strength) {
+  const k = cells + '/' + strength;
+  if (!scaleCache.has(k)) scaleCache.set(k, makeScaleTextures({ cells, strength }));
+  return scaleCache.get(k);
+}
 const UP = new THREE.Vector3(0, 1, 0);
 
 const _c = new THREE.Color();
@@ -16,7 +21,8 @@ const _t = new THREE.Vector3(), _pt = new THREE.Vector3(), _b = new THREE.Vector
 function hexToRgb(hex) { _c.set(hex); return [_c.r, _c.g, _c.b]; }
 const mix = (a, b, t) => a + (b - a) * t;
 
-export function createSnakeTube(cfg) {
+export function createSnakeTube(cfg, MAX_POINTS = DEFAULT_POINTS) {
+  const MAX_RINGS = MAX_POINTS * (PER_SEG + 1) + 2;
   const vCount = MAX_RINGS * (RADIAL + 1);
   const pos = new Float32Array(vCount * 3), nor = new Float32Array(vCount * 3);
   const col = new Float32Array(vCount * 3), uv = new Float32Array(vCount * 2);
@@ -41,7 +47,7 @@ export function createSnakeTube(cfg) {
   geo.setDrawRange(0, 0);
 
   // Piel PBR con normal map de escamas
-  const scales = makeScaleTextures({ cells: cfg.rough ? 6 : 8, strength: cfg.rough ? 5 : 3 });
+  const scales = getScales(cfg.rough ? 6 : 8, cfg.rough ? 5 : 3);
   const material = physMat({
     vertexColors: true, roughness: cfg.rough ? 0.55 : 0.35, metalness: 0.1,
     clearcoat: cfg.rough ? 0.3 : 0.6, clearcoatRoughness: 0.3,
@@ -179,6 +185,6 @@ export function createSnakeTube(cfg) {
     return { tail };
   }
 
-  function dispose() { geo.dispose(); disposeMat(material); scales.normalMap.dispose(); }
+  function dispose() { geo.dispose(); disposeMat(material); }
   return { mesh, update, dispose, tail };
 }

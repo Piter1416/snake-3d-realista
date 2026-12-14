@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GRID, state } from '../core/State.js';
 import { ctx } from './Scene.js';
-import { stdMat, disposeMat } from './Materials.js';
+import { stdMat, disposeMat, detailMat } from './Materials.js';
 import * as M from './Models.js';
 
 const HALF = GRID / 2;
@@ -78,7 +78,7 @@ export function buildFauna(list = []) {
   for (const item of list) {
     const sp = SPECIES[item.sp];
     if (!sp) continue;
-    const mat = stdMat({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    const mat = detailMat({ side: THREE.DoubleSide });
     const herd = { sp, item, animals: [], d: item.d || [1.8, 9], vis: 0 };
     if (sp.type === 'fly') {
       const m = sp.model();

@@ -22,6 +22,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Dirección wss:// de tu servidor online (Settings → Secrets and variables → Actions → Variables → WS_URL)
+          VITE_WS_URL: ${{ vars.WS_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

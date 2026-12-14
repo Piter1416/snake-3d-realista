@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { createSnakeTube } from './SnakeTube.js';
 import { createSnakeHead, createRattle } from './SnakeHead.js';
 
-export function createRig(cfg, scene) {
-  const tube = createSnakeTube(cfg);
+export function createRig(cfg, scene, maxPoints) {
+  const tube = createSnakeTube(cfg, maxPoints);
   const head = createSnakeHead(cfg);
   scene.add(tube.mesh, head.group);
   let rattle = null;

@@ -1,0 +1,15 @@
+# Despliegue del servidor online en Render (plan gratuito para probar; para cientos de jugadores usa un plan de pago).
+services:
+  - type: web
+    name: serpentia-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: PRIZE_TEXT
+        value: Título de campeón del día
+      - key: SHARD_CAP
+        value: "120"
+      - key: MAX_SHARDS
+        value: "20"

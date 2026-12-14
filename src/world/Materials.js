@@ -120,3 +120,11 @@ function texturesFromHeight(h, size, { strength, repeat, contrast }) {
   }
   return { map, normalMap };
 }
+
+// Textura de detalle compartida (grano + relieve) para vegetación, rocas, presas y fauna:
+// se multiplica por el color por vértice y rompe el aspecto "plástico liso".
+let _detail = null;
+export function detailMat(params = {}) {
+  if (!_detail) _detail = makeNoiseTextures({ seed: 11, octaves: 5, period: 8, strength: 2.4, repeat: 2, contrast: 0.45 });
+  return stdMat({ vertexColors: true, roughness: 0.85, metalness: 0, map: _detail.map, normalMap: _detail.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), ...params });
+}

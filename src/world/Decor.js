@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GRID } from '../core/State.js';
 import { ctx, _dummy } from './Scene.js';
-import { stdMat, physMat, disposeMat } from './Materials.js';
+import { stdMat, physMat, disposeMat, detailMat } from './Materials.js';
 import { FLORA, lanternGlowGeo, volcanGlowGeo } from './Models.js';
 import { buildFauna, setFaunaTime } from './Fauna.js';
 
@@ -174,7 +174,7 @@ export function buildMapDecor(map) {
   ctx.scene.add(decorGroup);
   ambient = null; aurora = null; rays = null; lanternMat = null;
 
-  const veg = stdMat({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  const veg = detailMat();
   const half = GRID / 2;
 
   for (const v of map.decor) {

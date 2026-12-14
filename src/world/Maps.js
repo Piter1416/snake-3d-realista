@@ -14,6 +14,9 @@ export const THEMES = {
     estrellas: false, particulas: 0xd8ff7a, exposure: 1.05, env: 0.6, startTime: 0.38,
     sky: { day: [0x4a86c8, 0xb5dcc6], dusk: [0x3a4a7a, 0xf0a070], night: [0x050b1a, 0x14243a] },
     decor: [
+      { kind: 'tronco', count: 6, d: [0.8, 6], s: [0.9, 1.5] },
+      { kind: 'tocon', count: 6, d: [0.6, 6], s: [0.8, 1.3] },
+      { kind: 'piedras', count: 6, d: [0.6, 6], s: [0.8, 1.3] },
       { kind: 'pino', count: 24, d: [1.4, 9], s: [0.9, 1.7] },
       { kind: 'roble', count: 12, d: [1.6, 9], s: [0.9, 1.5] },
       { kind: 'arbusto', count: 14, d: [0.5, 5], s: [0.7, 1.2] },
@@ -33,6 +36,7 @@ export const THEMES = {
     estrellas: false, particulas: 0xf4d03f, exposure: 1.1, env: 0.5, startTime: 0.73,
     sky: { day: [0x6fa0d6, 0xf2cfa0], dusk: [0x6a4a7a, 0xff8f50], night: [0x0a0f25, 0x2a2540] },
     decor: [
+      { kind: 'piedras', count: 7, d: [0.6, 8], s: [0.8, 1.4], c: 0xa08060 },
       { kind: 'dune', count: 11, d: [8, 24] },
       { kind: 'cactus', count: 15, d: [1.5, 8], s: [0.9, 1.6] },
       { kind: 'arbolMuerto', count: 5, d: [3, 9], s: [0.9, 1.4], c: 0x6a5238 },
@@ -49,6 +53,8 @@ export const THEMES = {
     estrellas: false, particulas: 0xffb6c8, exposure: 1.05, env: 0.65, pond: 0x2a5f7a, startTime: 0.33,
     sky: { day: [0x8db8ee, 0xffe0ea], dusk: [0x6a5a9a, 0xffa0a0], night: [0x0c1030, 0x2a2048] },
     decor: [
+      { kind: 'piedras', count: 6, d: [0.6, 6], s: [0.8, 1.3], c: 0x9a9690 },
+      { kind: 'tocon', count: 4, d: [0.6, 6], s: [0.8, 1.2], c: 0x6a4a3a },
       { kind: 'sakura', count: 18, d: [1.5, 9], s: [0.9, 1.5] },
       { kind: 'bambu', count: 9, d: [2, 9], s: [0.9, 1.4] },
       { kind: 'lantern' },
@@ -66,6 +72,7 @@ export const THEMES = {
     estrellas: true, particulas: 0xe0f8f8, exposure: 1.0, env: 0.3, aurora: true, startTime: 0.0, dayAmount: 0.3, moonI: 1.1,
     sky: { day: [0x24407a, 0x6a86b8], dusk: [0x2a2f66, 0xc07a8a], night: [0x04081c, 0x0e1a3c] },
     decor: [
+      { kind: 'piedras', count: 10, d: [0.6, 8], s: [0.8, 1.5], c: 0x8a9096 },
       { kind: 'pinoNieve', count: 26, d: [1.4, 9], s: [0.9, 1.7] },
       { kind: 'montana', count: 4, d: [11, 20], s: [6, 10], c: 0x7a8ca4 },
       { kind: 'roca', count: 12, d: [0.8, 8], s: [0.6, 1.2], c: 0x8a96a6 },
@@ -80,6 +87,8 @@ export const THEMES = {
     estrellas: false, particulas: 0xf0d080, exposure: 1.1, env: 0.55, startTime: 0.7,
     sky: { day: [0x5a9ae0, 0xf6e0b0], dusk: [0x5a4a7a, 0xff9a50], night: [0x080c20, 0x2a2438] },
     decor: [
+      { kind: 'piedras', count: 8, d: [0.6, 8], s: [0.8, 1.4], c: 0x9a8868 },
+      { kind: 'tocon', count: 4, d: [0.6, 7], s: [0.8, 1.3], c: 0x7a6040 },
       { kind: 'acacia', count: 12, d: [2, 10], s: [1.1, 1.9] },
       { kind: 'hierbaAlta', count: 56, d: [0.5, 9], s: [0.8, 1.4] },
       { kind: 'arbusto', count: 8, d: [1, 8], s: [0.7, 1.1], c: 0x8a8a3a },
@@ -95,6 +104,8 @@ export const THEMES = {
     estrellas: false, particulas: 0xb0ff7a, exposure: 1.0, env: 0.6, startTime: 0.42,
     sky: { day: [0x3a8ac0, 0xa8dcb8], dusk: [0x3a4a6a, 0xe8905a], night: [0x040c14, 0x10261e] },
     decor: [
+      { kind: 'tronco', count: 6, d: [0.8, 6], s: [1, 1.6], c: 0x5a4030 },
+      { kind: 'piedras', count: 5, d: [0.6, 6], s: [0.8, 1.3], c: 0x6a7060 },
       { kind: 'palmera', count: 14, d: [1.5, 10], s: [1.0, 1.6] },
       { kind: 'helecho', count: 40, d: [0.5, 9], s: [1.0, 1.8] },
       { kind: 'bambu', count: 8, d: [2, 9], s: [1.0, 1.5] },
@@ -114,6 +125,8 @@ export const THEMES = {
     estrellas: false, particulas: 0xfff4d8, exposure: 1.1, env: 0.75, sea: 0x2a8fb0, startTime: 0.45,
     sky: { day: [0x3a96e8, 0xbfe8ff], dusk: [0x5a5a9a, 0xffa070], night: [0x050c20, 0x142a44] },
     decor: [
+      { kind: 'piedras', count: 7, d: [0.6, 7], s: [0.8, 1.4], c: 0xaaa090 },
+      { kind: 'tronco', count: 3, d: [0.6, 6], s: [1, 1.6], c: 0x8a7a64 },
       { kind: 'palmera', count: 12, d: [1.5, 6], s: [1.0, 1.6], c: 0x3f9a3a },
       { kind: 'hierba', count: 20, d: [0.4, 6], s: [0.8, 1.2], c: 0x9ab04a },
       { kind: 'roca', count: 8, d: [1, 6], s: [0.6, 1.1], c: 0xa8a298 },
@@ -128,6 +141,7 @@ export const THEMES = {
     estrellas: false, particulas: 0xff8a30, exposure: 1.05, env: 0.4, startTime: 0.72,
     sky: { day: [0x6a4a5a, 0xd88a5a], dusk: [0x4a2a3a, 0xff6a2a], night: [0x0c0608, 0x3a1410] },
     decor: [
+      { kind: 'piedras', count: 10, d: [0.6, 8], s: [0.9, 1.6], c: 0x3a3436 },
       { kind: 'volcan', count: 3, d: [10, 17], s: [5, 7] },
       { kind: 'volcanica', count: 18, d: [1, 9], s: [0.9, 1.6] },
       { kind: 'roca', count: 10, d: [1, 9], s: [0.7, 1.3], c: 0x3a3434 },
@@ -143,6 +157,7 @@ export const THEMES = {
     estrellas: false, particulas: 0xffffff, exposure: 1.05, env: 0.7, startTime: 0.4,
     sky: { day: [0x2a7ad8, 0xc4e4ff], dusk: [0x4a4a8a, 0xff9a7a], night: [0x040a1c, 0x101c34] },
     decor: [
+      { kind: 'piedras', count: 12, d: [0.6, 9], s: [0.9, 1.6], c: 0x7a7a7e },
       { kind: 'montana', count: 6, d: [11, 20], s: [6, 10], c: 0x6a7a8a },
       { kind: 'pino', count: 20, d: [1.5, 9], s: [0.9, 1.6] },
       { kind: 'roca', count: 14, d: [0.8, 8], s: [0.7, 1.4], c: 0x8a8a8a },
@@ -159,6 +174,8 @@ export const THEMES = {
     estrellas: false, particulas: 0xd8ff7a, exposure: 1.0, env: 0.5, pond: 0x2f4f3a, startTime: 0.3,
     sky: { day: [0x5a8aaa, 0xa8c8b0], dusk: [0x3a4a5a, 0xd8905a], night: [0x04080c, 0x0e1c18] },
     decor: [
+      { kind: 'tronco', count: 7, d: [0.6, 6], s: [1, 1.6], c: 0x4a3a2a },
+      { kind: 'tocon', count: 6, d: [0.6, 6], s: [0.8, 1.3], c: 0x4a3a2a },
       { kind: 'junco', count: 36, d: [0.5, 8], s: [0.9, 1.5] },
       { kind: 'arbolMuerto', count: 10, d: [1.8, 9], s: [0.9, 1.5], c: 0x4a3a2c },
       { kind: 'roble', count: 6, d: [2, 9], s: [0.9, 1.4], c: 0x4a6a30 },

@@ -10,6 +10,7 @@ import { updateFood } from '../entities/Food.js';
 import { updateParticles } from '../entities/Particles.js';
 import { updateDebug } from './Debug.js';
 import { applyQuality } from '../world/Scene.js';
+import { isOnline, updateOnline } from '../online/OnlineGame.js';
 
 const _desired = new THREE.Vector3();
 
@@ -94,6 +95,14 @@ export function animate(now) {
   }
 
   updateDayNight(Math.min(0.1, (now - lastDN) / 1000)); lastDN = now;
+
+  // Modo online: el servidor manda; solo se interpola y se dibuja
+  if (isOnline()) {
+    const dtO = Math.min(0.1, (now - lastAmb) / 1000); lastAmb = now;
+    updateOnline(now, dtO);
+    ctx.renderer.info.reset(); ctx.composer.render(); updateDebug(now);
+    return;
+  }
 
   if (state.running && !state.paused && !state.gameOverState) {
     if (state.lastTick === 0) state.lastTick = now;

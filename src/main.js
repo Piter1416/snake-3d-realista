@@ -8,6 +8,7 @@ import { initParticles } from './entities/Particles.js';
 import { warmPreys } from './entities/Food.js';
 import { handleKey, setupTouch, setupFocusPause } from './core/Input.js';
 import { setupUI } from './ui/Menu.js';
+import { setupOnlineInput } from './online/OnlineGame.js';
 import { animate } from './core/GameLoop.js';
 import { debugSetSnake, buildSnakeRig, startMenuSnake } from './entities/Snake.js';
 
@@ -37,6 +38,7 @@ function init() {
     setupTouch();
     setupFocusPause();
     setupUI();
+    setupOnlineInput();
 
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
       document.getElementById('touch-controls').classList.remove('hidden');

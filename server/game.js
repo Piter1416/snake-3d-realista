@@ -1,6 +1,6 @@
 // Simulación autoritativa de una sala. El servidor decide movimiento, comida y colisiones;
 // los clientes solo envían giros (izquierda/derecha) y reciben snapshots.
-export const GRID_MP = 25;
+export const GRID_MP = 31;
 export const TICK_MS = 140;
 const MAX_FOOD = 6;
 const COLORS = [0x4caf50, 0xe53935, 0x1e88e5, 0xfdd835];
@@ -14,16 +14,18 @@ export class Game {
   }
 
   /** Coloca a los jugadores en las esquinas/lados y arranca. */
-  start(playerIds) {
+  start(playerIds, meta) {
     this.snakes.clear(); this.food = []; this.tick = 0; this.running = true;
-    const m = 4, c = Math.floor(GRID_MP / 2);
+    const m = 4, c = Math.floor(GRID_MP / 2), q = Math.floor(GRID_MP / 4);
     const spawns = [
       { x: m, y: c, dir: { x: 1, y: 0 } }, { x: GRID_MP - 1 - m, y: c, dir: { x: -1, y: 0 } },
       { x: c, y: m, dir: { x: 0, y: 1 } }, { x: c, y: GRID_MP - 1 - m, dir: { x: 0, y: -1 } },
+      { x: m, y: q, dir: { x: 1, y: 0 } }, { x: GRID_MP - 1 - m, y: GRID_MP - 1 - q, dir: { x: -1, y: 0 } },
+      { x: GRID_MP - 1 - q, y: m, dir: { x: 0, y: 1 } }, { x: q, y: GRID_MP - 1 - m, dir: { x: 0, y: -1 } },
     ];
-    playerIds.slice(0, 4).forEach((id, i) => {
-      const s = spawns[i];
-      this.snakes.set(id, { id, seg: [{ x: s.x, y: s.y }], dir: { ...s.dir }, nextDir: { ...s.dir }, alive: true, score: 0, color: COLORS[i] });
+    playerIds.slice(0, 8).forEach((id, i) => {
+      const s = spawns[i], info = meta?.get(id) || {};
+      this.snakes.set(id, { id, name: info.name || 'Jugador', skin: info.skin | 0, seg: [{ x: s.x, y: s.y }, { x: s.x - s.dir.x, y: s.y - s.dir.y }], dir: { ...s.dir }, nextDir: { ...s.dir }, alive: true, score: 0, color: COLORS[i % COLORS.length], queue: [] });
     });
     while (this.food.length < MAX_FOOD) this.spawnFood();
   }
@@ -32,8 +34,9 @@ export class Game {
   input(id, delta) {
     const s = this.snakes.get(id);
     if (!s || !s.alive || (delta !== -1 && delta !== 1)) return;
-    const d = s.dir;
-    s.nextDir = delta === -1 ? { x: d.y, y: -d.x } : { x: -d.y, y: d.x };
+    if (s.queue.length >= 2) return;
+    const d = s.queue.length ? s.queue[s.queue.length - 1] : s.dir;
+    s.queue.push(delta === -1 ? { x: d.y, y: -d.x } : { x: -d.y, y: d.x });
   }
 
   occupied() {
@@ -58,6 +61,7 @@ export class Game {
     const heads = new Map();
     for (const s of this.snakes.values()) {
       if (!s.alive) continue;
+      if (s.queue.length) s.nextDir = s.queue.shift();
       s.dir = { ...s.nextDir };
       heads.set(s.id, { x: s.seg[0].x + s.dir.x, y: s.seg[0].y + s.dir.y });
     }
@@ -105,7 +109,7 @@ export class Game {
   snapshot(elapsed) {
     return {
       t: 'snap', tick: this.tick, tickMs: TICK_MS, elapsed, running: this.running, grid: GRID_MP,
-      snakes: [...this.snakes.values()].map(s => ({ id: s.id, alive: s.alive, score: s.score, color: s.color, seg: s.seg.flatMap(p => [p.x, p.y]) })),
+      snakes: [...this.snakes.values()].map(s => ({ id: s.id, n: s.name, k: s.skin, alive: s.alive, score: s.score, color: s.color, seg: s.seg.flatMap(p => [p.x, p.y]) })),
       food: this.food.flatMap(f => [f.x, f.y]),
     };
   }

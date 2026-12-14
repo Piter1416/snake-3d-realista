@@ -103,3 +103,17 @@ La calidad gráfica se baja sola (Alta → Media → Baja) si los FPS medios son
 - Sin HDRI real todavía (se usa `RoomEnvironment` como respaldo).
 - Sin modo "cartoon", agua con reflejos en tiempo real ni LOD de vegetación (la vegetación va instanciada).
 - Rendimiento no medido en GPU integrada real; usa `F3` y la calidad Media/Baja si hace falta.
+
+
+## Modo online: Arena masiva, salas de amigos y ranking
+
+- **🌍 Arena masiva**: mundo de 140×140 celdas compartido. Cada instancia admite 120 jugadores reales y se rellena con bots; cuando se llena, el servidor abre otra (hasta `MAX_SHARDS`, 20 por defecto → 2400 jugadores por proceso según el hardware). El servidor es autoritativo, usa un mapa de ocupación O(1) por celda y envía a cada jugador solo lo que hay a su alrededor (≈4 KB por snapshot). `npm test` en `server/` simula 120 jugadores: ~0,2 ms por tick.
+- **👥 Con amigos**: sala privada de hasta 8 con código de 6 caracteres o enlace (`?sala=CODIGO`). Gana el último con vida.
+- **🏆 Ranking**: top diario e histórico (se guarda en `server/data/ranking.json`) y campeones recientes. El "premio" es el texto de la variable `PRIZE_TEXT` (por defecto un título); entregar premios reales (dinero, objetos) y evitar trampas con cuentas verificadas es responsabilidad de quien opere el servidor: aquí los nombres no están autenticados.
+
+### Poner el servidor online
+GitHub Pages solo sirve archivos estáticos, así que el servidor (`server/`) debe alojarse aparte (Render, Railway, Fly.io, un VPS…). Con `render.yaml` basta conectar el repo en Render. Después:
+1. Copia la URL pública como `wss://tu-servidor.onrender.com`.
+2. En GitHub: Settings → Secrets and variables → Actions → **Variables** → `WS_URL` = esa URL, y vuelve a lanzar el workflow. El juego en Pages se conectará solo.
+
+En local: `cd server && npm install && npm start` y abre el juego (`ws://localhost:8080` por defecto).

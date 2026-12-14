@@ -42,6 +42,27 @@ function leafGeo(w, t, l) { const g = sph(1, 8, 6); g.scale(w, t, l); g.translat
 
 // ═══════════════ FLORA ═══════════════
 export const FLORA = {
+  // Tronco caído con anillos y musgo
+  tronco: (c = 0x6a4a32) => merge([
+    part(cyl(0.13, 0.15, 1.1, 9), c, { y: 0.13, rz: Math.PI / 2, ry: 0.2 }),
+    part(cyl(0.131, 0.151, 0.02, 9), shade(c, 1.35), { x: 0.55, y: 0.13, rz: Math.PI / 2, ry: 0.2 }),
+    part(sph(1, 8, 5), 0x4f8a3a, { x: -0.1, y: 0.25, z: 0.03, sx: 0.28, sy: 0.07, sz: 0.1 }),
+    part(sph(1, 8, 5), 0x5a9a42, { x: 0.25, y: 0.26, z: -0.02, sx: 0.16, sy: 0.05, sz: 0.08 }),
+    part(cyl(0.025, 0.035, 0.3, 5), c, { x: -0.2, y: 0.28, z: 0.05, rz: -0.8 }),
+  ]),
+  tocon: (c = 0x6a4a32) => merge([
+    part(cyl(0.2, 0.26, 0.28, 10), c, { y: 0.14 }),
+    part(cyl(0.19, 0.19, 0.02, 10), shade(c, 1.4), { y: 0.285 }),
+    part(sph(1, 8, 5), 0x4f8a3a, { x: 0.12, y: 0.06, z: 0.2, sx: 0.12, sy: 0.05, sz: 0.1 }),
+    part(sph(1, 6, 5), 0xd8c8a0, { x: -0.22, y: 0.04, z: 0.1, sx: 0.04, sy: 0.05, sz: 0.04 }),
+  ]),
+  piedras: (c = 0x8a8580) => merge([
+    part(ico(0.3, 1), c, { x: 0, y: 0.12, sx: 1.2, sy: 0.65, sz: 1 }),
+    part(ico(0.2, 1), shade(c, 1.12), { x: 0.34, y: 0.07, z: 0.12, sx: 1, sy: 0.6, sz: 0.9 }),
+    part(ico(0.15, 1), shade(c, 0.9), { x: -0.28, y: 0.05, z: 0.2, sy: 0.6 }),
+    part(ico(0.1, 0), shade(c, 1.2), { x: 0.1, y: 0.03, z: -0.32 }),
+    part(sph(1, 8, 5), 0x4f8a3a, { x: 0, y: 0.22, sx: 0.2, sy: 0.04, sz: 0.16 }),
+  ]),
   pino: () => merge([
     part(cyl(0.08, 0.12, 0.5), 0x5a3f2a, { y: 0.25 }),
     part(cone(0.58, 0.9), 0x1f5a34, { y: 0.8 }),
