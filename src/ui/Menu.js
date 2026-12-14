@@ -148,6 +148,7 @@ function fixLockedSelections() {
 }
 
 export function setupUI() {
+  $('build-ver').textContent = 'versión ' + __BUILD__;
   preview = createSnakePreview($('snake-preview'));
   preyPreview = createPreyPreview($('food-preview'));
   fixLockedSelections();
