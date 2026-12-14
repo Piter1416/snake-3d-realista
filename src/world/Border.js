@@ -16,6 +16,14 @@ export const BORDERS = {
   pantano:  { kind: 'troncos', color: 0x4a4a32, color2: 0x3a4a30 },
   montana:  { kind: 'bloques', color: 0x7a7a78, color2: 0x636361 },
   volcan:   { kind: 'bloques', color: 0x2a2422, color2: 0x1a1614, emissive: 0xff4a10, ei: 0.45 },
+  muralla:  { kind: 'bloques', color: 0xb5a58a, color2: 0x9a8a70 },
+  petra:    { kind: 'bloques', color: 0xc07a50, color2: 0xa0623a },
+  cristo:   { kind: 'bloques', color: 0xe8e4dc, color2: 0xc8c4bc },
+  machu:    { kind: 'bloques', color: 0x8a8a78, color2: 0x6a6a58 },
+  chichen:  { kind: 'bloques', color: 0xb8b098, color2: 0x9a927a },
+  coliseo:  { kind: 'bloques', color: 0xd8c8a0, color2: 0xb8a880 },
+  taj:      { kind: 'bloques', color: 0xf4f0e8, color2: 0xd8d0c0, emissive: 0x302820, ei: 0.2 },
+  giza:     { kind: 'bloques', color: 0xd8b878, color2: 0xb89858 },
 };
 export const borderName = id => ({ troncos: 'Cerca de troncos', bloques: 'Muro de bloques', bambu: 'Cerca de cañas' })[(BORDERS[id] || BORDERS.bosque).kind];
 

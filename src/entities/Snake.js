@@ -11,7 +11,7 @@ import { playBeep, playMelody, startBackgroundMusic, createRattleSound } from '.
 import { updateHUD, gameOver, victory, levelComplete } from '../ui/Overlays.js';
 import { SNAKE_TYPES } from './SnakeTypes.js';
 import { createRig, disposeRig, updateRig } from './SnakeRig.js';
-import { levelConfig, levelGoal, levelGrid, startLength, stageMap, profile, addCoins, addEaten, save } from '../core/Progress.js';
+import { levelConfig, levelGoal, levelGrid, startLength, stageMap, GROUPS, lvlOf, profile, addCoins, addEaten, save } from '../core/Progress.js';
 import { buildObstacles, clearObstacles, isObstacle } from './Obstacles.js';
 import { useTheme, savedTheme, applyTheme } from '../world/Maps.js';
 import { TICK_EASY, TICK_NORMAL, TICK_HARD } from '../core/State.js';
@@ -72,9 +72,9 @@ function coilSegments(len) {
 export function createSnake() {
   // Campaña: el tablero depende del nivel; modo libre: el que elegiste en Opciones
   const campaign = state.mode === 'campaign';
-  ensureGrid(campaign ? levelGrid(state.level) : savedGrid());
+  ensureGrid(campaign ? levelGrid(state.level, state.group) : savedGrid());
   const c = Math.floor(GRID / 2);
-  state.segments = campaign ? coilSegments(startLength(state.level)) : [{ x: c, y: c }];
+  state.segments = campaign ? coilSegments(startLength(state.level, state.group)) : [{ x: c, y: c }];
   state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 }; state.inputQueue = [];
   state.score = 0; state.tickCount = 0;
   state.gameOverState = false; state.paused = false; state.inMenu = false;
@@ -83,9 +83,9 @@ export function createSnake() {
   const base = TICK_NORMAL;   // la dificultad ya no se elige: va integrada en los niveles (velocidad, presas y obstáculos)
   state.eaten = 0; state.runCoins = 0;
   if (state.mode === 'campaign') {
-    const cfg = levelConfig(state.level);
-    state.goal = levelGoal(state.level); state.tickMs = Math.max(55, Math.round(base * cfg.speed));
-    useTheme(stageMap(state.level));
+    const g = state.group, cfg = levelConfig(state.level, g);
+    state.goal = levelGoal(state.level, g); state.tickMs = Math.max(cfg.throne ? 34 : 55, Math.round(base * cfg.speed));
+    useTheme(stageMap(state.level, g));
     buildObstacles(cfg.obstacles, state.segments[0], new Set(state.segments.map(s => s.x + ',' + s.y)));
   } else {
     state.goal = 0; state.tickMs = base; useTheme(savedTheme()); clearObstacles();
@@ -105,7 +105,7 @@ export function createSnake() {
 
   for (const id of ['menu', 'pause-overlay', 'gameover-overlay', 'level-overlay']) document.getElementById(id).classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
-  document.getElementById('difficulty-label').textContent = state.mode === 'campaign' ? 'Nivel ' + state.level : 'Libre';
+  document.getElementById('difficulty-label').textContent = state.mode === 'campaign' ? (state.group === 'maravillas' ? 'Maravilla ' : 'Nivel ') + state.level : 'Libre';
 
   document.body.dataset.play = 'solo'; document.body.dataset.cam = state.camMode;
   playMelody('start');
@@ -149,7 +149,7 @@ export function step(now) {
   segments.unshift(newHead);
   if (willEat) {
     state.score++; state.eaten++; state.lastEatTime = performance.now();
-    const coins = state.mode === 'campaign' ? levelConfig(state.level).coinsPerPrey : 1;
+    const coins = state.mode === 'campaign' ? levelConfig(state.level, state.group).coinsPerPrey : 1;
     addCoins(coins); addEaten(); state.runCoins += coins; save();
     playBeep(660, 0.08, 'sine', 0.18); setTimeout(() => playBeep(990, 0.14, 'sine', 0.18), 60);
     if (currentConfig().rattle) createRattleSound({ intensity: 0.5, hits: 6, spacing: 0.08, freq: 5500 });
@@ -218,6 +218,6 @@ export function placeSnake(segs, dir = { x: 1, y: 0 }) {
 
 /** Pasa al siguiente nivel de campaña (tras superar el actual). */
 export function nextLevel() {
-  state.level = Math.min(100, profile.level);
+  state.level = Math.min(GROUPS[state.group].max, lvlOf(state.group));
   createSnake();
 }

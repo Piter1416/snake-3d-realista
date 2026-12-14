@@ -214,3 +214,8 @@ body[data-pad="swipe"][data-play="solo"] #dpad, body[data-pad="swipe"][data-play
 #lv-card { display:flex; flex-direction:column; gap:6px; padding:12px 14px; border-radius:16px; background:rgba(0,0,0,.3); }
 #lv-card.hidden { display:none; } #lv-card small { opacity:.8; line-height:1.4; }
 #lv-map { color-scheme: dark; }
+
+#lv-map .lv-gift { font-size:11px; pointer-events:none; }
+#lv-map .egg.throne.lock { opacity:.75; }
+#lv-map .egg.throne .ring { stroke:#ff5a3a; }
+#lv-tabs button { font-size:12px; }

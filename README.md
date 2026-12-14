@@ -133,6 +133,12 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **Bordes y obstáculos según el mapa:** cercas de troncos (bosque, sakura, pantano), cañas (playa, sabana, selva) y muros de bloques (adobe en desierto, nieve en tundra, piedra en montaña, basalto en volcán). Obstáculos: troncos, bloques de nieve/adobe/basalto o rocas.
 - El tamaño de mapa de Opciones solo afecta al modo libre.
 
+## Grupos de niveles
+
+- **El Camino de la Cobra** (100 niveles, 10 mapas): el mapa de niveles es una serpiente larga que **empieza en la cola** (nivel 1). Cada 10 niveles hay un jefe. En la **cabeza**, sentada en su trono, está el **nivel 100: la Cobra Rey**, a velocidad máxima, 80 presas y 12 % del tablero lleno de obstáculos. Está pensado para que nadie lo pase.
+- **Maravillas del Mundo** (40 niveles, 8 mapas, 5 niveles por maravilla): Gran Muralla China, Petra, Cristo Redentor, Machu Picchu, Chichén Itzá, Coliseo de Roma, Taj Mahal y Pirámides de Giza. Cada mapa tiene su monumento (modelado con primitivas, sin texturas externas) al fondo del tablero. Su progreso es independiente del Camino.
+- **Recompensas por nivel:** al llegar al nivel indicado se **desbloquean gratis** (🎁 en el mapa de niveles). Con monedas se pueden comprar antes de llegar. Superar una maravilla desbloquea la siguiente para el modo libre.
+
 ## Dificultad y mapa de niveles
 
 - Ya no hay botones de dificultad: **va integrada en los niveles** (la velocidad sube poco a poco, y también las presas, los obstáculos y el tamaño del tablero).

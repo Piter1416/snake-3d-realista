@@ -23,6 +23,12 @@ function borderPoint(dMin, dMax) {
   return side === 0 ? [along, -d] : side === 1 ? [along, d] : side === 2 ? [-d, along] : [d, along];
 }
 
+// Punto "al fondo" del tablero (lado que mira la cámara fija) para los monumentos
+function backPoint(dMin, dMax, sc) {
+  const half = GRID / 2;   // la distancia se escala con el monumento para que nunca invada el tablero
+  return [(Math.random() * 2 - 1) * half * 0.5, -(half + (dMin + Math.random() * (dMax - dMin)) * sc)];
+}
+
 function addInstanced(geo, mat, placements, { cast = true, receive = true } = {}) {
   const mesh = new THREE.InstancedMesh(geo, mat, placements.length);
   placements.forEach((p, i) => {
@@ -40,10 +46,11 @@ function addInstanced(geo, mat, placements, { cast = true, receive = true } = {}
 
 function scatter(v, mat) {
   const pl = [], [dMin, dMax] = v.d, [sMin, sMax] = v.s;
-  const count = Math.round(v.count * Math.min(3.2, Math.max(1, GRID / 15)));
+  const count = v.back ? v.count : Math.round(v.count * Math.min(3.2, Math.max(1, GRID / 15)));
   for (let i = 0; i < count; i++) {
-    const [x, z] = borderPoint(dMin, dMax);
-    pl.push({ x, z, y: v.y || 0, ry: Math.random() * Math.PI * 2, s: sMin + Math.random() * (sMax - sMin) });
+    const sc = (sMin + Math.random() * (sMax - sMin)) * (v.back ? Math.max(1, GRID / 25) : 1);
+    const [x, z] = v.back ? backPoint(dMin, dMax, sc) : borderPoint(dMin, dMax);
+    pl.push({ x, z, y: v.y || 0, ry: v.back ? 0 : Math.random() * Math.PI * 2, s: sc });
   }
   const shadow = !NO_SHADOW.has(v.kind);
   return { mesh: addInstanced(FLORA[v.kind](v.c), mat, pl, { cast: shadow, receive: true }), pl };

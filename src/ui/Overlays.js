@@ -4,7 +4,7 @@ import { stopBackgroundMusic, playMelody, createRattleSound } from '../core/Audi
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { spawnDeathEffect } from '../entities/Particles.js';
 import { startMenuSnake } from '../entities/Snake.js';
-import { profile, completeLevel, MAX_LEVEL, levelConfig, UNLOCKS, titleFor, save, addCoins } from '../core/Progress.js';
+import { profile, completeLevel, GROUPS, levelConfig, lvlOf, UNLOCKS, titleFor, save, addCoins } from '../core/Progress.js';
 import { SNAKE_TYPES as ST } from '../entities/SnakeTypes.js';
 import { THEMES } from '../world/Maps.js';
 import { PREYS } from '../entities/Food.js';
@@ -57,7 +57,7 @@ export function gameOver(reason) {
   // Ráfaga larga y aguda de cascabel al morir
   if (SNAKE_TYPES[state.snakeType]?.rattle) createRattleSound({ intensity: 0.5, hits: 10, spacing: 0.07, freq: 6500, lfo: 24 });
   saveRecordIfNeeded();
-  showGameOverOverlay(state.mode === 'campaign' ? `💫 Nivel ${state.level}: ${reason === 'obstáculo' ? 'chocaste con una roca' : 'fin del intento'}` : '💫 FIN DE PARTIDA');
+  showGameOverOverlay(state.mode === 'campaign' ? `💫 Nivel ${state.level}: ${reason === 'obstáculo' ? 'chocaste con un obstáculo' : 'fin del intento'}` : '💫 FIN DE PARTIDA');
   $('final-coins').textContent = '+' + state.runCoins;
   $('btn-restart').textContent = state.mode === 'campaign' ? 'Reintentar nivel' : 'Reintentar';
   console.info('[GAME OVER]', reason, state.score);
@@ -77,14 +77,14 @@ const kindIcon = { skins: '🐍', preys: '🍎', maps: '🗺️', grids: '📐' 
 export function levelComplete() {
   state.running = false; state.gameOverState = true;
   stopBackgroundMusic(); playMelody('start');
-  const cfg = levelConfig(state.level);
+  const g = state.group, cfg = levelConfig(state.level, g), wond = g === 'maravillas';
   const bonus = cfg.bonus * (cfg.boss ? 2 : 1);
   addCoins(bonus);
-  const unlocked = completeLevel(state.level, state.segments.length);
-  const last = state.level >= MAX_LEVEL;
-  $('lv-title').textContent = last ? '🏆 ¡Campaña completada!' : `🌟 ¡Nivel ${state.level} superado!`;
-  $('lv-body').innerHTML = `<p>Monedas del nivel: <b>+${state.runCoins}</b> · bonus <b>+${bonus}</b></p><p>Título: <b>${titleFor(profile.level)}</b></p>` +
-    (unlocked.length ? '<p class="unl">Nuevo en el nivel ' + profile.level + ':</p>' + unlocked.map(u => `<p>${kindIcon[u.kind]} ${itemName(u.kind, u.key)}${u.cost ? ` · en la tienda por ${u.cost} 🪙` : ' · ¡gratis!'}</p>`).join('') : '');
+  const unlocked = completeLevel(state.level, state.segments.length, g);
+  const last = state.level >= GROUPS[g].max;
+  $('lv-title').textContent = cfg.throne ? '👑 ¡Increíble! Derrotaste a la Cobra Rey' : last ? (wond ? '🌍 ¡Maravillas del Mundo completadas!' : '🏆 ¡Campaña completada!') : `🌟 ¡${wond ? 'Maravilla' : 'Nivel'} ${state.level} superado!`;
+  $('lv-body').innerHTML = `<p>Monedas del nivel: <b>+${state.runCoins}</b> · bonus <b>+${bonus}</b></p>` + (wond ? '' : `<p>Título: <b>${titleFor(profile.level)}</b></p>`) +
+    (unlocked.length ? '<p class="unl">🎁 ¡Recompensa desbloqueada!</p>' + unlocked.map(u => `<p>${kindIcon[u.kind]} ${itemName(u.kind, u.key)}</p>`).join('') : '');
   $('btn-next').classList.toggle('hidden', last);
   $('level-overlay').classList.remove('hidden');
   updateHUD();

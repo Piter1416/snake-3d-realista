@@ -31,6 +31,7 @@ export const state = {
   highScore: 0,
   tickMs: TICK_NORMAL,
   difficulty: 'Normal',
+  group: 'camino',         // grupo de niveles: 'camino' | 'maravillas'
   inMenu: true,
   running: false,
   paused: false,

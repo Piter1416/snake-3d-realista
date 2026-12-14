@@ -190,6 +190,58 @@ export const THEMES = {
   },
 };
 
+// ── Maravillas del Mundo: cada mapa tiene un monumento procedural al fondo del tablero ──
+const maravilla = (base, o) => ({ ...THEMES[base], ...o });
+const mon = (kind, d, s) => ({ kind, count: 1, back: true, d, s: [s, s] });
+THEMES.muralla = maravilla('montana', {
+  nombre: 'Gran Muralla China', desc: 'La muralla serpentea sobre montañas entre la bruma.',
+  bg: 0xa8bccc, fog: 0xa4b8c8, fogD: 0.02, suelo: 0x7f9a58, muro: 0x9a8a70, seto: 0x5a7a4a, cielo: 0xc8d8e4, terreno: 0x4a6a3a,
+  decor: [mon('m_muralla', [5, 8], 1.3), { kind: 'montana', count: 6, d: [14, 26], s: [5, 9], c: 0x6a7a8a }, { kind: 'pino', count: 16, d: [1.4, 9], s: [0.9, 1.6] },
+    { kind: 'roca', count: 8, d: [0.8, 8], s: [0.7, 1.3], c: 0x8a8a8a }, { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'hierba', count: 26, d: [0.4, 8], s: [0.9, 1.4], c: 0x7ab050 }],
+});
+THEMES.petra = maravilla('desierto', {
+  nombre: 'Petra', desc: 'Fachada tallada en roca rosada entre cañones y dunas.',
+  bg: 0xe9a77a, fog: 0xe39a6e, fogD: 0.02, suelo: 0xc88a5e, muro: 0xa0623a, seto: 0xb5793c, cielo: 0xffbf8a, terreno: 0xa8582c,
+  decor: [mon('m_petra', [6, 9], 1.1), { kind: 'piedras', count: 9, d: [0.6, 8], s: [0.8, 1.4], c: 0xb87850 }, { kind: 'dune', count: 9, d: [10, 24] },
+    { kind: 'cactus', count: 4, d: [1.5, 8], s: [0.9, 1.4] }, { kind: 'roca', count: 7, d: [0.8, 8], s: [0.7, 1.3], c: 0xa86a44 }],
+});
+THEMES.cristo = maravilla('selva', {
+  nombre: 'Cristo Redentor', desc: 'La estatua sobre el cerro, entre selva y cielo de Río.',
+  bg: 0x8fc8e8, fog: 0xa8d4ea, fogD: 0.016, suelo: 0x4a9a50, muro: 0x7a7a70, seto: 0x2f7a3e, cielo: 0xc4e4f4, terreno: 0x2f6a3a,
+  sky: { day: [0x3a86d8, 0xbfe4f4], dusk: [0x4a4a8a, 0xf0a070], night: [0x050b1a, 0x14243a] },
+  decor: [mon('m_cristo', [8, 12], 1.2), { kind: 'palmera', count: 10, d: [2, 10], s: [0.9, 1.4] }, { kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] },
+    { kind: 'helecho', count: 14, d: [0.4, 8], s: [0.9, 1.6] }, { kind: 'flor', count: 14, d: [0.4, 8], s: [0.8, 1.3] }, { kind: 'roca', count: 6, d: [0.8, 8], s: [0.7, 1.2] }],
+});
+THEMES.machu = maravilla('montana', {
+  nombre: 'Machu Picchu', desc: 'Terrazas de piedra entre nubes y picos andinos.',
+  bg: 0xb8d0d8, fog: 0xc4d8dc, fogD: 0.03, suelo: 0x72a05a, muro: 0x8a8a78, seto: 0x5a8a4a, cielo: 0xd4e4e8, terreno: 0x4a6a40,
+  decor: [mon('m_machu', [6, 9], 1.2), { kind: 'montana', count: 6, d: [14, 28], s: [5, 9], c: 0x5f7a62 }, { kind: 'hierba', count: 34, d: [0.4, 8], s: [0.9, 1.4], c: 0x7ab050 },
+    { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'roca', count: 8, d: [0.8, 8], s: [0.7, 1.3], c: 0x8a8a80 }, { kind: 'flor', count: 10, d: [0.4, 8], s: [0.8, 1.2] }],
+});
+THEMES.chichen = maravilla('selva', {
+  nombre: 'Chichén Itzá', desc: 'La pirámide de Kukulkán en plena selva maya.',
+  bg: 0x7ab87a, fog: 0x6aa870, fogD: 0.028, suelo: 0x5a8a42, muro: 0x8a8470, seto: 0x2f6a30, terreno: 0x2f5a30,
+  decor: [mon('m_chichen', [6, 9], 1.2), { kind: 'palmera', count: 12, d: [2, 10], s: [0.9, 1.4] }, { kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] },
+    { kind: 'helecho', count: 16, d: [0.4, 8], s: [0.9, 1.6] }, { kind: 'roble', count: 6, d: [2, 10], s: [0.9, 1.4] }, { kind: 'piedras', count: 6, d: [0.6, 7], s: [0.8, 1.3], c: 0x9a9480 }],
+});
+THEMES.coliseo = maravilla('sabana', {
+  nombre: 'Coliseo de Roma', desc: 'Ruinas romanas, cipreses y luz dorada.',
+  bg: 0xf0c890, fog: 0xe8c088, fogD: 0.012, suelo: 0x9a9a52, muro: 0x9a8a6a, seto: 0x4a6a3a, cielo: 0xffd9a0, terreno: 0x7a7a42,
+  decor: [mon('m_coliseo', [9, 13], 1.1), { kind: 'pino', count: 10, d: [1.5, 10], s: [0.9, 1.5] }, { kind: 'piedras', count: 8, d: [0.6, 8], s: [0.8, 1.4], c: 0xc8b890 },
+    { kind: 'arbusto', count: 10, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'hierbaAlta', count: 22, d: [0.5, 9], s: [0.8, 1.3], c: 0xb8a060 }, { kind: 'roble', count: 4, d: [2, 10], s: [0.9, 1.4] }],
+});
+THEMES.taj = maravilla('sakura', {
+  nombre: 'Taj Mahal', desc: 'Mármol blanco, jardines y estanque al amanecer.',
+  bg: 0xf6d8d0, fog: 0xf2dcd4, fogD: 0.014, suelo: 0x7aa860, muro: 0xe8e0d0, seto: 0x4a8a50, cielo: 0xffe4d8, terreno: 0xcdbfa0, pond: 0x4a9ab0, startTime: 0.3,
+  decor: [mon('m_taj', [9, 13], 1.1), { kind: 'arbusto', count: 14, d: [0.5, 7], s: [0.7, 1.2] }, { kind: 'flor', count: 22, d: [0.4, 8], s: [0.8, 1.3] },
+    { kind: 'palmera', count: 6, d: [2, 10], s: [0.9, 1.3] }, { kind: 'piedras', count: 4, d: [0.6, 7], s: [0.8, 1.2], c: 0xd8d0c0 }, { kind: 'lantern', count: 8, d: [0, 0], s: [1, 1] }],
+});
+THEMES.giza = maravilla('desierto', {
+  nombre: 'Pirámides de Giza', desc: 'Tres pirámides sobre las dunas del desierto.',
+  bg: 0xf0b878, fog: 0xeaaf6e, fogD: 0.018, suelo: 0xd9a860, muro: 0xb08040, seto: 0xb5793c, cielo: 0xffd49a, terreno: 0xb87c3a,
+  decor: [mon('m_giza', [10, 14], 1.2), { kind: 'dune', count: 10, d: [9, 26] }, { kind: 'piedras', count: 6, d: [0.6, 8], s: [0.8, 1.4], c: 0xb89868 }, { kind: 'roca', count: 5, d: [0.8, 8], s: [0.7, 1.2], c: 0xa88858 }],
+});
+
 export function applyTheme() {
   if (!THEMES[state.currentTheme]) state.currentTheme = 'bosque';
   const th = THEMES[state.currentTheme];
@@ -202,6 +254,7 @@ export function applyTheme() {
   ctx.envBase = th.env;
   setEnvIntensity(th.env);
 
+  state.monument = th.decor.some(v => v.back);   // las maravillas tienen un monumento al fondo: la cámara fija lo encuadra
   buildBorder(state.currentTheme);
   buildMapDecor(th);
   applyTimeOfDay(state.timeOfDay, true); // luces, cielo, niebla y exposición dependen de la hora

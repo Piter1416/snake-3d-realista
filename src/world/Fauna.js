@@ -94,7 +94,8 @@ export function buildFauna(list = []) {
         if (sp.tints) { const c = new THREE.Color(pick(sp.tints)); herd.meshes.forEach(mm => mm.setColorAt(i, c)); }
       }
     } else {
-      const g = sp.model(); g.computeBoundingBox(); g.translate(0, -g.boundingBox.min.y, 0); // pies en y = 0
+      let g = sp.model(); if (g.body) g = g.body;   // aves terrestres (garza, grulla): su modelo trae cuerpo + alas; aquí solo el cuerpo
+      g.computeBoundingBox(); g.translate(0, -g.boundingBox.min.y, 0); // pies en y = 0
       herd.body = new THREE.InstancedMesh(g, mat, cnt);
       herd.meshes = [herd.body];
       herd.body.castShadow = true; herd.body.receiveShadow = true;

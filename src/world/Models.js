@@ -198,6 +198,68 @@ export const FLORA = {
     part(cone(0.42, 0.7, 7), 0xf4f8fc, { y: 1.45 }),
   ]),
   volcan: () => merge([part(cone(1, 1.1, 14), 0x2d2623, { y: 0.55 }, (x, y, z, h) => (y > 0.9 ? 0x1a1513 : h))]),
+  // ── Monumentos de las Maravillas del Mundo (grandes, miran hacia +Z) ──
+  m_muralla: () => {
+    const c = 0xb5a58a, ps = [part(box(18, 1.7, 1.5), c, { y: 0.85 })];
+    for (let i = 0; i < 13; i++) ps.push(part(box(0.8, 0.55, 1.6), shade(c, 1.1), { x: -7.2 + i * 1.2, y: 1.97 }));
+    for (const x of [-6.5, 0, 6.5]) { ps.push(part(box(2.6, 3.4, 2.6), shade(c, 0.95), { x, y: 1.7 })); ps.push(part(box(3.0, 0.5, 3.0), shade(c, 1.1), { x, y: 3.65 })); ps.push(part(box(1.0, 0.9, 0.2), 0x2a2018, { x, y: 2.3, z: 1.32 })); }
+    ps.push(part(box(8, 1.5, 1.5), c, { x: 13, y: 2.6, rz: 0.22 })); ps.push(part(box(8, 1.5, 1.5), c, { x: -13, y: 2.6, rz: -0.22 }));
+    return merge(ps);
+  },
+  m_petra: () => {
+    const rock = 0xc07a50, st = 0xe0b090, ps = [part(box(15, 11, 5), rock, { y: 5.5 }), part(box(17, 2, 6), shade(rock, 0.85), { y: 1 })];
+    for (let i = 0; i < 6; i++) ps.push(part(cyl(0.45, 0.5, 5, 10), st, { x: -3.75 + i * 1.5, y: 3.4, z: 2.7 }));
+    ps.push(part(box(9, 1, 1.4), st, { y: 6.4, z: 2.7 })); ps.push(part(cone(5, 1.6, 4), st, { y: 7.6, z: 2.7, ry: Math.PI / 4, sz: 0.28 }));
+    ps.push(part(box(2.4, 3.6, 0.3), 0x3a2418, { y: 2.2, z: 2.6 }));
+    ps.push(part(cyl(1.7, 1.7, 2.8, 14), st, { y: 8.4, z: 2.4 })); ps.push(part(cone(1.9, 1.4, 14), shade(st, 0.9), { y: 10.5, z: 2.4 }));
+    return merge(ps);
+  },
+  m_cristo: () => {
+    const w = 0xeceeea;
+    return merge([
+      part(cone(8, 6, 10), 0x4f9a50, { y: 3 }), part(box(2.6, 2.4, 2.6), shade(w, 0.92), { y: 6.9 }),
+      part(cyl(0.65, 1.0, 3.6, 10), w, { y: 9.9 }), part(box(6.4, 0.55, 0.7), w, { y: 11.2 }),
+      part(cyl(0.3, 0.3, 1.2, 8), w, { x: 3.2, y: 11.0, rz: Math.PI / 2 }), part(sph(0.55, 12, 10), w, { y: 12.1 }),
+    ]);
+  },
+  m_machu: () => {
+    const ps = [part(cone(4.5, 14, 7), 0x5f7a52, { x: 9, y: 7, z: -5 }), part(cone(1.6, 3, 7), 0x6a7a62, { x: 9, y: 15, z: -5 })];
+    for (let i = 0; i < 5; i++) ps.push(part(box(15 - i * 2.2, 1.0, 9 - i * 1.3), i % 2 ? 0x8a8a78 : 0x7a9a5a, { y: 0.5 + i, x: -1, z: -i * 0.2 }));
+    for (const [x, z] of [[-3, 0.5], [0.5, 0.8], [-1.2, -0.6]]) { ps.push(part(box(1.6, 1.1, 1.4), 0xa09a86, { x, y: 5.55, z })); ps.push(part(cone(1.3, 0.8, 4), 0xc8b878, { x, y: 6.5, z, ry: Math.PI / 4 })); }
+    return merge(ps);
+  },
+  m_chichen: () => {
+    const ps = [];
+    for (let i = 0; i < 9; i++) { const w = 13 - i * 1.2; ps.push(part(box(w, 1.0, w), i % 2 ? 0xb8b098 : 0xa8a088, { y: 0.5 + i })); ps.push(part(box(2.4, 1.02, w + 0.5), 0xd2cab0, { y: 0.5 + i })); }
+    ps.push(part(box(3.4, 2.2, 3.4), 0xb8b098, { y: 10.1 })); ps.push(part(box(3.9, 0.4, 3.9), 0x9a927a, { y: 11.4 })); ps.push(part(box(1.1, 1.3, 0.2), 0x2a2218, { y: 10.0, z: 1.75 }));
+    return merge(ps);
+  },
+  m_coliseo: () => {
+    const c = 0xd8c8a0, ps = [], R = 7.5;
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2, x = Math.sin(a) * R, z = Math.cos(a) * R, ry = a;
+      for (let t = 0; t < 3; t++) {
+        if (t === 2 && i > 14 && i < 20) continue;               // parte derruida
+        const h = 2.6, y = 1.3 + t * 2.7;
+        ps.push(part(box(2.1, h, 0.9), shade(c, 1 - t * 0.05), { x, y, z, ry }));
+        ps.push(part(box(0.9, 1.5, 0.2), 0x3a3025, { x: Math.sin(a) * (R + 0.5), y: y - 0.2, z: Math.cos(a) * (R + 0.5), ry }));
+      }
+      if (!(i > 13 && i < 21)) ps.push(part(box(2.1, 1.5, 0.9), shade(c, 0.9), { x, y: 9.4, z, ry }));
+    }
+    return merge(ps);
+  },
+  m_taj: () => {
+    const w = 0xf4f0e8, ps = [part(box(15, 1.2, 15), shade(w, 0.96), { y: 0.6 }), part(box(6.4, 5.2, 6.4), w, { y: 3.8 })];
+    const dome = sph(2.7, 20, 14); ps.push(part(dome, w, { y: 8.2, sy: 1.2 })); ps.push(part(cone(0.18, 1.4, 6), 0xe0b84a, { y: 11.6 }));
+    for (const [x, z] of [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]]) { ps.push(part(sph(0.85, 12, 9), w, { x, y: 6.9, z, sy: 1.15 })); }
+    ps.push(part(box(2.2, 3.6, 0.2), 0xb8b0a0, { y: 3.4, z: 3.25 }));
+    for (const [x, z] of [[-6.4, -6.4], [6.4, -6.4], [-6.4, 6.4], [6.4, 6.4]]) { ps.push(part(cyl(0.5, 0.62, 9.5, 12), w, { x, y: 5.95, z })); ps.push(part(sph(0.7, 10, 8), w, { x, y: 10.9, z, sy: 0.8 })); ps.push(part(cone(0.1, 0.9, 6), 0xe0b84a, { x, y: 11.8, z })); }
+    return merge(ps);
+  },
+  m_giza: () => merge([
+    part(cone(8.2, 10.4, 4), 0xd8b878, { y: 5.2, ry: Math.PI / 4 }), part(cone(1.1, 1.4, 4), 0xe8d298, { y: 9.9, ry: Math.PI / 4 }),
+    part(cone(6.1, 7.6, 4), 0xcfa868, { x: 10.5, y: 3.8, z: -1.5, ry: Math.PI / 4 }), part(cone(3.8, 4.8, 4), 0xc99f60, { x: -10.5, y: 2.4, z: 1, ry: Math.PI / 4 }),
+  ]),
   lantern: () => merge([
     part(cyl(0.15, 0.18, 0.2, 8), 0x8d8a85, { y: 0.1 }), part(cyl(0.07, 0.09, 0.4, 8), 0x9a9792, { y: 0.4 }),
     part(box(0.34, 0.08, 0.34), 0x8d8a85, { y: 0.64 }), part(box(0.34, 0.08, 0.34), 0x8d8a85, { y: 0.9 }),

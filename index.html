@@ -61,7 +61,8 @@
         <div class="pf-bar"><i id="pf-bar"></i></div>
         <small id="pf-sub"></small>
       </div>
-      <button id="btn-play" class="btn primary">Campaña</button>
+      <button id="btn-play" class="btn primary">El Camino de la Cobra</button>
+      <button id="btn-wonders" class="btn primary"><span>🌍 Maravillas del Mundo</span><small id="lbl-wonders"></small></button>
       <button class="btn" data-go="levels"><span>🐍 Mapa de niveles</span><small id="lbl-levels"></small></button>
       <button id="btn-free" class="btn"><span>Modo libre</span><small>Sin niveles, tu mapa y tu presa</small></button>
       <button class="btn" data-go="progress"><span>📈 Progreso</span><small>Recompensas hasta el nivel 100</small></button>
@@ -78,7 +79,8 @@
     <section class="screen hidden" data-screen="levels">
       <button class="back" data-go="main">← Volver</button>
       <h2>🐍 Mapa de niveles</h2>
-      <p class="note">La serpiente avanza contigo: cada huevo es un nivel. Toca uno para ver sus datos y jugarlo.</p>
+      <div class="seg" id="lv-tabs"><button class="active" data-g="camino">El Camino de la Cobra</button><button data-g="maravillas">Maravillas del Mundo</button></div>
+      <p class="note">La serpiente avanza contigo desde la cola: cada huevo es un nivel y 🎁 marca una recompensa. Toca uno para ver sus datos y jugarlo.</p>
       <div id="lv-map"></div>
       <div id="lv-card" class="hidden">
         <b id="lv-card-title"></b>
