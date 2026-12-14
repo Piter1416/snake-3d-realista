@@ -120,7 +120,7 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 
 ## Cámaras y tamaño del mapa
 
-- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, cenital, orbital y fija (todo el mapa sin girar). En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
+- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, hombro (1ª elevada), cenital, orbital y fija (todo el mapa sin girar). En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
 - **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan, y el sol/sombras siguen a la serpiente.
 
 ## Progresión: campaña de 100 niveles, monedas y tienda
@@ -130,3 +130,4 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **Desbloqueos:** serpientes, presas, mapas y tamaños de tablero exigen un nivel mínimo y, algunos, un precio. La pantalla **Progreso** muestra el camino completo. Títulos por tramo (Huevo → Ouroboros).
 - **Modo libre:** sin niveles, con el mapa, la presa y la dificultad que elijas (las presas también dan monedas).
 - El progreso se guarda en el navegador (`localStorage`), no en una cuenta: se puede borrar o editar. El ranking online sí lo valida el servidor.
+- **Anti-mareo (Opciones):** *Modo comodidad* (viñeta suave mientras la cámara gira y FOV sin pulsos al comer) y *Suavidad de giro* (1–10). Si la 1ª persona marea, prueba la cámara **Hombro** o la **Fija**.

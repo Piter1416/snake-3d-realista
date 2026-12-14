@@ -32,6 +32,7 @@
   <button id="btn-cam" class="chip" aria-label="Cambiar cámara">📷</button>
 </div>
 <div id="toast"></div>
+<div id="vignette"></div>
 
 <div id="menu" class="overlay menu">
   <div class="menu-panel">
@@ -116,9 +117,11 @@
       </div>
       <div class="opt"><span>Cámara (C)</span>
         <div class="seg" id="opt-cam">
-          <button data-cam="primera">1ª persona</button><button data-cam="tercera">3ª persona</button><button data-cam="alejada">Alejada</button><button data-cam="cenital">Cenital</button><button data-cam="orbital">Orbital</button><button data-cam="fija">Fija</button>
+          <button data-cam="primera">1ª persona</button><button data-cam="hombro">Hombro</button><button data-cam="tercera">3ª persona</button><button data-cam="alejada">Alejada</button><button data-cam="cenital">Cenital</button><button data-cam="orbital">Orbital</button><button data-cam="fija">Fija</button>
         </div>
       </div>
+      <div class="opt"><span>Modo comodidad (anti-mareo)</span><button id="btn-comfort" class="chip">ON</button></div>
+      <div class="opt"><span>Suavidad de giro <b id="lbl-smooth">5</b></span><input id="opt-smooth" type="range" min="1" max="10" step="1" value="5"></div>
       <div class="opt"><span>Tamaño del mapa</span>
         <div class="seg" id="opt-grid">
           <button data-grid="15">Pequeño</button><button data-grid="25">Mediano</button><button data-grid="35">Grande</button><button data-grid="45">Enorme</button>

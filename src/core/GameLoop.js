@@ -12,6 +12,8 @@ import { updateDebug } from './Debug.js';
 import { applyQuality } from '../world/Scene.js';
 import { isOnline, updateOnline } from '../online/OnlineGame.js';
 
+let vigNow = 0;
+const vignette = document.getElementById('vignette');
 const _desired = new THREE.Vector3(), _zero = new THREE.Vector3();
 
 const _orbit = new THREE.Vector3(), _lookTarget = new THREE.Vector3();
@@ -58,6 +60,7 @@ function updateCamera(now) {
     camera.lookAt(_look);
     camera.fov += (55 - camera.fov) * 0.1; camera.updateProjectionMatrix();
     state.lastFrame = now; cam.init = false; state.camHideHead = false; camera.near = 0.1;
+    if (vigNow) { vigNow = 0; vignette.style.opacity = 0; }
     if (state.vis.pos.length) followLights(state.vis.pos[0]);
     return;
   }
@@ -70,6 +73,7 @@ function updateCamera(now) {
   // Al morir (o en pausa de menú) se pasa a tercera persona para ver la escena
   const mode = state.gameOverState && state.camMode === 'primera' ? 'tercera' : state.camMode;
   state.camHideHead = mode === 'primera';
+  if (mode === 'fija' || mode === 'cenital' || mode === 'alejada' || mode === 'orbital') { if (vigNow) { vigNow = 0; vignette.style.opacity = 0; } }
   // Cámara fija: el volumen de sombras cubre todo el tablero; en las demás, solo el entorno de la serpiente
   if (mode === 'fija') { setShadowExtent(Math.max(18, Math.min(30, GRID * 0.62))); followLights(_zero); }
   else { setShadowExtent(18); followLights(headPos); }
@@ -79,10 +83,14 @@ function updateCamera(now) {
   if (!cam.init) { cam.init = true; cam.yaw = targetYaw; cam.look.set(headPos.x, 0.5, headPos.z); }
   let dyaw = targetYaw - cam.yaw;
   dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-  cam.yaw += dyaw * (1 - Math.exp(-dt * (mode === 'primera' ? 9 : 3)));
+  // Suavidad de giro ajustable (1 = seco, 10 = muy suave); 5 = valor original
+  cam.yaw += dyaw * (1 - Math.exp(-dt * (mode === 'primera' ? 9 : 3) * 5 / state.turnSmooth));
+  // Viñeta de comodidad: oscurece los bordes mientras la cámara rota
+  const vg = state.comfort && (mode === 'primera' || mode === 'hombro' || mode === 'tercera') ? Math.min(0.6, Math.abs(dyaw) * 0.6) : 0;
+  if (Math.abs(vg - vigNow) > 0.02) { vigNow = vg; vignette.style.opacity = vg.toFixed(2); }
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
   const k = Math.max(0, (GRID - 15) / 30);              // en tableros grandes la cámara se aleja un poco
-  const eating = now - state.lastEatTime <= 100;
+  const eating = !state.comfort && now - state.lastEatTime <= 100;   // en modo comodidad el FOV no pulsa
 
   if (mode === 'primera') {
     // Ojos de la serpiente: justo delante y por encima de la cabeza, mirando ligeramente hacia abajo
@@ -93,7 +101,10 @@ function updateCamera(now) {
   } else {
     camera.near = 0.1;
     let tFov = eating ? 62 : 55;
-    if (mode === 'tercera') {
+    if (mode === 'hombro') {
+      // 1ª persona elevada y algo atrás: se ve la cabeza y el cuerpo (referencia visual estable)
+      _desired.set(headPos.x - fx * 2.6, 2.3, headPos.z - fz * 2.6); _lookTarget.set(headPos.x + fx * 4.5, 0.3, headPos.z + fz * 4.5); tFov = 70;
+    } else if (mode === 'tercera') {
       _desired.set(headPos.x - fx * 7, 9, headPos.z - fz * 7); _lookTarget.set(headPos.x + fx * 2, 0.5, headPos.z + fz * 2);
     } else if (mode === 'alejada') {
       _desired.set(headPos.x - fx * (11 + 6 * k), 15 + 8 * k, headPos.z - fz * (11 + 6 * k)); _lookTarget.set(headPos.x + fx * 3, 0, headPos.z + fz * 3); tFov = 55;

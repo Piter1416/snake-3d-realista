@@ -210,6 +210,12 @@ export function setupUI() {
   // Cámara y tamaño del mapa
   setCamera(state.camMode, true);
   document.querySelectorAll('#opt-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
+  // Comodidad: viñeta al girar, FOV fijo y suavidad de giro
+  const cb = $('btn-comfort'), sm = $('opt-smooth');
+  const syncComfort = () => { cb.textContent = state.comfort ? 'ON' : 'OFF'; };
+  syncComfort(); sm.value = state.turnSmooth; $('lbl-smooth').textContent = state.turnSmooth;
+  cb.addEventListener('click', () => { state.comfort = !state.comfort; localStorage.setItem('snake3d_comfort', state.comfort ? '1' : '0'); syncComfort(); });
+  sm.addEventListener('input', () => { state.turnSmooth = parseFloat(sm.value); $('lbl-smooth').textContent = sm.value; localStorage.setItem('snake3d_smooth', sm.value); });
   const gridBtns = document.querySelectorAll('#opt-grid button');
   const syncGrid = () => gridBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.grid, 10) === GRID));
   syncGrid();

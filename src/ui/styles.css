@@ -165,3 +165,6 @@ canvas { display:block; }
 .seg button.locked { opacity:.4; }
 .roadmap li { align-items:center; } .roadmap li:nth-child(n)::before { content:attr(data-lv); width:44px; color:var(--accent); } .roadmap li.done { opacity:.5; } .roadmap li.done span::after { content:' ✓'; color:var(--accent); }
 #level-overlay { z-index:30; } #level-overlay b { color:var(--accent); font-family:var(--display); } #level-overlay .unl { color:var(--accent-2); margin-top:8px; }
+
+#vignette { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:0; transition:opacity .12s linear;
+  background:radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.92) 100%); }

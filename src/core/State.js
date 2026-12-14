@@ -3,7 +3,7 @@
 export const GRID_SIZES = { pequeño: 15, mediano: 25, grande: 35, enorme: 45 };
 export let GRID = parseInt(localStorage.getItem('snake3d_grid') || '25', 10);
 export function setGrid(n) { GRID = n; localStorage.setItem('snake3d_grid', String(n)); }
-export const CAM_MODES = { primera: 'Primera persona', tercera: 'Tercera persona', alejada: 'Alejada', cenital: 'Cenital', orbital: 'Orbital', fija: 'Fija (todo el mapa)' };
+export const CAM_MODES = { primera: 'Primera persona', hombro: 'Hombro (1ª elevada)', tercera: 'Tercera persona', alejada: 'Alejada', cenital: 'Cenital', orbital: 'Orbital', fija: 'Fija (todo el mapa)' };
 export const TICK_EASY = 200, TICK_NORMAL = 140, TICK_HARD = 90;
 
 export const state = {
@@ -18,6 +18,8 @@ export const state = {
   camMode: localStorage.getItem('snake3d_cam') || 'primera',   // cámara principal: primera persona
   mode: 'campaign',        // 'campaign' (niveles 1–100) | 'free' (modo libre)
   level: 1, goal: 0, eaten: 0, runCoins: 0,
+  comfort: localStorage.getItem('snake3d_comfort') !== '0',        // modo comodidad (anti-mareo)
+  turnSmooth: parseFloat(localStorage.getItem('snake3d_smooth') || '5'),
   inputQueue: [],          // giros pendientes (se consume uno por tick)
   food: { x: 0, y: 0 },
   foodMesh: null,
