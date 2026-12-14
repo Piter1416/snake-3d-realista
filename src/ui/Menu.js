@@ -1,9 +1,9 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
 import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
-import { setCamera } from '../core/Input.js';
 import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
+import { setCamera } from '../core/Input.js';
 import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { THEMES, selectMap } from '../world/Maps.js';
@@ -210,12 +210,6 @@ export function setupUI() {
   // Cámara y tamaño del mapa
   setCamera(state.camMode, true);
   document.querySelectorAll('#opt-cam button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
-  // Comodidad: viñeta al girar, FOV fijo y suavidad de giro
-  const cb = $('btn-comfort'), sm = $('opt-smooth');
-  const syncComfort = () => { cb.textContent = state.comfort ? 'ON' : 'OFF'; };
-  syncComfort(); sm.value = state.turnSmooth; $('lbl-smooth').textContent = state.turnSmooth;
-  cb.addEventListener('click', () => { state.comfort = !state.comfort; localStorage.setItem('snake3d_comfort', state.comfort ? '1' : '0'); syncComfort(); });
-  sm.addEventListener('input', () => { state.turnSmooth = parseFloat(sm.value); $('lbl-smooth').textContent = sm.value; localStorage.setItem('snake3d_smooth', sm.value); });
   const gridBtns = document.querySelectorAll('#opt-grid button');
   const syncGrid = () => gridBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.grid, 10) === GRID));
   syncGrid();

@@ -118,10 +118,12 @@ GitHub Pages solo sirve archivos estáticos, así que el servidor (`server/`) de
 
 En local: `cd server && npm install && npm start` y abre el juego (`ws://localhost:8080` por defecto).
 
-## Cámaras y tamaño del mapa
+## Cámaras, controles y tamaño del mapa
 
-- **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, hombro (1ª elevada), cenital, orbital y fija (todo el mapa sin girar). En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
-- **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan, y el sol/sombras siguen a la serpiente.
+- **Cámara fija (principal):** encuadra todo el tablero sin girar. Se mueve con las **4 flechas** (o WASD) y se hace **zoom con la rueda del ratón** (en móvil: cruceta o deslizar el dedo, y pellizcar para zoom). Al acercarte, la vista pasa a seguir a la serpiente.
+- **Primera persona:** con las **2 flechas** (← → o A / D) giras a izquierda o derecha. Incluye viñeta suave mientras gira para evitar mareo.
+- **C** (o el botón 📷 / Opciones) cambia entre las dos. En el modo online los giros son siempre relativos (◀ ▶).
+- **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan.
 
 ## Progresión: campaña de 100 niveles, monedas y tienda
 

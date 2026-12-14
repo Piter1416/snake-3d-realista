@@ -197,6 +197,7 @@ function enter(mode, size, tickMs) {
   for (const id of ['hud', 'pause-overlay', 'gameover-overlay', 'level-overlay', 'online-dead']) $(id).classList.add('hidden');
   $('online-hud').classList.remove('hidden');
   $('ol-mode').textContent = mode === 'arena' ? 'Arena masiva' : 'Sala ' + (on.roomCode || '');
+  document.body.dataset.play = 'online';
   playMelody('start');
   clearInterval(on.pingTimer); on.pingTimer = setInterval(() => network.ping(), 2000);
   drawHud();
@@ -217,7 +218,7 @@ export function exitOnline(screen = 'main', leave = true) {
   Object.assign(ctx.moonLight.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, far: 70 }); ctx.moonLight.shadow.camera.updateProjectionMatrix();
   ctx.camera.far = 200; ctx.camera.updateProjectionMatrix(); ctx.camera.fov = 55;
   for (const id of ['online-hud', 'online-dead']) $(id).classList.add('hidden');
-  if (!('ontouchstart' in window || navigator.maxTouchPoints > 0)) $('touch-controls').classList.add('hidden');
+  document.body.dataset.play = '';
   state.inMenu = true; state.running = false;
   showMenu(); if (screen !== 'main') showScreen(screen);
 }

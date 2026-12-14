@@ -1,34 +1,53 @@
 // Entrada: teclado y controles táctiles. Giro tipo tanque (solo izquierda/derecha).
 // Los giros se guardan en una cola (máx. 2) que consume un giro por tick, de modo que
 // dos pulsaciones rápidas dentro del mismo tick se aplican en orden y ninguna se pierde.
-import { state, CAM_MODES } from './State.js';
+import { state, CAM_NAMES } from './State.js';
+import { applyTimeOfDay } from '../world/DayNightCycle.js';
 import { createSnake, nextLevel } from '../entities/Snake.js';
 import { showMenu } from '../ui/Overlays.js';
 import { toggleDebug } from './Debug.js';
-import { applyTimeOfDay } from '../world/DayNightCycle.js';
+import { ctx } from '../world/Scene.js';
 
 const MAX_QUEUE = 2;
-const TURN_KEYS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+// La cámara fija mira hacia -Z: arriba de la pantalla = y-1 de la cuadrícula
+const DIR_KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 
+/** Giro relativo (primera persona): -1 izquierda, 1 derecha, calculado sobre el último rumbo pendiente. */
 export function rotateDirection(delta) {
-  if (!state.running || state.paused || state.gameOverState) return;
+  if (!state.running || state.paused || state.gameOverState || state.online) return;
   const q = state.inputQueue;
   if (q.length >= MAX_QUEUE) return;
-  // El giro se calcula sobre el último rumbo pendiente, no sobre el actual
   const base = q.length ? q[q.length - 1] : state.dir;
   q.push(delta === -1 ? { x: base.y, y: -base.x } : { x: -base.y, y: base.x });
 }
 
-export function cycleCamera() {
-  const keys = Object.keys(CAM_MODES);
-  setCamera(keys[(keys.indexOf(state.camMode) + 1) % keys.length]);
+/** Aplica una pulsación según la cámara: fija = 4 direcciones absolutas; primera persona = giros relativos con 2 flechas. */
+function applyKey(code) {
+  if (state.camMode === 'primera') {
+    if (code === 'ArrowLeft' || code === 'KeyA') rotateDirection(-1);
+    else if (code === 'ArrowRight' || code === 'KeyD') rotateDirection(1);
+  } else if (code in DIR_KEYS) setDirection(...DIR_KEYS[code]);
 }
+
 export function setCamera(mode, silent = false) {
-  state.camMode = mode; localStorage.setItem('snake3d_cam', mode);
-  applyTimeOfDay(state.timeOfDay, true);   // la niebla depende de la cámara (la fija ve todo el mapa)
-  const t = document.getElementById('toast');
-  if (t && !silent) { t.textContent = '📷 ' + CAM_MODES[mode]; t.classList.add('show'); clearTimeout(setCamera._t); setCamera._t = setTimeout(() => t.classList.remove('show'), 1400); }
+  state.camMode = mode; localStorage.setItem('snake3d_cam2', mode);
+  document.body.dataset.cam = mode;
+  if (state.running) document.body.dataset.play = 'solo';
+  applyTimeOfDay(state.timeOfDay, true);   // la niebla depende de la cámara
   document.querySelectorAll('#opt-cam button').forEach(b => b.classList.toggle('active', b.dataset.cam === mode));
+  const t = document.getElementById('toast');
+  if (t && !silent) { t.textContent = '📷 ' + CAM_NAMES[mode]; t.classList.add('show'); clearTimeout(setCamera._t); setCamera._t = setTimeout(() => t.classList.remove('show'), 1600); }
+}
+export const toggleCamera = () => setCamera(state.camMode === 'fija' ? 'primera' : 'fija');
+
+/** Dirección absoluta (arriba/abajo/izquierda/derecha según la pantalla). Se ignora la inversión de 180°. */
+export function setDirection(dx, dy) {
+  if (!state.running || state.paused || state.gameOverState || state.online) return;
+  const q = state.inputQueue;
+  if (q.length >= MAX_QUEUE) return;
+  const base = q.length ? q[q.length - 1] : state.dir;
+  if ((dx === base.x && dy === base.y) || (dx === -base.x && dy === -base.y)) return;
+  q.push({ x: dx, y: dy });
 }
 
 function setPaused(p) {
@@ -43,7 +62,7 @@ export function handleKey(e) {
 
   const code = e.code;
   if (code === 'F3') { e.preventDefault(); toggleDebug(); return; }
-  if (code in TURN_KEYS || code === 'Space' || code === 'ArrowUp' || code === 'ArrowDown') e.preventDefault();
+  if (code in DIR_KEYS || code === 'Space') e.preventDefault();
   if (e.repeat) return; // mantener pulsada una tecla no debe encadenar giros
 
   if (state.gameOverState) {
@@ -54,9 +73,9 @@ export function handleKey(e) {
   if (!state.running) return;
   if (code === 'Space') { setPaused(!state.paused); return; }
   if (code === 'Escape') { showMenu(); return; }
-  if (code === 'KeyC') { cycleCamera(); return; }
+  if (code === 'KeyC') { toggleCamera(); return; }
   if (state.paused) return;
-  if (code in TURN_KEYS) rotateDirection(TURN_KEYS[code]);
+  applyKey(code);
 }
 
 // Pausa automática si se pierde el foco (evita morir al cambiar de pestaña)
@@ -67,13 +86,42 @@ export function setupFocusPause() {
 }
 
 export function setupTouch() {
-  const cb = document.getElementById('btn-cam');
-  if (cb) cb.addEventListener('pointerdown', e => { e.preventDefault(); if (state.running) cycleCamera(); });
+  // Cruceta táctil
+  document.querySelectorAll('#dpad button').forEach(b => {
+    const [dx, dy] = b.dataset.d.split(',').map(Number);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); setDirection(dx, dy); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  const cv = ctx.renderer.domElement, ptrs = new Map();
+  // Deslizar el dedo = girar; dos dedos = zoom
+  let pinch = 0;
+  cv.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (ptrs.size === 2) pinch = pinchDist(); });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 2 && pinch) { const d = pinchDist(); zoomBy(pinch / d); pinch = d; return; }
+    if (ptrs.size === 1 && e.pointerType === 'touch' && !state.online) {
+      const dx = p.x - p.x0, dy = p.y - p.y0;
+      if (Math.hypot(dx, dy) > 28) {
+        if (state.camMode === 'primera') { if (Math.abs(dx) > Math.abs(dy)) rotateDirection(Math.sign(dx)); }
+        else Math.abs(dx) > Math.abs(dy) ? setDirection(Math.sign(dx), 0) : setDirection(0, Math.sign(dy));
+        p.x0 = p.x; p.y0 = p.y;
+      }
+    }
+  });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventListener(t, e => { ptrs.delete(e.pointerId); pinch = 0; });
+  const pinchDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  // Rueda del ratón: zoom
+  addEventListener('wheel', e => { if (!state.running || state.online || state.camMode !== 'fija') return; if (e.target.closest?.('.overlay:not(.hidden)') && !state.gameOverState) return; zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: true });
+
+  // Botones ◀ ▶ (primera persona; en online los gestiona OnlineGame)
   for (const [id, d] of [['btn-left', -1], ['btn-right', 1]]) {
     const el = document.getElementById(id);
     if (!el) continue;
-    // pointerdown responde antes que click y sirve para ratón, táctil y lápiz
     el.addEventListener('pointerdown', e => { e.preventDefault(); rotateDirection(d); });
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
+  document.getElementById('btn-cam')?.addEventListener('pointerdown', e => { e.preventDefault(); if (state.running && !state.online) toggleCamera(); });
 }
+
+function zoomBy(f) { state.zoom = Math.min(1.5, Math.max(0.3, state.zoom * f)); }

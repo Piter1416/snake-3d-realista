@@ -40,9 +40,7 @@ function init() {
     setupUI();
     setupOnlineInput();
 
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-      document.getElementById('touch-controls').classList.remove('hidden');
-    }
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
     requestAnimationFrame(animate);
   } catch (err) {
     showFatalError(err);

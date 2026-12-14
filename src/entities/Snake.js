@@ -82,6 +82,7 @@ export function createSnake() {
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('difficulty-label').textContent = state.difficulty;
 
+  document.body.dataset.play = 'solo'; document.body.dataset.cam = state.camMode; state.zoom = 1;
   playMelody('start');
   startBackgroundMusic();
 }

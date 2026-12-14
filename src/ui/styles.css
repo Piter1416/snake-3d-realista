@@ -168,3 +168,17 @@ canvas { display:block; }
 
 #vignette { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:0; transition:opacity .12s linear;
   background:radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.92) 100%); }
+
+#dpad, #touch-controls { display:none; }
+body.touch[data-play="solo"][data-cam="fija"] #dpad { display:grid; }
+body.touch[data-play="solo"][data-cam="primera"] #touch-controls { display:flex; }
+body.touch[data-play="online"] #touch-controls { display:flex; }
+#dpad { position:fixed; right:20px; bottom:20px; z-index:50; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,64px); gap:6px; }
+#dpad button { width:64px; height:64px; border-radius:16px; font-size:22px; color:var(--ink); background:var(--glass); border:1px solid var(--glass-line); backdrop-filter:blur(8px); }
+#dpad button:active { background:rgba(155,227,122,.4); }
+#dpad button:nth-child(1) { grid-column:2; grid-row:1; } #dpad button:nth-child(2) { grid-column:1; grid-row:2; }
+#dpad button:nth-child(3) { grid-column:3; grid-row:2; } #dpad button:nth-child(4) { grid-column:2; grid-row:2; }
+
+#btn-cam { position:absolute; right:20px; top:150px; pointer-events:auto; padding:8px 14px; border-radius:999px; font-size:18px; }
+#vignette { position:fixed; inset:0; pointer-events:none; z-index:9; opacity:0; transition:opacity .12s linear;
+  background:radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.92) 100%); }
