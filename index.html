@@ -53,6 +53,9 @@
     </header>
 
     <section class="screen" data-screen="main">
+      <label class="pl-label" for="pl-name">👤 Jugador</label>
+      <input id="pl-name" class="field" placeholder="Escribe tu nombre para jugar" maxlength="16" autocomplete="off" aria-label="Tu nombre">
+      <p id="pl-msg" class="note"></p>
       <div id="profile">
         <div class="pf-top"><b id="pf-title"></b><span id="pf-coins"></span></div>
         <div class="pf-bar"><i id="pf-bar"></i></div>
@@ -73,7 +76,7 @@
       <button class="btn" data-go="options"><span>Opciones</span></button>
       <button class="btn accent" data-go="arena"><span>🌍 Arena masiva</span><small>Cientos de jugadores · ranking</small></button>
       <button class="btn accent" data-go="multi"><span>👥 Con amigos</span><small>Sala privada hasta 8</small></button>
-      <button class="btn" data-go="ranking"><span>🏆 Ranking</span><small>Diario e histórico</small></button>
+      <button class="btn" data-go="ranking"><span>🏆 Ranking</span><small>Jugadores y online</small></button>
       <button class="btn ghost" data-go="credits"><span>Créditos y controles</span></button>
     </section>
 
@@ -165,7 +168,7 @@
     <section class="screen hidden" data-screen="ranking">
       <button class="back" data-go="main">← Volver</button>
       <h2>🏆 Ranking</h2>
-      <div class="seg" id="rk-tabs"><button class="active" data-tab="daily">Hoy</button><button data-tab="all">Histórico</button></div>
+      <div class="seg" id="rk-tabs"><button class="active" data-tab="local">Jugadores</button><button data-tab="daily">Online hoy</button><button data-tab="all">Online histórico</button></div>
       <p id="rk-prize" class="note"></p>
       <ol id="rk-list" class="rank"></ol>
       <p id="rk-champs" class="note"></p>

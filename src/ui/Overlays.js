@@ -4,7 +4,7 @@ import { stopBackgroundMusic, playMelody, createRattleSound } from '../core/Audi
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { spawnDeathEffect } from '../entities/Particles.js';
 import { startMenuSnake } from '../entities/Snake.js';
-import { profile, completeLevel, MAX_LEVEL, levelConfig, UNLOCKS, titleFor, save } from '../core/Progress.js';
+import { profile, completeLevel, MAX_LEVEL, levelConfig, UNLOCKS, titleFor, save, addCoins } from '../core/Progress.js';
 import { SNAKE_TYPES as ST } from '../entities/SnakeTypes.js';
 import { THEMES } from '../world/Maps.js';
 import { PREYS } from '../entities/Food.js';
@@ -79,7 +79,7 @@ export function levelComplete() {
   stopBackgroundMusic(); playMelody('start');
   const cfg = levelConfig(state.level);
   const bonus = cfg.bonus * (cfg.boss ? 2 : 1);
-  profile.coins += bonus;
+  addCoins(bonus);
   const unlocked = completeLevel(state.level, state.segments.length);
   const last = state.level >= MAX_LEVEL;
   $('lv-title').textContent = last ? '🏆 ¡Campaña completada!' : `🌟 ¡Nivel ${state.level} superado!`;

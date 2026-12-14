@@ -10,8 +10,8 @@ export const STAGE_MAPS = ['bosque', 'desierto', 'sakura', 'playa', 'sabana', 't
 export const stageMap = n => STAGE_MAPS[Math.min(9, Math.floor((n - 1) / 10))];
 
 /** Dificultad del nivel n: presas para pasar, velocidad (factor sobre el tick base) y obstáculos. */
-/** Tamaño del tablero en la campaña: crece con el nivel (15×15 en el 1 → 45×45 desde el 67). */
-export const levelGrid = n => Math.min(45, 15 + Math.floor((n - 1) * 0.45));
+/** Tamaño del tablero en la campaña: crece con el nivel (15×15 en el nivel 1 → 60×60 en el 100; crece a la par que la serpiente). */
+export const levelGrid = n => Math.round(15 + 45 * Math.sqrt((Math.min(n, MAX_LEVEL) - 1) / (MAX_LEVEL - 1)));
 /** Longitud con la que empiezas el nivel: la que tenías al superar el anterior (máx. 22 % del tablero). */
 export const startLength = n => Math.max(1, Math.min(profile.len || 1, Math.floor(levelGrid(n) ** 2 * 0.22)));
 
@@ -48,13 +48,46 @@ export const UNLOCKS = {
 };
 
 // ── Perfil ──────────────────────────────────────────────────────
-const blank = () => ({ level: 1, len: 1, coins: 0, owned: { skins: [], preys: [], maps: [] }, eaten: 0, runs: 0, bestRun: 0 });
+const blank = () => ({ level: 1, len: 1, points: 0, coins: 0, owned: { skins: [], preys: [], maps: [] }, eaten: 0, runs: 0, bestRun: 0 });
 export const profile = (() => {
   try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); }
 })();
 const listeners = new Set();
 export const onProfile = fn => listeners.add(fn);
-export function save() { localStorage.setItem(KEY, JSON.stringify(profile)); listeners.forEach(f => f(profile)); }
+// ── Jugadores: cada nombre tiene su propio perfil (nivel, monedas, desbloqueos, puntos) en este dispositivo ──
+const PKEY = 'snake3d_players_v1';
+let players = null;
+try { players = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch { players = null; }
+let current = (localStorage.getItem('snake3d_name') || '').trim();
+const snapshot = () => JSON.parse(JSON.stringify(profile));
+const keyOf = n => n.trim().toLowerCase();
+const replaceProfile = data => { for (const k of Object.keys(profile)) delete profile[k]; Object.assign(profile, blank(), data); };
+
+export function save() {
+  localStorage.setItem(KEY, JSON.stringify(profile));
+  if (current) { players = players || {}; players[keyOf(current)] = { name: current, data: snapshot() }; localStorage.setItem(PKEY, JSON.stringify(players)); }
+  listeners.forEach(f => f(profile));
+}
+export const currentPlayer = () => current;
+
+/** Cambia de jugador por nombre: guarda el perfil actual y carga el del nuevo (o uno en blanco). */
+export function switchPlayer(name) {
+  name = name.trim();
+  if (!name || keyOf(name) === keyOf(current)) { if (name && name !== current) { current = name; save(); } return; }
+  const first = !players;                       // primera vez: el progreso que ya había pasa a ser de este jugador
+  if (current) save();
+  players = players || {};
+  current = name; localStorage.setItem('snake3d_name', name);
+  const known = players[keyOf(name)];
+  if (!first) replaceProfile(known ? known.data : blank());
+  save();
+}
+
+/** Ranking local: todos los jugadores de este dispositivo ordenados por puntos. */
+export function allPlayers() {
+  const list = Object.values(players || {}).map(p => ({ name: p.name, level: p.data.level, points: p.data.points || 0, eaten: p.data.eaten || 0 }));
+  return list.sort((a, b) => b.points - a.points || b.level - a.level);
+}
 
 export function isOwned(kind, key) {
   const u = UNLOCKS[kind][key];
@@ -73,7 +106,7 @@ export function buy(kind, key) {
   return { ok: true, msg: '¡Desbloqueado!' };
 }
 
-export function addCoins(n) { profile.coins += n; }
+export function addCoins(n) { profile.coins += n; profile.points = (profile.points || 0) + n; }   // los puntos no se gastan en la tienda
 export function addEaten() { profile.eaten++; }
 
 /** Sube al siguiente nivel de campaña (si es el máximo alcanzado). Devuelve lo que se desbloquea con ese nivel. */

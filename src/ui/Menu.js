@@ -3,6 +3,7 @@ import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core
 import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, levelGrid, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
+import { switchPlayer, currentPlayer, allPlayers } from '../core/Progress.js';
 import { obstacleName } from '../entities/Obstacles.js';
 import { setCamera, setZoom } from '../core/Input.js';
 import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
@@ -98,12 +99,40 @@ function buildCards() {
 
 // Perfil, selector de nivel y bloqueos de tamaños de mapa
 let selLevel = 1;
+
+/** Nombre del jugador: obligatorio antes de jugar. Cada nombre tiene su propio perfil y puntos en el ranking. */
+function commitName() {
+  const n = $('pl-name').value.trim();
+  if (!n) return false;
+  if (n !== currentPlayer()) { switchPlayer(n); selLevel = profile.level; refreshProfile(); }
+  return true;
+}
+export function requireName() {
+  if (commitName()) { $('pl-msg').textContent = ''; return true; }
+  showScreen('main');
+  $('pl-msg').textContent = '⚠ Escribe tu nombre para jugar y salir en el ranking.';
+  $('pl-name').classList.add('bad'); $('pl-name').focus();
+  return false;
+}
+function setupPlayerName() {
+  const input = $('pl-name');
+  input.value = currentPlayer() || localStorage.getItem('snake3d_name') || '';
+  if (input.value.trim()) commitName();
+  input.addEventListener('input', () => {
+    input.classList.remove('bad'); $('pl-msg').textContent = '';
+    ['mp-name', 'fr-name'].forEach(id => { $(id).value = input.value; });
+  });
+  input.addEventListener('change', commitName);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { commitName(); input.blur(); } e.stopPropagation(); });
+  ['mp-name', 'fr-name'].forEach(id => $(id).addEventListener('input', () => { input.value = $(id).value; }));
+}
+
 function refreshProfile() {
   const lvl = profile.level;
   $('pf-title').textContent = `Nivel ${lvl} · ${titleFor(lvl)}`;
   $('pf-coins').textContent = `🪙 ${profile.coins}`;
   $('pf-bar').style.width = Math.min(100, (lvl - 1) / (MAX_LEVEL - 1) * 100) + '%';
-  $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas comidas`;
+  $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas · ${profile.points || 0} puntos`;
   selLevel = Math.max(1, Math.min(selLevel, lvl));
   const cfg = levelConfig(selLevel);
   $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGrid(selLevel)}×${levelGrid(selLevel)} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} ${obstacleName(stageMap(selLevel)).toLowerCase()}</small>`;
@@ -161,8 +190,10 @@ export function setupUI() {
   refreshProfile();
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
+  setupPlayerName();
   const touch = () => navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
   const start = mode => {
+    if (!requireName()) return;
     initAudio(); preview.stop(); preyPreview.stop(); state.mode = mode; state.level = selLevel; createSnake();
     // En teléfonos no hay rueda ni teclado: antes de empezar se configura zoom, cámara y controles (la partida espera)
     if (touch()) { state.paused = true; $('prestart').classList.remove('hidden'); setCamera(state.camMode, true); }
@@ -272,9 +303,9 @@ function setupLobby() {
     else if (m.t === 'ranking') renderRanking(m);
   });
 
-  $('ar-play').addEventListener('click', () => { initAudio(); $('ar-status').textContent = ''; run($('ar-status'), () => joinArena()); });
-  $('mp-create').addEventListener('click', () => run(status, () => network.createRoom(myName(), mySkin())));
-  $('mp-join').addEventListener('click', () => run(status, () => network.joinRoom($('mp-code').value.trim(), myName(), mySkin())));
+  $('ar-play').addEventListener('click', () => { if (!requireName()) return; initAudio(); $('ar-status').textContent = ''; run($('ar-status'), () => joinArena()); });
+  $('mp-create').addEventListener('click', () => requireName() && run(status, () => network.createRoom(myName(), mySkin())));
+  $('mp-join').addEventListener('click', () => requireName() && run(status, () => network.joinRoom($('mp-code').value.trim(), myName(), mySkin())));
   $('mp-start').addEventListener('click', () => { initAudio(); network.startGame(); });
   $('mp-copy').addEventListener('click', async () => {
     if (!room) return;
@@ -289,18 +320,24 @@ function setupLobby() {
   });
 
   // Ranking
-  let rank = null, tab = 'daily';
+  let rank = null, tab = 'local';
+  const renderLocal = () => {
+    const rows = allPlayers(), me = currentPlayer().toLowerCase();
+    $('rk-prize').textContent = 'Jugadores de este dispositivo, por puntos (1 punto por presa + bonus de nivel).';
+    $('rk-status').textContent = ''; $('rk-champs').textContent = '';
+    $('rk-list').innerHTML = rows.length ? rows.map((r, i) => `<li${r.name.toLowerCase() === me ? ' class="me"' : ''}><span>${i + 1}. ${esc(r.name)} · nivel ${r.level}</span><b>${r.points}</b></li>`).join('') : '<li><span>Aún no hay jugadores. Escribe tu nombre y juega.</span></li>';
+  };
   const renderRanking = m => {
-    rank = m; $('rk-status').textContent = '';
+    rank = m; if (tab === 'local') return renderLocal(); $('rk-status').textContent = '';
     $('rk-prize').innerHTML = `Premio del día (${m.day}): <b>${esc(m.prize)}</b>`;
     const rows = rank[tab] || [];
     $('rk-list').innerHTML = rows.length ? rows.map(r => `<li><span>${esc(r.name)}</span><b>${r.score}</b></li>`).join('') : '<li><span>Aún no hay puntuaciones. ¡Sé el primero!</span></li>';
     $('rk-champs').innerHTML = m.champions?.length ? 'Campeones recientes: ' + m.champions.map(c => `${c.day.slice(5)} <b>${esc(c.name)}</b> (${c.score})`).join(' · ') : '';
   };
   document.querySelectorAll('#rk-tabs button').forEach(b => b.addEventListener('click', () => {
-    tab = b.dataset.tab; document.querySelectorAll('#rk-tabs button').forEach(x => x.classList.toggle('active', x === b)); if (rank) renderRanking(rank);
+    tab = b.dataset.tab; document.querySelectorAll('#rk-tabs button').forEach(x => x.classList.toggle('active', x === b)); if (tab === 'local') renderLocal(); else if (rank) renderRanking(rank); else rankingLoader();
   }));
-  rankingLoader = () => run($('rk-status'), () => network.requestRanking());
+  rankingLoader = () => { if (tab === 'local') renderLocal(); else run($('rk-status'), () => network.requestRanking()); };
 
   // Enlace de invitación: ?sala=CODIGO[&ws=...]
   const q = new URLSearchParams(location.search);

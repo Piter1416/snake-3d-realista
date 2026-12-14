@@ -191,3 +191,8 @@ body[data-pad="swipe"][data-play="solo"] #dpad, body[data-pad="swipe"][data-play
   background:var(--glass); border-top:1px solid var(--glass-line); backdrop-filter:blur(16px); border-radius:20px 20px 0 0; max-width:520px; margin:0 auto; }
 #prestart.hidden { display:none; } #prestart h3 { font-family:var(--display); font-size:20px; }
 #prestart input[type=range], #opt-zoom { width:100%; }
+
+.pl-label { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; margin-bottom:4px; display:block; }
+#pl-name.bad { border-color:#ff6b5a; box-shadow:0 0 0 2px rgba(255,107,90,.25); }
+#pl-msg { min-height:0; margin:4px 0 8px; color:#ffb4a8; } #pl-msg:empty { display:none; }
+.rank li.me { background:rgba(255,255,255,.1); border-radius:8px; }
