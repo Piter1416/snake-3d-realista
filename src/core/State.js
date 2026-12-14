@@ -16,6 +16,8 @@ export const state = {
   dir: { x: 1, y: 0 },
   nextDir: { x: 1, y: 0 },
   camMode: localStorage.getItem('snake3d_cam') || 'primera',   // cámara principal: primera persona
+  mode: 'campaign',        // 'campaign' (niveles 1–100) | 'free' (modo libre)
+  level: 1, goal: 0, eaten: 0, runCoins: 0,
   inputQueue: [],          // giros pendientes (se consume uno por tick)
   food: { x: 0, y: 0 },
   foodMesh: null,

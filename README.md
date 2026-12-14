@@ -122,3 +122,11 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 
 - **Cámaras** (tecla **C**, botón 📷 en móvil u Opciones): 1ª persona (por defecto), 3ª persona, alejada, cenital y orbital. En 1ª persona la cabeza no se dibuja y al morir pasa a 3ª persona.
 - **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan, y el sol/sombras siguen a la serpiente.
+
+## Progresión: campaña de 100 niveles, monedas y tienda
+
+- **Campaña (niveles 1–100):** cada nivel pide más presas (5 → 30), la serpiente va más rápida (hasta el doble en el nivel 100) y, desde el nivel 5, aparecen rocas (siempre dejando el tablero conexo). Cada 10 niveles hay un **nivel jefe** (más presas, doble bonus) y cambia el **mapa**: 10 etapas, una por cada mapa.
+- **Monedas 🪙:** cada presa comida da monedas (más en niveles altos) y cada nivel superado da un bonus. Se gastan en el menú: pulsa dos veces una tarjeta bloqueada para comprarla.
+- **Desbloqueos:** serpientes, presas, mapas y tamaños de tablero exigen un nivel mínimo y, algunos, un precio. La pantalla **Progreso** muestra el camino completo. Títulos por tramo (Huevo → Ouroboros).
+- **Modo libre:** sin niveles, con el mapa, la presa y la dificultad que elijas (las presas también dan monedas).
+- El progreso se guarda en el navegador (`localStorage`), no en una cuenta: se puede borrar o editar. El ranking online sí lo valida el servidor.

@@ -194,7 +194,7 @@ function enter(mode, size, tickMs) {
   ctx.camera.far = 320; ctx.camera.clearViewOffset(); ctx.camera.updateProjectionMatrix();
 
   $('menu').classList.add('hidden');
-  for (const id of ['hud', 'pause-overlay', 'gameover-overlay', 'online-dead']) $(id).classList.add('hidden');
+  for (const id of ['hud', 'pause-overlay', 'gameover-overlay', 'level-overlay', 'online-dead']) $(id).classList.add('hidden');
   $('online-hud').classList.remove('hidden');
   $('ol-mode').textContent = mode === 'arena' ? 'Arena masiva' : 'Sala ' + (on.roomCode || '');
   playMelody('start');

@@ -1,9 +1,10 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
 import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
 import { setCamera } from '../core/Input.js';
+import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
-import { createSnake, startMenuSnake } from '../entities/Snake.js';
+import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
 import { THEMES, selectMap } from '../world/Maps.js';
 import { applyTimeOfDay, setTimeListener, formatClock } from '../world/DayNightCycle.js';
@@ -25,6 +26,8 @@ export function showScreen(name) {
   if (name === 'snakes') preview.start(state.snakeType); else preview.stop();
   if (name === 'food') preyPreview.start(state.foodType); else preyPreview.stop();
   if (name === 'ranking') rankingLoader();
+  if (name === 'progress') buildRoadmap();
+  if (name === 'main') refreshProfile();
   if (name === 'arena') $('ar-skin').textContent = SNAKE_TYPES[state.snakeType].nombre;
 }
 
@@ -41,45 +44,83 @@ function renderStats() {
     `<li>Cascabel <b>${c.rattle ? 'sí' : 'no'}</b></li><li>Cabeza <b>${c.head === 'triangular' ? 'triangular' : 'redonda'}</b></li>`;
 }
 
+let armed = null;   // tarjeta bloqueada a la espera de confirmar la compra
+
+/** Crea una tarjeta; si está bloqueada, un clic informa o compra (con confirmación). */
+function makeCard({ kind, key, selected, html, onUse }) {
+  const b = document.createElement('button'), owned = isOwned(kind, key), li = UNLOCKS[kind][key] && lockInfo(kind, key);
+  b.className = 'card' + (selected && owned ? ' sel' : '') + (owned ? '' : ' locked'); b.dataset.key = key;
+  b.innerHTML = html + (owned ? '' : `<span class="lk">🔒 ${li.levelOk ? li.cost + ' 🪙' : 'Nivel ' + li.lvl + (li.cost ? ' · ' + li.cost + ' 🪙' : '')}</span>`);
+  b.addEventListener('click', () => {
+    if (owned) { onUse(b); return; }
+    if (!li.levelOk) return toast(`🔒 Alcanza el nivel ${li.lvl} (ahora ${profile.level})`);
+    if (profile.coins < li.cost) return toast(`🪙 Te faltan ${li.cost - profile.coins} monedas`);
+    if (armed !== b) { armed = b; b.classList.add('armed'); toast(`Pulsa otra vez para comprar por ${li.cost} 🪙`); setTimeout(() => { if (armed === b) { armed = null; b.classList.remove('armed'); } }, 3000); return; }
+    const r = buy(kind, key); toast(r.ok ? '✅ ' + r.msg : r.msg); armed = null;
+  });
+  return b;
+}
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
 function buildCards() {
-  const sl = $('snake-list'), ml = $('map-list');
-  sl.innerHTML = ''; ml.innerHTML = '';
+  const sl = $('snake-list'), ml = $('map-list'), fl = $('food-list');
+  sl.innerHTML = ''; ml.innerHTML = ''; fl.innerHTML = '';
   for (const [key, c] of Object.entries(SNAKE_TYPES)) {
-    const b = document.createElement('button');
-    b.className = 'card' + (key === state.snakeType ? ' sel' : ''); b.dataset.key = key;
-    b.innerHTML = `<div class="sw" style="background:linear-gradient(90deg,${hex(c.colorHead)},${hex(c.pattern === 'coral' ? c.accent : c.colorTail)},${hex(c.accent)})"></div><b>${c.nombre}</b>`;
-    b.addEventListener('click', () => {
-      state.snakeType = key; localStorage.setItem('snake3d_snake', key);
-      sl.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
-      preview.setType(key); renderStats(); updateLabels();
-      if (state.inMenu) startMenuSnake();
-    });
-    sl.appendChild(b);
+    sl.appendChild(makeCard({ kind: 'skins', key, selected: key === state.snakeType,
+      html: `<div class="sw" style="background:linear-gradient(90deg,${hex(c.colorHead)},${hex(c.pattern === 'coral' ? c.accent : c.colorTail)},${hex(c.accent)})"></div><b>${c.nombre}</b>`,
+      onUse: b => {
+        state.snakeType = key; localStorage.setItem('snake3d_snake', key);
+        sl.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
+        preview.setType(key); renderStats(); updateLabels();
+        if (state.inMenu) startMenuSnake();
+      } }));
   }
-  const fl = $('food-list'); fl.innerHTML = '';
   const foods = [...Object.entries(PREYS), [PREY_MIX, { nombre: 'Surtido', desc: 'Una presa distinta cada vez', color: 0xc9a050 }]];
   for (const [key, f] of foods) {
-    const b = document.createElement('button');
-    b.className = 'card' + (key === state.foodType ? ' sel' : ''); b.dataset.key = key;
-    b.innerHTML = `<div class="sw" style="background:${hex(f.color)}"></div><b>${f.nombre}</b><span>${f.desc}</span>`;
-    b.addEventListener('click', () => {
-      state.foodType = key; localStorage.setItem('snake3d_food', key);
-      fl.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
-      preyPreview.set(key); updateLabels();
-    });
-    fl.appendChild(b);
+    fl.appendChild(makeCard({ kind: 'preys', key, selected: key === state.foodType,
+      html: `<div class="sw" style="background:${hex(f.color)}"></div><b>${f.nombre}</b><span>${f.desc}</span>`,
+      onUse: b => {
+        state.foodType = key; localStorage.setItem('snake3d_food', key);
+        fl.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
+        preyPreview.set(key); updateLabels();
+      } }));
   }
   for (const [key, m] of Object.entries(THEMES)) {
-    const b = document.createElement('button');
-    b.className = 'card' + (key === state.currentTheme ? ' sel' : ''); b.dataset.key = key;
-    b.innerHTML = `<div class="sw" style="background:linear-gradient(90deg,${hex(m.bg)},${hex(m.suelo)},${hex(m.seto)})"></div><b>${m.nombre}</b><span>${m.desc}</span>`;
-    b.addEventListener('click', () => {
-      selectMap(key);
-      ml.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b));
-      updateLabels();
-    });
-    ml.appendChild(b);
+    ml.appendChild(makeCard({ kind: 'maps', key, selected: key === state.currentTheme,
+      html: `<div class="sw" style="background:linear-gradient(90deg,${hex(m.bg)},${hex(m.suelo)},${hex(m.seto)})"></div><b>${m.nombre}</b><span>${m.desc}</span>`,
+      onUse: b => { selectMap(key); ml.querySelectorAll('.card').forEach(x => x.classList.toggle('sel', x === b)); updateLabels(); } }));
   }
+}
+
+// Perfil, selector de nivel y bloqueos de tamaños de mapa
+let selLevel = 1;
+function refreshProfile() {
+  const lvl = profile.level;
+  $('pf-title').textContent = `Nivel ${lvl} · ${titleFor(lvl)}`;
+  $('pf-coins').textContent = `🪙 ${profile.coins}`;
+  $('pf-bar').style.width = Math.min(100, (lvl - 1) / (MAX_LEVEL - 1) * 100) + '%';
+  $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas comidas`;
+  selLevel = Math.max(1, Math.min(selLevel, lvl));
+  const cfg = levelConfig(selLevel);
+  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} rocas</small>`;
+  $('btn-play').textContent = `Campaña · Nivel ${selLevel}`;
+  $('lv-prev').disabled = selLevel <= 1; $('lv-next').disabled = selLevel >= lvl;
+  document.querySelectorAll('#opt-grid button').forEach(b => {
+    const ok = isOwned('grids', b.dataset.grid);
+    b.classList.toggle('locked', !ok); b.title = ok ? '' : `Se desbloquea en el nivel ${UNLOCKS.grids[b.dataset.grid][0]}`;
+  });
+}
+
+function buildRoadmap() {
+  const rows = [];
+  const names = { skins: k => '🐍 ' + SNAKE_TYPES[k].nombre, preys: k => '🍎 ' + (k === PREY_MIX ? 'Presas surtidas' : PREYS[k].nombre), maps: k => '🗺️ ' + THEMES[k].nombre, grids: k => `📐 Mapa ${k}×${k}` };
+  for (const [kind, table] of Object.entries(UNLOCKS)) for (const [k, [lvl, cost]] of Object.entries(table)) if (lvl > 1 || cost) rows.push({ lvl, text: names[kind](k) + (cost ? ` · ${cost} 🪙` : ''), done: isOwned(kind, k) });
+  rows.sort((a, b) => a.lvl - b.lvl);
+  $('pg-sum').innerHTML = `Nivel <b>${profile.level}</b> de ${MAX_LEVEL} · <b>${titleFor(profile.level)}</b> · 🪙 ${profile.coins}. Cada presa da monedas (más en niveles altos); al superar un nivel ganas un bonus. Cada 10 niveles hay un jefe y un mapa nuevo.`;
+  $('pg-list').innerHTML = rows.map(r => `<li data-lv="Nv ${r.lvl}" class="${r.done ? 'done' : ''}"><span>${r.text}</span></li>`).join('');
 }
 
 // Efecto "magnético": el botón se desplaza un poco hacia el cursor
@@ -97,13 +138,32 @@ function setupMagnetic() {
   });
 }
 
+// Si lo guardado ya no está disponible (p. ej. perfil nuevo), vuelve a lo primero que sí se posee
+function fixLockedSelections() {
+  const first = (kind, fallback) => Object.keys(UNLOCKS[kind]).find(k => isOwned(kind, k)) || fallback;
+  if (!isOwned('skins', state.snakeType)) state.snakeType = first('skins', 'cascabel');
+  if (state.foodType !== 'manzana' && !isOwned('preys', state.foodType)) state.foodType = 'manzana';
+  if (!isOwned('maps', state.currentTheme)) { state.currentTheme = 'bosque'; localStorage.setItem('snake3d_theme', 'bosque'); }
+  if (!isOwned('grids', GRID)) setGrid(25);
+}
+
 export function setupUI() {
   preview = createSnakePreview($('snake-preview'));
   preyPreview = createPreyPreview($('food-preview'));
-  buildCards(); renderStats(); updateLabels(); setupMagnetic();
+  fixLockedSelections();
+  buildCards(); renderStats(); updateLabels(); setupMagnetic(); refreshProfile();
+  onProfile(() => { if (!state.inMenu) return; buildCards(); refreshProfile(); updateLabels(); });
+  selLevel = profile.level;
+  $('lv-prev').addEventListener('click', () => { selLevel--; refreshProfile(); });
+  $('lv-next').addEventListener('click', () => { selLevel++; refreshProfile(); });
+  refreshProfile();
 
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
-  $('btn-play').addEventListener('click', () => { initAudio(); preview.stop(); preyPreview.stop(); createSnake(); });
+  const start = mode => { initAudio(); preview.stop(); preyPreview.stop(); state.mode = mode; state.level = selLevel; createSnake(); };
+  $('btn-play').addEventListener('click', () => start('campaign'));
+  $('btn-free').addEventListener('click', () => start('free'));
+  $('btn-next').addEventListener('click', () => nextLevel());
+  $('btn-lv-menu').addEventListener('click', () => { $('level-overlay').classList.add('hidden'); selLevel = profile.level; showMenu(); refreshProfile(); });
 
   document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
     state.difficulty = btn.dataset.diff;
@@ -156,6 +216,7 @@ export function setupUI() {
   gridBtns.forEach(b => b.addEventListener('click', () => {
     const n = parseInt(b.dataset.grid, 10);
     if (n === GRID) return;
+    if (!isOwned('grids', n)) return toast(`🔒 Se desbloquea en el nivel ${UNLOCKS.grids[n][0]}`);
     setGrid(n); createBoard(); applyTheme(); startMenuSnake(); syncGrid();
   }));
 

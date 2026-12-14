@@ -20,6 +20,8 @@
   <div class="hud-left">
     <div>🐍 <span id="score">0</span></div>
     <div>⭐ <span id="highscore">0</span></div>
+    <div id="hud-goal">🎯 <span id="goal">0/5</span></div>
+    <div>🪙 <span id="hud-coins">0</span></div>
   </div>
   <div class="hud-right">
     <div>🕒 <span id="clock">12:00</span></div>
@@ -39,12 +41,20 @@
     </header>
 
     <section class="screen" data-screen="main">
-      <button id="btn-play" class="btn primary">Jugar</button>
+      <div id="profile">
+        <div class="pf-top"><b id="pf-title"></b><span id="pf-coins"></span></div>
+        <div class="pf-bar"><i id="pf-bar"></i></div>
+        <small id="pf-sub"></small>
+      </div>
+      <button id="btn-play" class="btn primary">Campaña</button>
+      <div class="seg" id="lv-pick"><button id="lv-prev" aria-label="Nivel anterior">◀</button><span id="lv-sel"></span><button id="lv-next" aria-label="Nivel siguiente">▶</button></div>
+      <button id="btn-free" class="btn"><span>Modo libre</span><small>Sin niveles, tu mapa y tu presa</small></button>
       <div class="seg" id="difficulty" role="group" aria-label="Dificultad">
         <button class="diff-btn" data-diff="Fácil">Fácil</button>
         <button class="diff-btn active" data-diff="Normal">Normal</button>
         <button class="diff-btn" data-diff="Difícil">Difícil</button>
       </div>
+      <button class="btn" data-go="progress"><span>📈 Progreso</span><small>Recompensas hasta el nivel 100</small></button>
       <button class="btn" data-go="snakes"><span>Serpiente</span><small id="lbl-snake"></small></button>
       <button class="btn" data-go="food"><span>Presa</span><small id="lbl-food"></small></button>
       <button class="btn" data-go="maps"><span>Mapas</span><small id="lbl-map"></small></button>
@@ -53,6 +63,13 @@
       <button class="btn accent" data-go="multi"><span>👥 Con amigos</span><small>Sala privada hasta 8</small></button>
       <button class="btn" data-go="ranking"><span>🏆 Ranking</span><small>Diario e histórico</small></button>
       <button class="btn ghost" data-go="credits"><span>Créditos y controles</span></button>
+    </section>
+
+    <section class="screen hidden" data-screen="progress">
+      <button class="back" data-go="main">← Volver</button>
+      <h2>📈 Progreso</h2>
+      <p id="pg-sum" class="note"></p>
+      <ol id="pg-list" class="rank roadmap"></ol>
     </section>
 
     <section class="screen hidden" data-screen="snakes">
@@ -171,12 +188,22 @@
   <h2 id="gameover-title">💫 FIN DE PARTIDA</h2>
   <div class="final-scores">
     <p>Presas: <b id="final-score">0</b></p>
+    <p>Monedas: <b id="final-coins">+0</b></p>
     <p>Récord: <b id="final-highscore">0</b></p>
     <p id="new-record" class="new-record hidden">🌟 ¡NUEVO RÉCORD!</p>
   </div>
   <div class="buttons">
     <button id="btn-restart" class="btn primary">Reintentar</button>
     <button id="btn-menu" class="btn">Menú</button>
+  </div>
+</div>
+
+<div id="level-overlay" class="overlay hidden">
+  <h2 id="lv-title"></h2>
+  <div id="lv-body" class="final-scores"></div>
+  <div class="buttons">
+    <button id="btn-next" class="btn primary">Siguiente nivel</button>
+    <button id="btn-lv-menu" class="btn">Menú</button>
   </div>
 </div>
 

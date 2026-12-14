@@ -6,6 +6,7 @@ import { ctx } from '../world/Scene.js';
 import { victory } from '../ui/Overlays.js';
 import { stdMat, detailMat } from '../world/Materials.js';
 import * as M from '../world/Models.js';
+import { isObstacle } from './Obstacles.js';
 
 export function gridToWorld(gx, gy) {
   return new THREE.Vector3(gx - GRID / 2 + 0.5, 0.5, gy - GRID / 2 + 0.5);
@@ -62,7 +63,7 @@ export function createPreyMesh(key) {
 export function spawnFood() {
   const occupied = new Set(state.segments.map(s => s.x + ',' + s.y));
   const free = [];
-  for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) if (!occupied.has(x + ',' + y)) free.push({ x, y });
+  for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) if (!occupied.has(x + ',' + y) && !isObstacle(x, y)) free.push({ x, y });
   if (free.length === 0) { victory(); return; }
   state.food = free[Math.floor(Math.random() * free.length)];
   clearFood();

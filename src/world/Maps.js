@@ -216,3 +216,12 @@ export function selectMap(id) {
   state.timeOfDay = THEMES[id].startTime ?? 0.4; // cada mapa arranca a su hora característica
   applyTheme();
 }
+
+/** Cambia de mapa sin guardarlo como preferencia (lo usa la campaña, que fija el mapa por nivel). */
+export function useTheme(id) {
+  if (!THEMES[id] || state.currentTheme === id) return;
+  state.currentTheme = id;
+  state.timeOfDay = THEMES[id].startTime ?? 0.4;
+  applyTheme();
+}
+export const savedTheme = () => (THEMES[localStorage.getItem('snake3d_theme')] ? localStorage.getItem('snake3d_theme') : 'bosque');

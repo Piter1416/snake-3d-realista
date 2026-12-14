@@ -2,7 +2,7 @@
 // Los giros se guardan en una cola (máx. 2) que consume un giro por tick, de modo que
 // dos pulsaciones rápidas dentro del mismo tick se aplican en orden y ninguna se pierde.
 import { state, CAM_MODES } from './State.js';
-import { createSnake } from '../entities/Snake.js';
+import { createSnake, nextLevel } from '../entities/Snake.js';
 import { showMenu } from '../ui/Overlays.js';
 import { toggleDebug } from './Debug.js';
 
@@ -45,7 +45,7 @@ export function handleKey(e) {
   if (e.repeat) return; // mantener pulsada una tecla no debe encadenar giros
 
   if (state.gameOverState) {
-    if (code === 'Space') createSnake();
+    if (code === 'Space') { if (!document.getElementById('level-overlay').classList.contains('hidden')) nextLevel(); else createSnake(); }
     if (code === 'Escape') showMenu();
     return;
   }
