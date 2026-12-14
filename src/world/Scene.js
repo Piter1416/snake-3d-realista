@@ -137,30 +137,7 @@ export function createBoard() {
   outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; outer.receiveShadow = true;
   board.add(outer);
 
-  const h = 0.6, t = 0.3, half = GRID / 2;
-  const walls = [
-    { p: [0, h / 2, -half - t / 2], s: [GRID + t * 2, h, t] },
-    { p: [0, h / 2, half + t / 2], s: [GRID + t * 2, h, t] },
-    { p: [-half - t / 2, h / 2, 0], s: [t, h, GRID + t * 2] },
-    { p: [half + t / 2, h / 2, 0], s: [t, h, GRID + t * 2] },
-  ];
-  const bushGeo = new THREE.IcosahedronGeometry(0.3, 1);
-  const nb = Math.max(4, Math.round(GRID / 2.5));
-  for (const w of walls) {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(...w.s), ctx.wallMat);
-    base.position.set(...w.p);
-    base.castShadow = base.receiveShadow = true;
-    board.add(base);
-    for (let i = 0; i < nb; i++) {
-      const pos = -half + 1 + (i / (nb - 1)) * (GRID - 2);
-      const bush = new THREE.Mesh(bushGeo, ctx.bushMat);
-      if (w.p[2] !== 0) bush.position.set(pos, h / 2 + 0.3, w.p[2]);
-      else bush.position.set(w.p[0], h / 2 + 0.3, pos);
-      bush.scale.setScalar(0.7 + Math.random() * 0.3);
-      bush.castShadow = true;
-      board.add(bush);
-    }
-  }
+  // Los bordes del tablero (cercas, muros) los construye world/Border.js según el mapa
 
   if (!ctx.starsMesh) {
     const starCount = 80;

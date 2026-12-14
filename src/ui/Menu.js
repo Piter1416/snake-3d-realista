@@ -1,8 +1,9 @@
 // Menú principal: pantallas, selector de serpiente (con preview 3D), mapas y opciones.
 import { state, TICK_EASY, TICK_NORMAL, TICK_HARD, GRID, setGrid } from '../core/State.js';
-import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, stageMap } from '../core/Progress.js';
+import { profile, onProfile, isOwned, lockInfo, buy, UNLOCKS, MAX_LEVEL, titleFor, levelConfig, levelGoal, levelGrid, stageMap } from '../core/Progress.js';
 import { audio, initAudio, stopBackgroundMusic, startBackgroundMusic, setMasterVolume } from '../core/Audio.js';
 import { toggleDebug } from '../core/Debug.js';
+import { obstacleName } from '../entities/Obstacles.js';
 import { setCamera, setZoom } from '../core/Input.js';
 import { createSnake, startMenuSnake, nextLevel } from '../entities/Snake.js';
 import { SNAKE_TYPES } from '../entities/SnakeTypes.js';
@@ -105,7 +106,7 @@ function refreshProfile() {
   $('pf-sub').textContent = `Campaña ${lvl}/${MAX_LEVEL} · ${profile.eaten} presas comidas`;
   selLevel = Math.max(1, Math.min(selLevel, lvl));
   const cfg = levelConfig(selLevel);
-  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} rocas</small>`;
+  $('lv-sel').innerHTML = `Nivel ${selLevel}${cfg.boss ? ' 👑' : ''}<br><small>${THEMES[stageMap(selLevel)].nombre} · ${levelGrid(selLevel)}×${levelGrid(selLevel)} · ${levelGoal(selLevel)} presas · ${cfg.obstacles} ${obstacleName(stageMap(selLevel)).toLowerCase()}</small>`;
   $('btn-play').textContent = `Campaña · Nivel ${selLevel}`;
   $('lv-prev').disabled = selLevel <= 1; $('lv-next').disabled = selLevel >= lvl;
   document.querySelectorAll('#opt-grid button').forEach(b => {

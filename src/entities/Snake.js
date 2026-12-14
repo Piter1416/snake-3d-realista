@@ -2,7 +2,8 @@
 // La lógica de cuadrícula (segments) es la original; aquí se interpola la posición visual
 // de cada punto entre ticks y se reconstruye el tubo cada frame.
 import * as THREE from 'three';
-import { GRID, state } from '../core/State.js';
+import { GRID, state, setGrid, savedGrid } from '../core/State.js';
+import { createBoard } from '../world/Scene.js';
 import { ctx } from '../world/Scene.js';
 import { gridToWorld, spawnFood, clearFood } from './Food.js';
 import { spawnEatEffect, spawnParticles } from './Particles.js';
@@ -10,9 +11,9 @@ import { playBeep, playMelody, startBackgroundMusic, createRattleSound } from '.
 import { updateHUD, gameOver, victory, levelComplete } from '../ui/Overlays.js';
 import { SNAKE_TYPES } from './SnakeTypes.js';
 import { createRig, disposeRig, updateRig } from './SnakeRig.js';
-import { levelConfig, levelGoal, stageMap, profile, addCoins, addEaten, save } from '../core/Progress.js';
+import { levelConfig, levelGoal, levelGrid, startLength, stageMap, profile, addCoins, addEaten, save } from '../core/Progress.js';
 import { buildObstacles, clearObstacles, isObstacle } from './Obstacles.js';
-import { useTheme, savedTheme } from '../world/Maps.js';
+import { useTheme, savedTheme, applyTheme } from '../world/Maps.js';
 import { TICK_EASY, TICK_NORMAL, TICK_HARD } from '../core/State.js';
 
 let rig = null;               // { cfg, tube, head, rattle }
@@ -39,8 +40,15 @@ export function buildSnakeRig() {
 }
 
 // Serpiente decorativa del menú (enroscada, con la cámara orbitando)
+/** Cambia el tamaño del tablero (temporal, sin tocar tu preferencia) y reconstruye suelo, borde y decorado. */
+function ensureGrid(n) {
+  if (n === GRID) return;
+  setGrid(n, false); createBoard(); applyTheme();
+}
+
 export function startMenuSnake() {
   state.inMenu = true;
+  ensureGrid(savedGrid());
   clearFood(); clearObstacles(); useTheme(savedTheme());
   buildSnakeRig();
   const o = Math.floor((GRID - 15) / 2);   // el trazado está pensado para 15×15: se centra en tableros mayores
@@ -48,9 +56,25 @@ export function startMenuSnake() {
   placeSnake(path, { x: 1, y: 0 });
 }
 
+/** Serpiente de `len` casillas con la cabeza en el centro mirando a +X; si no cabe en línea recta, el cuerpo se enrosca en filas. */
+function coilSegments(len) {
+  const c = Math.floor(GRID / 2), x0 = 2, x1 = GRID - 3, segs = [];
+  const rows = 1 + Math.max(0, Math.ceil((len - (c - x0 + 1)) / (x1 - x0 + 1)));
+  const y0 = Math.max(1, Math.min(c, GRID - 1 - rows));
+  for (let x = c; x >= x0 && segs.length < len; x--) segs.push({ x, y: y0 });
+  for (let r = 1; segs.length < len; r++) {
+    const ltr = r % 2 === 1;
+    for (let k = 0; k <= x1 - x0 && segs.length < len; k++) segs.push({ x: ltr ? x0 + k : x1 - k, y: Math.min(GRID - 1, y0 + r) });
+  }
+  return segs;
+}
+
 export function createSnake() {
+  // Campaña: el tablero depende del nivel; modo libre: el que elegiste en Opciones
+  const campaign = state.mode === 'campaign';
+  ensureGrid(campaign ? levelGrid(state.level) : savedGrid());
   const c = Math.floor(GRID / 2);
-  state.segments = [{ x: c, y: c }];
+  state.segments = campaign ? coilSegments(startLength(state.level)) : [{ x: c, y: c }];
   state.dir = { x: 1, y: 0 }; state.nextDir = { x: 1, y: 0 }; state.inputQueue = [];
   state.score = 0; state.tickCount = 0;
   state.gameOverState = false; state.paused = false; state.inMenu = false;
@@ -61,7 +85,8 @@ export function createSnake() {
   if (state.mode === 'campaign') {
     const cfg = levelConfig(state.level);
     state.goal = levelGoal(state.level); state.tickMs = Math.max(55, Math.round(base * cfg.speed));
-    useTheme(stageMap(state.level)); buildObstacles(cfg.obstacles);
+    useTheme(stageMap(state.level));
+    buildObstacles(cfg.obstacles, state.segments[0], new Set(state.segments.map(s => s.x + ',' + s.y)));
   } else {
     state.goal = 0; state.tickMs = base; useTheme(savedTheme()); clearObstacles();
   }

@@ -5,6 +5,7 @@ import { ctx } from './Scene.js';
 import { setEnvIntensity, LIGHT } from './Materials.js';
 import { buildMapDecor } from './Decor.js';
 import { applyTimeOfDay } from './DayNightCycle.js';
+import { buildBorder } from './Border.js';
 
 export const THEMES = {
   bosque: {
@@ -201,6 +202,7 @@ export function applyTheme() {
   ctx.envBase = th.env;
   setEnvIntensity(th.env);
 
+  buildBorder(state.currentTheme);
   buildMapDecor(th);
   applyTimeOfDay(state.timeOfDay, true); // luces, cielo, niebla y exposición dependen de la hora
 

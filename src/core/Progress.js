@@ -10,14 +10,19 @@ export const STAGE_MAPS = ['bosque', 'desierto', 'sakura', 'playa', 'sabana', 't
 export const stageMap = n => STAGE_MAPS[Math.min(9, Math.floor((n - 1) / 10))];
 
 /** Dificultad del nivel n: presas para pasar, velocidad (factor sobre el tick base) y obstáculos. */
+/** Tamaño del tablero en la campaña: crece con el nivel (15×15 en el 1 → 45×45 desde el 67). */
+export const levelGrid = n => Math.min(45, 15 + Math.floor((n - 1) * 0.45));
+/** Longitud con la que empiezas el nivel: la que tenías al superar el anterior (máx. 22 % del tablero). */
+export const startLength = n => Math.max(1, Math.min(profile.len || 1, Math.floor(levelGrid(n) ** 2 * 0.22)));
+
 export function levelConfig(n) {
   const f = (n - 1) / (MAX_LEVEL - 1);                       // 0 → 1
-  const cells = GRID * GRID;
+  const cells = levelGrid(n) ** 2;
   return {
     n,
     goal: Math.min(30, 5 + Math.floor(n / 3)),
     speed: 1 - 0.5 * f,                                      // L1 = 100 %, L100 = 50 % del tick (el doble de rápido)
-    obstacles: n < 5 ? 0 : Math.min(Math.floor(cells * 0.06), Math.round((n - 3) / 2.7 * cells / 625)),
+    obstacles: n < 3 ? 0 : Math.min(Math.floor(cells * 0.06), Math.round((n - 1) / 2.7 * cells / 625)),
     coinsPerPrey: 1 + Math.floor(n / 10),
     bonus: 10 + n,
     boss: n % 10 === 0,                                      // cada 10 niveles: nivel "jefe" (más presas, más recompensa)
@@ -43,7 +48,7 @@ export const UNLOCKS = {
 };
 
 // ── Perfil ──────────────────────────────────────────────────────
-const blank = () => ({ level: 1, coins: 0, owned: { skins: [], preys: [], maps: [] }, eaten: 0, runs: 0, bestRun: 0 });
+const blank = () => ({ level: 1, len: 1, coins: 0, owned: { skins: [], preys: [], maps: [] }, eaten: 0, runs: 0, bestRun: 0 });
 export const profile = (() => {
   try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); }
 })();
@@ -72,10 +77,10 @@ export function addCoins(n) { profile.coins += n; }
 export function addEaten() { profile.eaten++; }
 
 /** Sube al siguiente nivel de campaña (si es el máximo alcanzado). Devuelve lo que se desbloquea con ese nivel. */
-export function completeLevel(n) {
+export function completeLevel(n, len = 1) {
   const unlocked = [];
   if (n >= profile.level && profile.level < MAX_LEVEL) {
-    profile.level = n + 1;
+    profile.level = n + 1; profile.len = Math.max(1, len);   // la serpiente conserva su tamaño en el siguiente nivel
     for (const [kind, table] of Object.entries(UNLOCKS)) {
       for (const [k, [lvl, cost]] of Object.entries(table)) if (lvl === profile.level) unlocked.push({ kind, key: k, cost });
     }

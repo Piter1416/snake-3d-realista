@@ -5,7 +5,9 @@ export const CAM_NAMES = { fija: 'Fija (4 flechas)', primera: 'Primera persona (
 export const ZOOM_MIN = 0.3, ZOOM_MAX = 1.4;
 export const GRID_SIZES = { pequeño: 15, mediano: 25, grande: 35, enorme: 45 };
 export let GRID = parseInt(localStorage.getItem('snake3d_grid') || '25', 10);
-export function setGrid(n) { GRID = n; localStorage.setItem('snake3d_grid', String(n)); }
+// persist=false: tamaño temporal (la campaña fija el tablero por nivel sin tocar tu preferencia del modo libre)
+export function setGrid(n, persist = true) { GRID = n; if (persist) localStorage.setItem('snake3d_grid', String(n)); }
+export const savedGrid = () => parseInt(localStorage.getItem('snake3d_grid') || '25', 10);
 export const TICK_EASY = 200, TICK_NORMAL = 140, TICK_HARD = 90;
 
 export const state = {

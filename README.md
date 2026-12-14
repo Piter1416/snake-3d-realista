@@ -125,6 +125,13 @@ En local: `cd server && npm install && npm start` y abre el juego (`ws://localho
 - **C** (o el botón 📷 / Opciones) cambia entre las dos. En el modo online los giros son siempre relativos (◀ ▶).
 - **Tamaño del mapa** (Opciones): pequeño 15×15, mediano 25×25 (por defecto), grande 35×35, enorme 45×45. La vegetación y la fauna se escalan.
 
+## Niveles: tablero creciente y serpiente que conserva su tamaño
+
+- **La serpiente mantiene su longitud** al pasar de nivel (si mueres, reintentas con la longitud con la que empezaste ese nivel). Para que siga siendo jugable, se limita al 22 % del tablero y el cuerpo empieza enroscado en filas.
+- **Lo que crece es el tablero** (15×15 en el nivel 1 hasta 45×45 desde el 67) **y la cantidad de obstáculos** con los que se puede chocar.
+- **Bordes y obstáculos según el mapa:** cercas de troncos (bosque, sakura, pantano), cañas (playa, sabana, selva) y muros de bloques (adobe en desierto, nieve en tundra, piedra en montaña, basalto en volcán). Obstáculos: troncos, bloques de nieve/adobe/basalto o rocas.
+- El tamaño de mapa de Opciones solo afecta al modo libre.
+
 ## Progresión: campaña de 100 niveles, monedas y tienda
 
 - **Campaña (niveles 1–100):** cada nivel pide más presas (5 → 30), la serpiente va más rápida (hasta el doble en el nivel 100) y, desde el nivel 5, aparecen rocas (siempre dejando el tablero conexo). Cada 10 niveles hay un **nivel jefe** (más presas, doble bonus) y cambia el **mapa**: 10 etapas, una por cada mapa.

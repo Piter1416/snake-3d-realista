@@ -80,7 +80,7 @@ export function levelComplete() {
   const cfg = levelConfig(state.level);
   const bonus = cfg.bonus * (cfg.boss ? 2 : 1);
   profile.coins += bonus;
-  const unlocked = completeLevel(state.level);
+  const unlocked = completeLevel(state.level, state.segments.length);
   const last = state.level >= MAX_LEVEL;
   $('lv-title').textContent = last ? '🏆 ¡Campaña completada!' : `🌟 ¡Nivel ${state.level} superado!`;
   $('lv-body').innerHTML = `<p>Monedas del nivel: <b>+${state.runCoins}</b> · bonus <b>+${bonus}</b></p><p>Título: <b>${titleFor(profile.level)}</b></p>` +
